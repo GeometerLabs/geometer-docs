@@ -9,10 +9,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "src/content/docs");
 const { redirects } = JSON.parse(readFileSync(join(ROOT, "redirects.json"), "utf8"));
 
-test("every old /docs/<slug> has a source page here", () => {
-  for (const r of redirects.filter((r) => r.from !== "/docs")) {
+test("every old /docs/<slug> and /journal/<slug> has a source page here", () => {
+  for (const r of redirects.filter((r) => r.from.startsWith("/docs/"))) {
     const slug = r.from.replace("/docs/", "");
     assert.ok(readdirSync(DOCS).includes(`${slug}.md`), `missing ${slug}.md`);
+  }
+  for (const r of redirects.filter((r) => r.from.startsWith("/journal/"))) {
+    assert.ok(readdirSync(join(DOCS, "notes")).includes(`${r.from.replace("/journal/", "")}.md`), `missing note ${r.from}`);
   }
 });
 
