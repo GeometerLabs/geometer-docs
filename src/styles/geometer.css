@@ -1,0 +1,56 @@
+/* Geometer docs look: the geometer.dev light look (ink, green accent, hairline lines, DM Sans), light by default with a dark option.
+   Tokens are the site's own (public-web src/styles/visual.css): ink #0d1321, line #e5e7ee, green #0f7a52. No glows, no gradients. */
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/700.css";
+
+:root {
+  /* DM Sans for Latin; Hindi, Malayalam and Kannada fall to the best script font each system ships. */
+  --sl-font: "DM Sans", system-ui, "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Malayalam", "Kailasa", "Noto Sans Kannada", "Tunga", sans-serif;
+  --sl-text-body: 1.0625rem; /* 17px */
+  --sl-line-height: 1.6;
+  --sl-content-width: 46rem;
+}
+/* Indic scripts have taller marks: more room between lines. */
+:root:lang(hi), :root:lang(ml), :root:lang(kn) { --sl-line-height: 1.7; }
+
+:root, :root[data-theme="dark"] {
+  --sl-color-accent-low: #0e2a1f;
+  --sl-color-accent: #16b47a;
+  --sl-color-accent-high: #8af0c0;
+  --sl-color-black: #0a0d16;
+  --sl-color-gray-6: #111522;
+  --sl-color-gray-5: #1d2233;
+  --sl-color-gray-4: #2b3247;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e9f8f0;
+  --sl-color-accent: #0f7a52;
+  --sl-color-accent-high: #0a5c3d;
+  --sl-color-white: #0d1321;
+  --sl-color-gray-1: #2a3245;
+  --sl-color-gray-2: #465064;
+  --sl-color-gray-3: #505b70;
+  --sl-color-gray-4: #cfd3de;
+  --sl-color-gray-5: #e5e7ee;
+  --sl-color-gray-6: #f5f6fa;
+  --sl-color-gray-7: #f5f6fa;
+  --sl-color-black: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+}
+.sl-markdown-content table { font-size: 0.95em; }
+.sl-markdown-content ul > li > span[id] { scroll-margin-top: 5rem; }
+
+/* Print: partners print guides. Only the page's own text, full width, no menus or buttons. */
+@media print {
+  header.header, .sidebar, .right-sidebar-container, starlight-menu-button, .pagination-links, footer, .sl-banner, starlight-theme-select, starlight-lang-select { display: none !important; }
+  :root { --sl-content-width: 100%; --sl-text-body: 11pt; --sl-color-bg: #fff; }
+  body, .main-pane, .sl-container, .content-panel { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .main-frame { padding-top: 0 !important; padding-inline-start: 0 !important; }
+  h1, h2, h3 { break-after: avoid; }
+  table, pre, figure, blockquote, .starlight-aside { break-inside: avoid; }
+  pre { white-space: pre-wrap; border: 1px solid #999; }
+  a { color: #000; text-decoration: underline; }
+  .sl-markdown-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+  @page { margin: 16mm; }
+}

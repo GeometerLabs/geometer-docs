@@ -1,0 +1,17 @@
+---
+// Replaces Starlight's social-icons slot in the header with plain text links to the rest of Geometer's web: the main site,
+// the Journal and Streetlist. Text, not icons, so a first-time reader knows where each goes.
+const links = [
+  { href: "https://geometer.dev", label: "geometer.dev" },
+  { href: "https://journal.geometer.dev", label: "Journal" },
+  { href: "https://streetlist.in", label: "streetlist.in" },
+];
+---
+<nav class="header-links" aria-label="Geometer sites">
+  {links.map((l) => <a href={l.href}>{l.label}</a>)}
+</nav>
+<style>
+  .header-links { display: flex; gap: 1rem; flex-wrap: wrap; font-size: var(--sl-text-sm); }
+  .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-weight: 500; }
+  .header-links a:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+</style>

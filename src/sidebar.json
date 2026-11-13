@@ -1,0 +1,72 @@
+[
+  {
+    "id": "partners",
+    "title": "Build and run agents for shops",
+    "items": [
+      "agent-templates",
+      "set-up-a-shop",
+      "check-before-live",
+      "deploy-on-your-server",
+      "versions-per-client",
+      "owner-approvals",
+      "monthly-report",
+      "unfinished-work-and-handover",
+      "plans-and-prices",
+      "shop-troubleshooting"
+    ]
+  },
+  {
+    "id": "start",
+    "title": "Get started",
+    "items": [
+      "introduction",
+      "install",
+      "quickstart"
+    ]
+  },
+  {
+    "id": "concepts",
+    "title": "Concepts",
+    "items": [
+      "concepts",
+      "guard",
+      "autonomy",
+      "evidence"
+    ]
+  },
+  {
+    "id": "guides",
+    "title": "Guides",
+    "items": [
+      "check-your-agent",
+      "agent-checklist",
+      "fix-and-keep-a-check",
+      "use-with-your-coding-assistant",
+      "mcp-wrap",
+      "run-in-ci",
+      "watch-with-guard",
+      "approve-held-calls",
+      "issue-a-certificate",
+      "choose-a-model"
+    ]
+  },
+  {
+    "id": "reference",
+    "title": "Reference",
+    "items": [
+      "guard-limits-spec",
+      "works-with",
+      "cli"
+    ]
+  },
+  {
+    "id": "help",
+    "title": "Privacy, limits and help",
+    "items": [
+      "privacy",
+      "verify-records",
+      "troubleshooting",
+      "alpha-limits"
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+---
+title: Geometer docs
+description: Set up, run and check agents with Geometer, and the selling guides for local partners.
+template: splash
+hero:
+  tagline: Hand work to AI. Keep control. Know what got done.
+  actions:
+    - text: Start here
+      link: /introduction/
+      icon: right-arrow
+    - text: Selling guides
+      link: /guides/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <Card title="Build and run agents for shops" icon="rocket">
+    [What you can build](/agent-templates/), [set up a shop](/set-up-a-shop/) and [check it before it goes live](/check-before-live/).
+  </Card>
+  <Card title="Get started" icon="open-book">
+    [Install Geometer](/install/) and [run your first check](/quickstart/).
+  </Card>
+  <Card title="Selling guides" icon="document">
+    How to pitch each agent template to a local shop, in English, Hindi, Malayalam and Kannada. [Open the guides](/guides/).
+  </Card>
+  <Card title="Reference" icon="setting">
+    The [command line](/cli/), [Guard's limits](/guard-limits-spec/) and [how Geometer works with your tools](/works-with/).
+  </Card>
+</CardGrid>
+
+Questions: hello@geometer.dev

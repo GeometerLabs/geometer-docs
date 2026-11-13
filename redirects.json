@@ -1,0 +1,145 @@
+{
+  "about": "Old geometer.dev paths and where they live now (status 301). Anchors (#id) are kept as they are: heading ids were carried over.",
+  "redirects": [
+    {
+      "from": "/docs",
+      "to": "https://docs.geometer.dev/"
+    },
+    {
+      "from": "/docs/agent-templates",
+      "to": "https://docs.geometer.dev/agent-templates/"
+    },
+    {
+      "from": "/docs/set-up-a-shop",
+      "to": "https://docs.geometer.dev/set-up-a-shop/"
+    },
+    {
+      "from": "/docs/check-before-live",
+      "to": "https://docs.geometer.dev/check-before-live/"
+    },
+    {
+      "from": "/docs/deploy-on-your-server",
+      "to": "https://docs.geometer.dev/deploy-on-your-server/"
+    },
+    {
+      "from": "/docs/versions-per-client",
+      "to": "https://docs.geometer.dev/versions-per-client/"
+    },
+    {
+      "from": "/docs/owner-approvals",
+      "to": "https://docs.geometer.dev/owner-approvals/"
+    },
+    {
+      "from": "/docs/monthly-report",
+      "to": "https://docs.geometer.dev/monthly-report/"
+    },
+    {
+      "from": "/docs/unfinished-work-and-handover",
+      "to": "https://docs.geometer.dev/unfinished-work-and-handover/"
+    },
+    {
+      "from": "/docs/plans-and-prices",
+      "to": "https://docs.geometer.dev/plans-and-prices/"
+    },
+    {
+      "from": "/docs/shop-troubleshooting",
+      "to": "https://docs.geometer.dev/shop-troubleshooting/"
+    },
+    {
+      "from": "/docs/introduction",
+      "to": "https://docs.geometer.dev/introduction/"
+    },
+    {
+      "from": "/docs/install",
+      "to": "https://docs.geometer.dev/install/"
+    },
+    {
+      "from": "/docs/quickstart",
+      "to": "https://docs.geometer.dev/quickstart/"
+    },
+    {
+      "from": "/docs/concepts",
+      "to": "https://docs.geometer.dev/concepts/"
+    },
+    {
+      "from": "/docs/guard",
+      "to": "https://docs.geometer.dev/guard/"
+    },
+    {
+      "from": "/docs/autonomy",
+      "to": "https://docs.geometer.dev/autonomy/"
+    },
+    {
+      "from": "/docs/evidence",
+      "to": "https://docs.geometer.dev/evidence/"
+    },
+    {
+      "from": "/docs/check-your-agent",
+      "to": "https://docs.geometer.dev/check-your-agent/"
+    },
+    {
+      "from": "/docs/agent-checklist",
+      "to": "https://docs.geometer.dev/agent-checklist/"
+    },
+    {
+      "from": "/docs/fix-and-keep-a-check",
+      "to": "https://docs.geometer.dev/fix-and-keep-a-check/"
+    },
+    {
+      "from": "/docs/use-with-your-coding-assistant",
+      "to": "https://docs.geometer.dev/use-with-your-coding-assistant/"
+    },
+    {
+      "from": "/docs/mcp-wrap",
+      "to": "https://docs.geometer.dev/mcp-wrap/"
+    },
+    {
+      "from": "/docs/run-in-ci",
+      "to": "https://docs.geometer.dev/run-in-ci/"
+    },
+    {
+      "from": "/docs/watch-with-guard",
+      "to": "https://docs.geometer.dev/watch-with-guard/"
+    },
+    {
+      "from": "/docs/approve-held-calls",
+      "to": "https://docs.geometer.dev/approve-held-calls/"
+    },
+    {
+      "from": "/docs/guard-limits-spec",
+      "to": "https://docs.geometer.dev/guard-limits-spec/"
+    },
+    {
+      "from": "/docs/issue-a-certificate",
+      "to": "https://docs.geometer.dev/issue-a-certificate/"
+    },
+    {
+      "from": "/docs/choose-a-model",
+      "to": "https://docs.geometer.dev/choose-a-model/"
+    },
+    {
+      "from": "/docs/works-with",
+      "to": "https://docs.geometer.dev/works-with/"
+    },
+    {
+      "from": "/docs/cli",
+      "to": "https://docs.geometer.dev/cli/"
+    },
+    {
+      "from": "/docs/privacy",
+      "to": "https://docs.geometer.dev/privacy/"
+    },
+    {
+      "from": "/docs/verify-records",
+      "to": "https://docs.geometer.dev/verify-records/"
+    },
+    {
+      "from": "/docs/troubleshooting",
+      "to": "https://docs.geometer.dev/troubleshooting/"
+    },
+    {
+      "from": "/docs/alpha-limits",
+      "to": "https://docs.geometer.dev/alpha-limits/"
+    }
+  ]
+}
