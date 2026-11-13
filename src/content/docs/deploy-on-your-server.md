@@ -3,7 +3,38 @@ title: "Deploy on your server"
 description: "From an empty Ubuntu server to the first live shop with the Geometer deploy bundle, with Guard in front of every call, backups, restore, stop and start."
 ---
 
-One folder per server, one Docker Compose file made from it. You run it on a small server of your own, and each shop gets its own agent and its own Guards.
+You run your agents on a server of your own. Geometer charges for assurance (Guard holding the limits outside the AI, the signed licence, alerts from outside your server, the monthly report with its QR check, crash tests), not for hosting. The server, its bill, your AI key and your WhatsApp account are yours.
+
+:::caution[Not yet tried end to end]
+The one-step install is tested by Geometer's own tests, not yet on a real cloud server. The host guides below are written from each provider's documentation.
+:::
+
+## The one-step path {#one-step}
+
+1. **Make an Ubuntu server.** Ubuntu 22.04 or 24.04, 2 vCPU and 4 GB for about ten shops, with ports 22, 80 and 443 open. Pick your host: [DigitalOcean](/deploy/digitalocean/) (Bangalore), [AWS Lightsail](/deploy/aws-lightsail/) (Mumbai), [Google Cloud Compute Engine](/deploy/google-cloud/) (Mumbai), [Hetzner](/deploy/hetzner/), or [any Ubuntu server](/deploy/ubuntu-server/).
+2. **Point your domain at it.** An `A` record to the server's address. HTTPS gets its certificate by itself.
+3. **Get a pairing code.** On [geometer.dev/account](https://geometer.dev/account) choose **Add a server**. The code works once and runs out after two hours.
+4. **Run the install**, one of two ways:
+
+   - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/agents/blob/main/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
+   - **Anywhere else**, log in as a normal user with `sudo` and run:
+
+     ```sh
+     git clone --branch <release tag> https://github.com/GeometerLabs/agents.git ~/geometer/agents
+     bash ~/geometer/agents/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
+     ```
+
+     The account page shows these two lines with your code already in them. It asks for your domain, says what it will do, and asks before it changes anything.
+
+5. **Sign in.** Run `geometer invite builder` on the server for a one-time link to the panel. Its first run asks for the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
+
+What the install does: it installs Docker Engine and Node if they are missing (each checked against its publisher's key or checksum), checks this copy is the pinned release, loads the Guard image, pairs the server with Geometer (the code is sent once), makes the server folder, starts the deployer as a system service, and starts HTTPS and the panel. Run it again at any time: it only repairs or carries on. `--dry-run` prints each step and changes nothing.
+
+:::note[The Guard image is a file for now]
+The Guard image is not in a public registry yet, so Geometer gives it to you as a file. Without it the install still finishes and the panel starts, but no shop can start. Copy the file to the server (`scp`) and run the install again with `--guard-image-file <the file>`: it finds what is there, checks the file against the pinned checksum for your server's CPU and carries on, and the pairing already kept on the server is reused (no new code). Also, until Geometer names a release, the install stops (a copy with no release named is refused); `--use-this-checkout` is for a trial only.
+:::
+
+After the install, `geometer status`, `geometer logs`, `geometer invite builder`, `geometer stop <shop>` and `geometer start <shop>` work on the server. The sections after the appendix heading (backups, a model you host, every day) apply either way.
 
 ## What you get {#what-you-get}
 
@@ -13,24 +44,22 @@ Guard sits in front of every call the agent makes. The agent holds no key. The o
 
 Before anything starts, the deployer asks each Guard to refuse a forbidden call made from each rule. A deploy that cannot show this is refused, names the rule, and starts nothing.
 
-In the commands below, run `node bundle/geometer.ts` from the agents folder. Set `GEOMETER_SERVER` to your server folder, or add `--server <folder>`.
-
-:::caution[The Guard image is not in a public registry yet]
-Geometer gives you the image as a file, and you load it with `docker load < geo-guard-<version>.tar`. It must match the server's CPU (x86_64 or arm64).
-:::
-
 ## What you need {#need}
 
-- An Ubuntu 22.04 or 24.04 server with Docker Engine (not Docker Desktop), 2 vCPU and 4 GB for about ten shops, and Node 26.
+- An Ubuntu 22.04 or 24.04 server, 2 vCPU and 4 GB for about ten shops. The install adds Docker Engine and Node 26 if they are missing.
 - A domain with an `A` record pointing at the server. HTTPS (Caddy) gets its certificate by itself.
 - Per shop: its Razorpay key and webhook secret, its WhatsApp token and app secret, its Google service account if it has a calendar, and its settings.
 - One API key for the model every shop on the server may use.
 - One place that is not this server, for the nightly snapshots: any S3-compatible bucket (Google Cloud Storage, Backblaze B2, Cloudflare, MinIO). Its key must be able to write, and to read for the weekly check and for a restore. **Set a lifecycle rule on the bucket** that deletes snapshots after 30 days or more. The bundle deletes old snapshots itself only when its key is allowed to.
-- A deployment key from Geometer (`gfk_...`). Without it the server runs, but nobody outside hears if it dies.
+- A pairing code from your account page (or a deployment key from Geometer, `gfk_...`). Without pairing the server runs, but nobody outside hears if it dies, and no shop starts with a production Guard image.
 
 Open ports 22, 80 and 443.
 
-## One example: from an empty server to the first shop {#first-shop}
+## Appendix: by hand {#by-hand}
+
+The same thing step by step, for a server you set up yourself or when you want to see each part. In the commands below, run `node bundle/geometer.ts` from the agents folder. Set `GEOMETER_SERVER` to your server folder, or add `--server <folder>`. You need Node 26 and Docker Engine (not Docker Desktop) installed yourself on this path.
+
+### One example: from an empty server to the first shop {#first-shop}
 
 ```sh
 git clone https://github.com/GeometerLabs/agents.git && cd agents

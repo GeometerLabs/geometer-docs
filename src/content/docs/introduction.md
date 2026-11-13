@@ -3,7 +3,7 @@ title: "Introduction"
 description: "What Geometer does, who it is for, and what the second public alpha is and is not."
 ---
 
-Geometer helps you earn your AI agents the right to act. It finds where an agent breaks your business rules by running it while things go wrong on purpose, then helps you fix it, keep the check and see, one action at a time, how much authority the agent has earned.
+Geometer helps you give your AI agents the right to act. It finds where an agent breaks your business rules by running it while things go wrong on purpose, then helps you fix it, keep the check and see, one action at a time, how much authority the evidence supports.
 
 ## What Geometer does {#what-it-does}
 
