@@ -7,7 +7,7 @@ Most problems in the alpha are Docker not being ready or a project Geometer cann
 
 ## Start with geo doctor {#doctor}
 
-```Terminal
+```text
 geo doctor
 ```
 
@@ -90,7 +90,7 @@ For a Mastra app whose README describes a flow with an approver, the check follo
 
 If the disk is nearly full, Geometer refuses in words before it starts anything, and says how much is free where it keeps its records. If a disk fills in the middle of a check, the check stops and says so. Nothing already recorded is lost.
 
-```Terminal
+```text
 geo gc --dry-run
 geo gc
 ```

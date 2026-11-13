@@ -36,8 +36,8 @@ for (const slug of order) {
     const l = lines[i];
     let m;
     if ((m = l.match(/^(##|###) ([a-z0-9-]+) \| (.+)$/))) { out.push(`${m[1]} ${m[3]} {#${m[2]}}`); continue; }
-    if (l.startsWith("```")) { // code block: copy to the end, expanding "include:"
-      const body = []; out.push(l); i++;
+    if (l.startsWith("```")) { // code block: copy to the end, expanding "include:"; labels are lower-cased and "terminal" becomes "text" (the highlighter knows neither "Terminal" nor "YAML")
+      const body = []; out.push(l.replace(/^```terminal$/i, "```text").replace(/^```(\w+)$/, (_, x) => "```" + x.toLowerCase())); i++;
       while (!lines[i].startsWith("```")) body.push(lines[i++]);
       const inc = body.length === 1 && body[0].match(/^include: (\S+)$/);
       out.push(inc ? readFileSync(join(SRC, inc[1]), "utf8").replace(/\n+$/, "") : body.join("\n"), "```");

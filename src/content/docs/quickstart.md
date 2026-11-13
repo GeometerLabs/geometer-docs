@@ -16,7 +16,7 @@ This page takes you through one full loop: check a project, understand a problem
 
 To see the whole loop without touching your own code, run:
 
-```Terminal
+```text
 geo practice --check
 ```
 
@@ -26,7 +26,7 @@ Geometer writes a copy of a sample refund agent with a known mistake into its ow
 
 Go to the project folder and run:
 
-```Terminal
+```text
 geo check
 ```
 
@@ -54,7 +54,7 @@ Run `geo replay <finding>`. Geometer repeats the run from a clean start with the
 
 Change your agent's code in your own editor, right where it is: Geometer saved a recording of the problem when the check found it, so the order check, edit, `geo verify`, `geo regression keep` works. In the sample, for example, make the agent ask the payment provider whether the first call happened before it tries again. Then run:
 
-```Terminal
+```text
 geo verify <finding>
 ```
 

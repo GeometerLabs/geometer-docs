@@ -52,7 +52,7 @@ To run kept checks in CI, add: .github/workflows/geometer.yml (copy from `geo ci
 
 The command and the example below print one file.
 
-```Terminal
+```text
 geo ci --snippet github > .github/workflows/geometer.yml
 ```
 
@@ -60,7 +60,7 @@ geo ci --snippet github > .github/workflows/geometer.yml
 
 The image `ghcr.io/geometerlabs/geo:0.1.0-alpha.2` is for Linux CI. It runs `geo` and uses the host's Docker through the mounted socket. It starts no Docker of its own.
 
-```Terminal
+```text
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
@@ -75,7 +75,7 @@ docker run --rm --network host \
 
 A GitHub Actions workflow that uses the image (the same text as `geo ci --snippet github`):
 
-```YAML
+```yaml
 name: geometer
 on: [pull_request]
 jobs:
@@ -103,7 +103,7 @@ jobs:
 
 On any runner where you may install a program for your user, use the one-line installer and call `geo` directly:
 
-```YAML
+```yaml
 name: geometer
 on: [pull_request]
 jobs:
@@ -125,7 +125,7 @@ The installer checks the download against the release's `SHA256SUMS` before it i
 
 A step fails when `geo ci` exits with anything other than 0, which is the right default. If you want a different rule for exit code 2, run the command and look at the code:
 
-```Terminal
+```text
 set +e
 geo ci --junit geometer-junit.xml
 code=$?

@@ -73,7 +73,7 @@ Anyone can check a certificate without Geometer. Take the report file and a key 
 
 For example:
 
-```Terminal
+```text
 geo assessment key --out <where to save the key>
 geo assessment verify <report folder> --trust-key <key file>
 ```

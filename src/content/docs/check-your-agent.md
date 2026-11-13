@@ -18,7 +18,7 @@ For more detail, run `geo inspect` for a read-only report of modules, toolchains
 
 Run `geo check` in the project folder. `geo ci` runs the same automatic plan with output made for machines, and `geo explore` runs only the agent exploration, with a budget in seconds (600 by default). `--budget` sets the time limit for agent runs.
 
-```Terminal
+```text
 geo explore --budget 600
 ```
 
@@ -38,7 +38,7 @@ To try one fault at one tool, name both: `geo check --fault lost_reply --at paym
 
 If your agent calls an internal REST service or an MCP server that Geometer has no description of, record a session once and let the check use a copy learned from it:
 
-```Terminal
+```text
 geo mcp record --http http://10.0.0.5:8080
 geo mcp twin 10.0.0.5-8080 --name shop
 geo check --pack twin:shop
@@ -137,7 +137,7 @@ If you plan to switch the AI model your agent uses, `geo model-upgrade` (a model
 
 From a terminal:
 
-```Terminal
+```text
 geo model-upgrade --estimate --to ollama:qwen3:8b
 geo model-upgrade --to ollama:qwen3:8b --samples 3
 ```

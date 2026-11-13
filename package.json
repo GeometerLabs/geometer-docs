@@ -15,9 +15,12 @@
     "check": "npm run check:links && npm run check:redirects && npm test"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "7.3.8",
     "@astrojs/starlight": "0.42.11",
     "@fontsource/dm-sans": "5.3.0",
     "astro": "7.4.11"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

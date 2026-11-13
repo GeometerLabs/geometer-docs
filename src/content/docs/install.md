@@ -41,7 +41,7 @@ Every release is published on the [GitHub releases page](https://github.com/Geom
 
 Run the one-line installer:
 
-```Terminal
+```text
 curl -fsSL https://geometer.dev/install.sh | sh
 ```
 
@@ -57,19 +57,19 @@ It never uses `sudo` and refuses to run as an administrator. It changes nothing 
 
 Check that it worked:
 
-```Terminal
+```text
 ~/.local/bin/geo --version
 ```
 
 Then see a first result on a practice agent. If Docker is not ready, this is where Geometer offers to set it up:
 
-```Terminal
+```text
 ~/.local/bin/geo practice --check
 ```
 
 To read the script before running it, download it first:
 
-```Terminal
+```text
 curl -fsSL https://geometer.dev/install.sh -o install.sh
 less install.sh
 sh install.sh
@@ -79,7 +79,7 @@ sh install.sh
 
 Options go after `sh -s --` when you pipe the installer:
 
-```Terminal
+```text
 curl -fsSL https://geometer.dev/install.sh | sh -s -- --prefix "$HOME/tools"
 ```
 
@@ -97,7 +97,7 @@ curl -fsSL https://geometer.dev/install.sh | sh -s -- --prefix "$HOME/tools"
 
 If you do not want to pipe a script into your shell, download the tarball for your system and `SHA256SUMS` from the release, check the digest, unpack it and run its installer.
 
-```Terminal
+```text
 # macOS
 shasum -a 256 -c SHA256SUMS --ignore-missing
 # Linux
@@ -120,7 +120,7 @@ The tarball's `install.sh` takes the same `--prefix`, `--home` and `--rollback` 
 
 On Linux CI systems you can run the checks without installing anything. The image runs `geo` and uses the host's Docker for its containers. It starts no Docker of its own.
 
-```Terminal
+```text
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
@@ -156,7 +156,7 @@ To see what Geometer thinks of your set-up from a terminal, run `geo doctor`. It
 
 **Roll back.** Run the installer again with `--rollback`. It returns to the previous version and, if the upgrade changed the format of your records, puts back the copy made before it. The newer records are set aside, not deleted. If the upgrade did not change the records' format, only the program goes back and the installer says so.
 
-```Terminal
+```text
 # from the unpacked newer release
 ./install.sh --rollback
 # or with the one-line installer
@@ -165,7 +165,7 @@ curl -fsSL https://geometer.dev/install.sh | sh -s -- --rollback
 
 **Uninstall.** The installed program carries its own uninstaller:
 
-```Terminal
+```text
 ~/.local/lib/geometer/current/uninstall.sh
 ```
 

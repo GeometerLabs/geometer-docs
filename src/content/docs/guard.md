@@ -72,7 +72,7 @@ The image holds only the `geo-guard` program. It runs as an ordinary user, not a
 - **Secrets.** Keep the tool's key out of `guard.toml`. Write `Authorization = "${env:PROVIDER_API_KEY}"` there, and pass the key when you start the container with `-e PROVIDER_API_KEY`. Or point to a file, such as `${file:/run/secrets/provider_key}`. Guard still reads a key written straight into the file, so older setups keep working, but it warns you each time it starts and on its status.
 - **Data.** Mount a volume at `/var/lib/geo-guard`. Guard keeps its store and its record there. If the container is replaced or killed, the next one picks up where it left off.
 
-```Terminal
+```text
 docker run -d --name guard --read-only \
   -v "$PWD/guard:/etc/geo-guard:ro" -v guard-state:/var/lib/geo-guard \
   -e PROVIDER_API_KEY -p 8080:8080 \

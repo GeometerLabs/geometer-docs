@@ -32,7 +32,7 @@ Most commands take a project folder as `[PATH]`, which defaults to the current f
 
 ## Running geo on its own {#bare}
 
-```Terminal
+```text
 geo
 ```
 
@@ -42,7 +42,7 @@ Prints a short status and the next step when the current folder is a project Geo
 
 ### geo check {#geo-check}
 
-```Terminal
+```text
 geo check [PATH] [--json] [--budget SECONDS] [--declarations DIR] [--require-exercised]
 ```
 
@@ -50,7 +50,7 @@ Checks a folder and answers in plain words: a one-line verdict, the problems it 
 
 ### geo ci {#geo-ci}
 
-```Terminal
+```text
 geo ci [PATH] [--json] [--report FILE] [--junit FILE] [--budget SECONDS] [--declarations DIR] [--require-exercised] [--assessment DIR]
 ```
 
@@ -69,7 +69,7 @@ Problems found by suggested rules are reported and never fail the run.
 
 ### geo explore {#geo-explore}
 
-```Terminal
+```text
 geo explore [PATH] [--budget SECONDS] [--agent NAME] [--scenario NAME] [--json]
 ```
 
@@ -89,7 +89,7 @@ Explores the declared agent tasks and scenarios live in the controlled tool worl
 
 ### geo replay {#geo-replay}
 
-```Terminal
+```text
 geo replay <PROBLEM> [--clean-worker] [--json]
 ```
 
@@ -97,7 +97,7 @@ Replays a problem from a clean start with the model answers recorded when it was
 
 ### geo shrink {#geo-shrink}
 
-```Terminal
+```text
 geo shrink <PROBLEM> [--budget N] [--confirm N] [--json]
 ```
 
@@ -105,7 +105,7 @@ Cuts a problem down to the smallest steps that still show it. Every candidate ru
 
 ### geo verify {#geo-verify}
 
-```Terminal
+```text
 geo verify <PROBLEM> [--path FOLDER] [--json]
 ```
 
@@ -125,7 +125,7 @@ Kept checks.
 
 ### geo stability {#geo-stability}
 
-```Terminal
+```text
 geo stability [PATH] [--plan] [--model SPEC] [--candidate SPEC] [--variation NAME] [--samples N] [--json]
 ```
 
@@ -148,7 +148,7 @@ It exits with 1 when a rule was broken, 2 when a run could not be decided or did
 
 ### geo model-upgrade {#geo-model-upgrade}
 
-```Terminal
+```text
 geo model-upgrade [PATH] [--to SPEC] [--from SPEC] [--estimate] [--samples N] [--json]
 ```
 
@@ -263,7 +263,7 @@ The recorded lifecycle decisions: proposing a rule, accepting its meaning, turni
 
 ### geo mcp {#geo-mcp}
 
-```Terminal
+```text
 geo mcp install --client claude-code|cursor [--write] [--yes] [--config FILE]
 geo mcp serve
 geo mcp wrap [FILE] [--write] [--yes]
@@ -281,7 +281,7 @@ geo mcp twin SERVER|ID... [--name NAME] [--list]
 
 ### geo status {#geo-status}
 
-```Terminal
+```text
 geo status [PATH] [--json]
 ```
 
@@ -289,7 +289,7 @@ Prints, in plain words, what Guard does with each action of your agents, what wo
 
 ### geo practice {#geo-practice}
 
-```Terminal
+```text
 geo practice [--world payments|games] [--check]
 ```
 
@@ -311,7 +311,7 @@ Model help: which model, if any, suggests rules and which one a model-change che
 
 ### geo doctor {#geo-doctor}
 
-```Terminal
+```text
 geo doctor [--quiet] [--fix | --no-fix] [--json]
 ```
 
@@ -319,7 +319,7 @@ Checks what Geometer depends on and repairs what can be repaired without harm. O
 
 ### geo gc {#geo-gc}
 
-```Terminal
+```text
 geo gc [--dry-run]
 ```
 
@@ -329,7 +329,7 @@ Cleans up. It removes sandboxes, environments, networks and images owned by this
 
 ### geo inspect {#geo-inspect}
 
-```Terminal
+```text
 geo inspect [PATH] [--json]
 ```
 
@@ -337,7 +337,7 @@ A read-only report of the project: modules, toolchains, targets, ambiguities and
 
 ### geo onboard {#geo-onboard}
 
-```Terminal
+```text
 geo onboard [PATH] [--json] [--answer ID=TEXT] [--declarations DIR] [--save-declarations DIR]
 ```
 
@@ -353,7 +353,7 @@ Onboarding without configuration: what Geometer works out about a project by its
 
 ### geo run {#geo-run}
 
-```Terminal
+```text
 geo run [PATH] [--json] [--target TEXT] [--timeout SECONDS] [--install-timeout SECONDS] [--observe]
 ```
 
@@ -384,7 +384,7 @@ Workloads: sequences of requests built from tests, schemas, routes, tasks and co
 
 ### geo decide {#geo-decide}
 
-```Terminal
+```text
 geo decide [PATH] --module MODULE --subject SUBJECT --choice CHOICE
 ```
 
@@ -407,7 +407,7 @@ Dependency environments: plan, provision, reset and remove.
 
 ### geo shell {#geo-shell}
 
-```Terminal
+```text
 geo shell [PATH] [--image IMAGE] [--detach]
 ```
 
@@ -419,7 +419,7 @@ The adapter bundle that ships with an installed Geometer. `geo bundle verify` ch
 
 ### geo rollback {#geo-rollback}
 
-```Terminal
+```text
 geo rollback
 ```
 

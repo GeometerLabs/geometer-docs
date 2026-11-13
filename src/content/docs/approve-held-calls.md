@@ -36,7 +36,7 @@ Take the identifier from `geo guard reviews`.
 
 Add an approver for one tool, with an optional limit on the amount. Guard prints the person's credential once. Give it to them. It is not kept on your computer.
 
-```Terminal
+```text
 geo guard approver-add <name> --tool <tool> --max-amount 100
 geo guard approvers
 geo guard approver-remove <name>
@@ -48,7 +48,7 @@ Removing someone stops their credentials, and their earlier approvals are not us
 
 An approver can grant an exception, for example for one order's refund up to an amount, for at most seven days. `geo guard exception-revoke` ends one at any time.
 
-```Terminal
+```text
 geo guard exception-grant --tool payments --rule <rule> \
   --match order_id=1234 --max-amount 200 --hours 24 --reason "Customer escalation"
 geo guard exception-revoke <id>

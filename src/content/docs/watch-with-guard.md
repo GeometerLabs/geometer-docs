@@ -17,7 +17,7 @@ From your project folder, run `geo guard setup`. It shows the proposal, built fr
 
 `geo guard start` then starts Guard as its own program. While it watches, every call still goes through, and it records what it would have stopped. If Guard does not know where the tool runs yet, it cannot start, and says so.
 
-```Terminal
+```text
 geo guard setup                    # shows the proposal and asks the one question
 geo guard setup --answer watch --upstream <host:port>
 geo guard start
@@ -40,7 +40,7 @@ Watching is also a record: Guard keeps what it would have done, and `geo status`
 
 When you have seen what Guard would have stopped and you are satisfied, switch Guard to stopping calls. Guard will refuse calls that break your rules and hold large ones until you approve them. Calls that reach your tools another way are not seen and are not stopped. If Guard cannot decide, it refuses the call unless you chose otherwise. You become the approver for that tool. Add others with `geo guard approver-add`. Restart Guard to apply the change.
 
-```Terminal
+```text
 geo guard promote --confirm-production
 geo guard stop
 geo guard start

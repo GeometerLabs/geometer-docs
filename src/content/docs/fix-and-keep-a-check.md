@@ -10,7 +10,7 @@ A problem you can repeat exactly is a problem you can fix and check again. This 
 1. Read the problem in the output of `geo check`: the consequence first, the rule with what was expected and what was observed, and the numbered steps. It also says what the broken runs had in common.
 2. Replay it with the finding's identifier. Geometer repeats the run from a clean start, with the model's recorded answers. If you have already changed your code, the run can no longer be repeated on it: the replay says it cannot replay on this version, and `geo verify` is how you compare your change with the original run.
 
-```Terminal
+```text
 geo replay <finding>
 geo replay <finding> --clean-worker
 ```
@@ -29,7 +29,7 @@ Edit the code where it is. You do not need to keep a copy of the old version or 
 
 Run `geo verify`. Geometer replays the recorded run on your code as it is now, confirms the run reached the same point, and tries a bounded set of nearby cases. The verdict is one of `reproduced` (still happens), `no_longer_reproduced` (fixed within what was checked), `inconclusive` (could not tell) or `incompatible` (cannot check on this version), followed by the number of runs, how many exercised the risky path and how many broke the rule. See [Checking a fix](/concepts/#verify).
 
-```Terminal
+```text
 geo verify <finding>
 geo verify <finding> --path /path/to/changed/checkout
 ```
@@ -42,7 +42,7 @@ It exits with 0 when the problem no longer reproduces, 1 when it still does, and
 
 Run `geo regression keep` once the fix has passed `geo verify`, because what you keep is the fix. Geometer stores the check in its records and writes a reviewable file under `.geometer/regressions/` in your project. Keeping the same problem twice does no harm.
 
-```Terminal
+```text
 geo regression keep <finding>
 geo regression list
 ```
@@ -53,7 +53,7 @@ Commit the new file together with your fix. It is a plain file you can read in r
 
 If your fix refuses a duplicate request with an error instead of ignoring it, a kept check can explicitly allow that outcome:
 
-```Terminal
+```text
 geo regression keep <finding> --allow retry=rejection
 ```
 
@@ -61,7 +61,7 @@ The example allows the node `retry` an outcome of `rejection` that it did not sh
 
 ## Run the kept checks {#run}
 
-```Terminal
+```text
 geo regression run
 ```
 

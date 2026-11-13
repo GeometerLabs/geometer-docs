@@ -36,7 +36,7 @@ A pass is a check of integrity relative to the anchors and keys you supplied. It
 
 You need Rust. The repository pins the toolchain in `rust-toolchain.toml`, and rustup installs it on first use.
 
-```Terminal
+```text
 git clone https://github.com/GeometerLabs/geometer-verify
 cd geometer-verify
 cargo build --locked --release -p geo-verify
@@ -49,7 +49,7 @@ To run the tests, use `cargo test --locked`. The repository's README lists the f
 
 An evidence pack is a JSON file that holds one tenant's slice of the record: entries, signed checkpoints, the key log and any declared gaps. You get one from `geo prove export`. You also need at least one **anchor** that you saved earlier somewhere the pack's owner cannot change. See [Prove and certificates](/evidence/#anchors).
 
-```Terminal
+```text
 geo-verify pack.json --anchor anchor.json
 echo $?
 ```
@@ -70,7 +70,7 @@ The same check from Geometer is `geo prove verify PACK --anchor FILE`. The [veri
 
 An assessment certificate (a report made by `geo assessment`) can be a folder with `bundle.json` and its evidence files, a `bundle.json` file, or a bare assessment record.
 
-```Terminal
+```text
 geo-verify assessment ./assessment-bundle --trust-key issuer-key.json
 ```
 

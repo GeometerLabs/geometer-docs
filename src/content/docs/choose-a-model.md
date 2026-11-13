@@ -40,7 +40,7 @@ Run `geo model setup-local` and follow the progress. Geometer:
 
 Then:
 
-```Terminal
+```text
 geo model setup-local
 geo model use local
 geo model status
@@ -60,7 +60,7 @@ By default Geometer talks to Ollama only on your own computer (`http://127.0.0.1
 
 The key is stored on your computer and never in a file with your settings. Geometer never takes a key from a command line argument.
 
-```Terminal
+```text
 export GEO_MODEL_API_KEY=...        # your key; do not paste it into commands
 geo model use api --scope proposals --model <model name> \
   --base-url https://api.example.com/v1 --key-env GEO_MODEL_API_KEY \
@@ -71,7 +71,7 @@ Use `--key-stdin` to pass the key on standard input. `--yes-send-code` agrees to
 
 To take back what you agreed to:
 
-```Terminal
+```text
 geo model forget api.example.com --key
 ```
 

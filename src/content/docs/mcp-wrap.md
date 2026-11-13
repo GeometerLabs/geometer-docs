@@ -15,7 +15,7 @@ By default a wrapped server is in **pass** mode. Your agent behaves as it did. G
 
 The quickest way in is one command in your project folder. It finds `geo` (and offers Geometer's installer, only after you say yes in a terminal, if it is missing), sets Docker up if it is not ready, shows the change below, asks, and then tells you what to run next:
 
-```Terminal
+```text
 npx @geometer/init
 ```
 
@@ -105,7 +105,7 @@ With that on, the arguments and the reply are stored in a locked payload next to
 
 `geo mcp try` starts a simulated service on your computer and points your wrapped servers at it for a while. Your own agent, with your own model, runs as usual. The first change it makes gets a lost reply: the change is made in the simulated service, and your agent is told the request timed out. Then Geometer says which rules held.
 
-```Terminal
+```text
 geo mcp try --pack payments -- node my-agent.js
 ```
 
@@ -146,7 +146,7 @@ Without `-- <command>`, the simulated service keeps running and Geometer says `N
 
 A twin is a simulated copy of a service, learned from a session you recorded. Record your agent using a server once, then try the agent against the twin with a fault.
 
-```Terminal
+```text
 geo mcp record orders --for 10m
 geo mcp twin orders
 geo mcp try --pack twin:orders -- node my-agent.js

@@ -34,9 +34,9 @@ export default defineConfig({
       head: [{ tag: "script", content: "try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','light');document.documentElement.dataset.theme='light';}}catch(e){}" }],
       sidebar: [
         group(partners),
-        { label: "Selling guides", translations: { hi: "बेचने की गाइड", ml: "വിൽപ്പന ഗൈഡുകൾ", kn: "ಮಾರಾಟ ಮಾರ್ಗದರ್ಶಿಗಳು" }, autogenerate: { directory: "guides" } },
-        { label: "Agent templates", translations: { hi: "एजेंट टेम्पलेट", ml: "ഏജന്റ് ടെംപ്ലേറ്റുകൾ", kn: "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು" }, autogenerate: { directory: "templates" } },
-        { label: "Notes", translations: { hi: "नोट्स", ml: "കുറിപ്പുകൾ", kn: "ಟಿಪ್ಪಣಿಗಳು" }, autogenerate: { directory: "notes" } },
+        { label: "Selling guides", translations: { hi: "बेचने की गाइड", ml: "വിൽപ്പന ഗൈഡുകൾ", kn: "ಮಾರಾಟ ಮಾರ್ಗದರ್ಶಿಗಳು" }, items: [{ autogenerate: { directory: "guides" } }] },
+        { label: "Agent templates", translations: { hi: "एजेंट टेम्पलेट", ml: "ഏജന്റ് ടെംപ്ലേറ്റുകൾ", kn: "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು" }, items: [{ autogenerate: { directory: "templates" } }] },
+        { label: "Notes", translations: { hi: "नोट्स", ml: "കുറിപ്പുകൾ", kn: "ಟಿಪ್ಪಣಿಗಳು" }, items: [{ autogenerate: { directory: "notes" } }] },
         ...restGroups.map(group),
       ],
     }),

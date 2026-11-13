@@ -19,7 +19,7 @@ Run `geo assessment create`. Geometer builds the report from the newest finished
 
 To also sign with the newer post-quantum method, add `--profile hybrid`. It is off by default, makes a larger file, and the person checking needs both of your computer's public keys.
 
-```Terminal
+```text
 geo assessment create
 geo assessment list
 geo assessment show <id>
@@ -31,7 +31,7 @@ Run `geo assessment export`. Geometer writes a folder in its own records folder,
 
 To share publicly, add `--public`. It makes a separate copy, with its own name, with all private evidence left out. The original report is not changed.
 
-```Terminal
+```text
 geo assessment export <id> --out ./share
 geo assessment export <id> --out ./share-public --public
 ```
@@ -44,7 +44,7 @@ Give the recipient the folder and your public key by a route they trust, for exa
 
 A link lets someone open your certificate in a browser without installing anything. It is opt in, one certificate at a time. Nothing is uploaded unless you run `geo certificate publish` for that certificate. Certificate links are built but not switched on yet: until Geometer sets up the service, publishing shows you the preview and then says there is nowhere to publish to. If you run your own service you can publish to it with `--to`.
 
-```Terminal
+```text
 geo certificate publish <id>
 geo certificate publish <id> --preview
 geo certificate unpublish <id>
