@@ -1,0 +1,134 @@
+# Pages CMS (https://pagescms.org, free and open source) configuration: lets the owner edit and add Notes in a web editor that
+# commits Markdown to this repo's main branch (which then deploys). Sign in at app.pagescms.org with the GitHub account that can
+# write to GeometerLabs/geometer-docs. The Notes are the main use; the user docs are plain Markdown and are included as a simple
+# collection. The selling guides and templates are NOT listed: they are read from the agents repo at build time and edited there.
+media:
+  - name: notes-images
+    label: Note images
+    input: public/notes
+    output: /notes
+    extensions: [jpg, jpeg, png, webp]
+    categories: [image]
+
+content:
+  - name: notes
+    label: Notes
+    type: collection
+    path: src/content/docs/notes
+    filename: "{primary}.md"
+    exclude: [index.mdx]
+    view:
+      fields: [title, label, published]
+      primary: title
+      sort: [published]
+      default:
+        sort: published
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary (one or two sentences, shown on the list and in link previews)
+        type: text
+        required: true
+      - name: label
+        label: Label
+        type: select
+        required: true
+        options:
+          values:
+            - { value: idea, label: Idea }
+            - { value: practical-guide, label: Practical guide }
+            - { value: experiment, label: Experiment }
+            - { value: field-report, label: Field report }
+            - { value: research, label: Research }
+            - { value: opinion, label: Opinion }
+      - name: topic
+        label: Topic (optional)
+        type: select
+        options:
+          values:
+            - { value: commerce, label: Commerce and livelihoods }
+            - { value: community, label: Community and shared resources }
+            - { value: public-services, label: Public services and governance }
+            - { value: media, label: Media and culture }
+            - { value: work, label: Work and society }
+      - name: author
+        label: Byline
+        type: string
+        required: true
+        default: Geometer
+      - name: published
+        label: Published
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: updated
+        label: Updated (same as published when new)
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: image
+        label: Lead image (3:2, at least 1600 px wide)
+        type: object
+        fields:
+          - { name: src, label: Image, type: image, options: { media: notes-images } }
+          - { name: alt, label: Alt text (what the picture shows), type: string, required: true }
+          - { name: credit, label: Credit (for example "Photo: Name / Unsplash"), type: string, required: true }
+          - { name: creditUrl, label: Credit link, type: string }
+      - name: related
+        label: Related notes (slugs, the file name without .md)
+        type: string
+        list: true
+      - name: sources
+        label: Sources
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: url, label: Address, type: string, required: true }
+      - name: corrections
+        label: Corrections (one line each; leave empty when none)
+        type: string
+        list: true
+      - name: relatedAssessmentIds
+        label: Related issued certificates (ids)
+        type: string
+        list: true
+      - name: ending
+        label: Closing box (what to do next)
+        type: object
+        fields:
+          - name: kind
+            label: Kind
+            type: select
+            options:
+              values: [next, reproduce]
+          - { name: title, label: Title, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+          - { name: code, label: Command to show (reproduce only), type: string }
+          - { name: href, label: Link address, type: string, required: true }
+          - { name: linkText, label: Link text, type: string, required: true }
+      - name: body
+        label: Body
+        type: rich-text
+        description: "Use level-2 headings (## ) for sections, bullet lists, and numbered lists for timelines. No raw HTML."
+
+  - name: docs
+    label: User docs
+    type: collection
+    path: src/content/docs
+    filename: "{primary}.md"
+    exclude: [index.mdx, notes, guides, templates, hi, ml, kn]
+    view:
+      fields: [title]
+      primary: title
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description (search and link previews), type: text, required: true }
+      - name: body
+        label: Body
+        type: rich-text
+        description: "Headings may end with {#anchor-id}; prices are written as {{plan.basic.fee}}, never typed."

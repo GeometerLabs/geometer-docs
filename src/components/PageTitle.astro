@@ -1,0 +1,39 @@
+---
+// Starlight's page title, plus (for pages under /notes/ only) the Note's byline: label, author, dates, read time and the lead image
+// with its credit. Everything comes from the page's front matter, so editing a Note in Pages CMS changes it here.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import taxonomy from "../data/notes-taxonomy.json";
+
+const { entry } = Astro.locals.starlightRoute;
+const d = entry.data as any;
+const isNote = entry.id.startsWith("notes/") && entry.id !== "notes" && entry.id !== "notes/index" && !!d.label;
+const label = taxonomy.labels.find((l) => l.id === d.label);
+const topic = taxonomy.topics.find((t) => t.id === d.topic);
+const fmt = (s: string) => { const [y, m, day] = s.split("-").map(Number); return `${day} ${["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1]} ${y}`; };
+// Read time: words in the body at 200 a minute, as geometer.dev counted it.
+const minutes = Math.max(1, Math.ceil((entry.body ?? "").split(/\s+/).filter(Boolean).length / 200));
+---
+<Default><slot /></Default>
+{isNote && (
+  <div class="note-meta">
+    <p class="note-tags"><strong class="note-label">{label?.name ?? d.label}</strong> <span>{label?.gloss}</span></p>
+    <p class="note-byline">
+      {topic && <>{topic.name} · </>}By {d.author} · <time datetime={d.published}>{fmt(d.published)}</time>
+      {d.updated !== d.published && <> · Updated <time datetime={d.updated}>{fmt(d.updated)}</time></>} · {minutes} min read
+    </p>
+    {d.image && (
+      <figure class="note-hero">
+        <img src={d.image.src} alt={d.image.alt} width="1600" height="1067" loading="eager" />
+        <figcaption>{d.image.creditUrl ? <a href={d.image.creditUrl}>{d.image.credit}</a> : d.image.credit}</figcaption>
+      </figure>
+    )}
+  </div>
+)}
+<style>
+  .note-meta { margin-top: 1rem; }
+  .note-tags, .note-byline { margin: 0 0 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+  .note-label { color: var(--sl-color-accent-high); border: 1px solid var(--sl-color-accent); border-radius: 999px; padding: 0.05rem 0.6rem; margin-inline-end: 0.4rem; }
+  .note-hero { margin: 1.25rem 0 0; }
+  .note-hero img { width: 100%; height: auto; border-radius: 8px; display: block; }
+  .note-hero figcaption { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); margin-top: 0.4rem; }
+</style>

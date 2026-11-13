@@ -1,0 +1,37 @@
+---
+// Starlight's Markdown body, plus (for Notes) what follows it: the closing "next step" box, the sources and the corrections log,
+// read from the page's front matter. Pages that are not Notes render exactly as Starlight does.
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+
+const { entry } = Astro.locals.starlightRoute;
+const d = entry.data as any;
+const isNote = entry.id.startsWith("notes/") && !!d.label;
+const e = d.ending;
+---
+<Default><slot /></Default>
+{isNote && (
+  <div class="sl-markdown-content note-after">
+    {e && (
+      <aside class={`note-ending is-${e.kind}`}>
+        <h2>{e.title}</h2>
+        <p>{e.text}</p>
+        {e.code && <pre><code>{e.code}</code></pre>}
+        <p><a href={e.href} download={e.kind === "reproduce" ? "" : undefined}>{e.linkText} →</a></p>
+      </aside>
+    )}
+    <h2 id="sources">Sources and corrections</h2>
+    <ul>{d.sources?.map((s: any) => <li><a href={s.url}>{s.title}</a></li>)}</ul>
+    <p>Corrections: {d.corrections?.length ? d.corrections.join("; ") : "none recorded."}</p>
+    {d.relatedAssessmentIds?.length > 0 && <p>Related issued certificates: {d.relatedAssessmentIds.join(", ")}</p>}
+    {d.related?.length > 0 && (
+      <>
+        <h2 id="related">Related notes</h2>
+        <ul>{d.related.map((r: string) => <li><a href={`/notes/${r}/`}>{r.replace(/-/g, " ")}</a></li>)}</ul>
+      </>
+    )}
+  </div>
+)}
+<style>
+  .note-ending { border: 1px solid var(--sl-color-gray-5); background: var(--sl-color-accent-low); border-radius: 8px; padding: 0.25rem 1.25rem; margin: 2rem 0; }
+  .note-ending h2 { margin-top: 0.75rem !important; font-size: var(--sl-text-h4); }
+</style>

@@ -1,0 +1,57 @@
+{
+  "about": "The Notes' labels (copied from geometer.dev's journal taxonomy) and topics; .pages.yml offers the same options.",
+  "labels": [
+    {
+      "id": "idea",
+      "name": "Idea",
+      "gloss": "A proposal. Nobody has tried it yet."
+    },
+    {
+      "id": "practical-guide",
+      "name": "Practical guide",
+      "gloss": "How to do one thing, step by step."
+    },
+    {
+      "id": "experiment",
+      "name": "Experiment",
+      "gloss": "A small test: what we ran and what we saw."
+    },
+    {
+      "id": "field-report",
+      "name": "Field report",
+      "gloss": "What happened in a real shop or group, with dates."
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "gloss": "Careful study, with its sources and its limits."
+    },
+    {
+      "id": "opinion",
+      "name": "Opinion",
+      "gloss": "A view we hold. You are welcome to disagree."
+    }
+  ],
+  "topics": [
+    {
+      "id": "commerce",
+      "name": "Commerce and livelihoods"
+    },
+    {
+      "id": "community",
+      "name": "Community and shared resources"
+    },
+    {
+      "id": "public-services",
+      "name": "Public services and governance"
+    },
+    {
+      "id": "media",
+      "name": "Media and culture"
+    },
+    {
+      "id": "work",
+      "name": "Work and society"
+    }
+  ]
+}

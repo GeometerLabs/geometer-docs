@@ -140,6 +140,42 @@
     {
       "from": "/docs/alpha-limits",
       "to": "https://docs.geometer.dev/alpha-limits/"
+    },
+    {
+      "from": "/journal/what-you-depend-on",
+      "to": "https://docs.geometer.dev/notes/what-you-depend-on/"
+    },
+    {
+      "from": "/journal/lost-acknowledgements",
+      "to": "https://docs.geometer.dev/notes/lost-acknowledgements/"
+    },
+    {
+      "from": "/journal/exact-call-approval",
+      "to": "https://docs.geometer.dev/notes/exact-call-approval/"
+    },
+    {
+      "from": "/journal/different-behavior-and-drift",
+      "to": "https://docs.geometer.dev/notes/different-behavior-and-drift/"
+    },
+    {
+      "from": "/journal/reading-an-assessment",
+      "to": "https://docs.geometer.dev/notes/reading-an-assessment/"
+    },
+    {
+      "from": "/journal/reading-a-geometer-certificate",
+      "to": "https://docs.geometer.dev/notes/reading-a-geometer-certificate/"
+    },
+    {
+      "from": "/journal/questions-before-agents-act",
+      "to": "https://docs.geometer.dev/notes/questions-before-agents-act/"
+    },
+    {
+      "from": "/journal/code-scanning-evals-and-action-assurance",
+      "to": "https://docs.geometer.dev/notes/code-scanning-evals-and-action-assurance/"
+    },
+    {
+      "from": "/journal/synthetic-refund-retry",
+      "to": "https://docs.geometer.dev/notes/synthetic-refund-retry/"
     }
   ]
 }
