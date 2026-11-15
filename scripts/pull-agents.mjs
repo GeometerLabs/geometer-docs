@@ -119,7 +119,7 @@ for (const t of templates) {
 const rows = listing.filter((x) => x.langs.length).map((x) =>
   `- [${x.title}](/guides/${x.name}/): ${x.langs.map((l) => `[${LANG_NAME[l]}](${prefix(l)}/guides/${x.name}/)`).join(", ")}`);
 write(join(DOCS, "guides/index.md"), page("Selling guides",
-  `One guide for each agent template, for local partners and builders who pitch it to a shop. Each exists in English, Hindi, Malayalam and Kannada: use the language the shop owner speaks. Use the language switch in the header, or pick one below. Print a guide from your browser: the print view drops the menus.\n\n${rows.join("\n")}\n`,
+  `One guide for each agent template, for local Operators and builders who pitch it to a shop. Each exists in English, Hindi, Malayalam and Kannada: use the language the shop owner speaks. Use the language switch in the header, or pick one below. Print a guide from your browser: the print view drops the menus.\n\n${rows.join("\n")}\n`,
   `description: "How to pitch and sell each agent template to a local shop, in English, Hindi, Malayalam and Kannada."\n`));
 const tIndex = titled(read(join(AGENTS, "templates/README.md")));
 write(join(DOCS, "templates/index.md"), page("Agent templates", fixLinks(tIndex.body, "templates/README.md", "en"),

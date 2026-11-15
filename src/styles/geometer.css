@@ -41,7 +41,7 @@
 .sl-markdown-content table { font-size: 0.95em; }
 .sl-markdown-content ul > li > span[id] { scroll-margin-top: 5rem; }
 
-/* Print: partners print guides. Only the page's own text, full width, no menus or buttons. */
+/* Print: Operators print guides. Only the page's own text, full width, no menus or buttons. */
 @media print {
   header.header, .sidebar, .right-sidebar-container, starlight-menu-button, .pagination-links, footer, .sl-banner, starlight-theme-select, starlight-lang-select { display: none !important; }
   :root { --sl-content-width: 100%; --sl-text-body: 11pt; --sl-color-bg: #fff; }

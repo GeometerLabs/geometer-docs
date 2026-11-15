@@ -19,7 +19,7 @@ Stopped by your limits: 5 (Prices below your list: 3 · Outside opening hours: 2
 Not checked: phone calls · walk-ins · … Checks were run by hand.
 ```
 
-The message says who set the agent up ("Set up by: Divya, local partner"), gives a check code, and links to the full page. A Fees centre gets the same shape: collected, still to collect, given back, reminders sent, what was taken off, what the owner was asked, and what was not checked.
+The message says who set the agent up ("Set up by: Divya, local Operator"), gives a check code, and links to the full page. A Fees centre gets the same shape: collected, still to collect, given back, reminders sent, what was taken off, what the owner was asked, and what was not checked.
 
 Everything is counted from the action record. No AI model writes it. The report says **test money** unless the panel confirmed a live Razorpay account for the shop. It always lists what was not tested or not counted.
 
@@ -59,7 +59,7 @@ A signature shows who issued the paper and that it has not changed since. It doe
 
 ## Who set it up {#badge}
 
-The name on the report comes from the panel's record of who made the shop. If the shop moves to another partner, the next report carries the new name. When Geometer lists the builder or partner among the first {{innovator.places}}, the message, the page and the certificate show a badge.
+The name on the report comes from the panel's record of who made the shop. If the shop moves to another Operator, the next report carries the new name. When Geometer lists the builder or Operator among the first {{innovator.places}}, the message, the page and the certificate show a badge.
 
 :::note[Not built yet]
 A PDF of the report. The report is a web page and a signed data file.

@@ -77,7 +77,7 @@ export GEOMETER_SERVER=~/geometer-server
 node bundle/geometer.ts model-key ~/model-key.txt
 node bundle/geometer.ts backup-key snapshots ~/snapshots-key.txt
 
-node bundle/geometer.ts shop add glow-salon --template bookings --whatsapp-number-id 123456789012345 --prepared-by "Divya, local partner"
+node bundle/geometer.ts shop add glow-salon --template bookings --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
 node bundle/geometer.ts check glow-salon
 node bundle/geometer.ts deploy glow-salon
 ```
@@ -86,7 +86,7 @@ What each step does:
 
 1. `init` makes the server folder and a key pair for the snapshots. The secret half goes to `~/age-identity.txt`. **Move it off the server** (a password manager, your laptop). It's the only key that opens a snapshot, so it must not sit beside the snapshots: you bring it for a restore, and take it away again.
 2. `model-key` and `backup-key` hand in the server's keys.
-3. `shop add` makes the shop from a template. `--prepared-by` is the name the owner reads in the monthly report ("Set up by: Divya, local partner"). Without it the message says "your builder".
+3. `shop add` makes the shop from a template. `--prepared-by` is the name the owner reads in the monthly report ("Set up by: Divya, local Operator"). Without it the message says "your builder".
 4. Hand in the shop's keys as files in `secrets-inbox/glow-salon/`, one file each: `razorpay_key` (`key_id:key_secret`), `whatsapp_token`, `razorpay_webhook_secret`, `whatsapp_app_secret`, `whatsapp_verify_token`, and `google_service_account.json` for a calendar. The deployer moves each into the one container that needs it and deletes it from the inbox. The panel does this for you when you set a shop up there.
 5. `check` starts nothing and lists everything wrong at once.
 6. `deploy` starts the shop and prints what the running Guards confirmed, for example `12 of 12 limits proven to bite`. The go-live certificate quotes that line.
@@ -118,7 +118,7 @@ Restart=always
 
 ## A model you host (optional) {#own-model}
 
-The model Guard calls a hosted provider with the key you hand in. You can point it at a model you run yourself instead: any server that speaks OpenAI-compatible chat completions, such as vLLM, llama.cpp's server or Ollama. Every call still goes through the model Guard, with the same model pin, daily cap and kill switch. If you do nothing, nothing changes. Geometer's partner server does not take this setting.
+The model Guard calls a hosted provider with the key you hand in. You can point it at a model you run yourself instead: any server that speaks OpenAI-compatible chat completions, such as vLLM, llama.cpp's server or Ollama. Every call still goes through the model Guard, with the same model pin, daily cap and kill switch. If you do nothing, nothing changes. Geometer's Operator server does not take this setting.
 
 ```json
 "model": {

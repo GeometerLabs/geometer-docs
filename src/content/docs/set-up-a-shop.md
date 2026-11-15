@@ -7,7 +7,7 @@ You set up a shop on a phone in five steps. Every limit is one plain sentence, a
 
 ## The panel {#panel}
 
-The panel is a plain web page where you set up shops. A builder runs it beside their own shops. Geometer runs the same panel for partners' shops. It works in English, Hindi, Malayalam and Kannada. Hindi, Malayalam and Kannada are machine-written and wait for a native reader. Every page in them says so.
+The panel is a plain web page where you set up shops. A builder runs it beside their own shops. Geometer runs the same panel for Operators' shops. It works in English, Hindi, Malayalam and Kannada. Hindi, Malayalam and Kannada are machine-written and wait for a native reader. Every page in them says so.
 
 The first sign-in is a one-time invitation link. On your own server:
 
@@ -15,7 +15,7 @@ The first sign-in is a one-time invitation link. On your own server:
 node bundle/geometer.ts panel invite --role builder
 ```
 
-A partner sees only the shops they serve. A builder sees every shop on their server.
+An Operator sees only the shops they serve. A builder sees every shop on their server.
 
 ## The five steps {#steps}
 
@@ -53,7 +53,7 @@ The amounts above are examples. Your shop's page shows its real ones.
 
 Only a person. The agent cannot change its own limits, and neither can a customer. The limits are made from the shop's settings and enforced by Guard, outside the AI.
 
-To widen one, a partner or builder signed in to the panel changes the setting and saves. The deployer then applies it. A deploy is refused, with the rule named, unless Guard shows every limit it can test.
+To widen one, an Operator or builder signed in to the panel changes the setting and saves. The deployer then applies it. A deploy is refused, with the rule named, unless Guard shows every limit it can test.
 
 A refund above the refund limit is a different case. The limit stays, and the owner approves that one refund on WhatsApp. [Owner approvals](/owner-approvals/) shows how.
 

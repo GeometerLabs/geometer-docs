@@ -38,7 +38,7 @@ The agent templates are free and open. That means the ready-made AI helpers, the
 
 ## What you pay, and when
 
-The one thing you pay for is running helpers live, and there are two price lists. A partner, who runs our agent templates for shops on our servers, pays a monthly plan for each live shop, sized by what its helper does. A builder, who runs helpers for clients on their own server, pays one flat monthly licence for each live client business. The pricing page has the current figures, and any change to them is shown there before it applies to anyone.
+The one thing you pay for is running helpers live, and there are two price lists. An Operator, who runs our agent templates for shops on our servers, pays a monthly plan for each live shop, sized by what its helper does. A builder, who runs helpers for clients on their own server, pays one flat monthly licence for each live client business. The pricing page has the current figures, and any change to them is shown there before it applies to anyone.
 
 A shop counts for a month when its helper ran live on 15 or more days of it, so a partial first or last month is usually free. After each month ends we send one invoice with a payment link. There is no automatic debit, and nothing is paid in advance.
 
@@ -52,7 +52,7 @@ You can stop a shop, or close your account, at any time. There is no fee and no 
 
 ## Your shops stay yours
 
-The shops you set up are your clients. You bill them, and we bill you. We never take a shop you set up as our own direct customer, and we never go to your shop directly. Geometer sells directly only to companies that run their own agents inside the company, never to the small businesses that partners serve.
+The shops you set up are your clients. You bill them, and we bill you. We never take a shop you set up as our own direct customer, and we never go to your shop directly. Geometer sells directly only to companies that run their own agents inside the company, never to the small businesses that Operators serve.
 
 ## A shop's money goes to the shop
 
@@ -69,13 +69,13 @@ Day 0 is the invoice's due date. A late payment never switches a shop off withou
 
 Paying at any point before the helper stops puts normal service back at once. We never block money owed to a shop's customer.
 
-Through the whole lapse the shop stays yours. After a long lapse, which is 30 days, the shop may be offered to another partner, with the reason recorded. It is never offered to Geometer, and Geometer never takes it directly.
+Through the whole lapse the shop stays yours. After a long lapse, which is 30 days, the shop may be offered to another Operator, with the reason recorded. It is never offered to Geometer, and Geometer never takes it directly.
 
 ## If you stop serving a shop, or you leave
 
 A shop is never left stranded, and never taken direct. You have stopped serving a shop if you do not answer the shop or Geometer's alerts, or if you tell us you are leaving, for a job, a move or studies. From then on the shop's helper keeps running inside its limits, and approvals keep reaching the owner as before.
 
-After a stretch with no answer from you, or at once if you tell us you are leaving, the shop may be offered to another partner. The owner has to agree, and the reason is recorded. It is never offered to Geometer. You keep the setup fee and the months already paid.
+After a stretch with no answer from you, or at once if you tell us you are leaving, the shop may be offered to another Operator. The owner has to agree, and the reason is recorded. It is never offered to Geometer. You keep the setup fee and the months already paid.
 
 ## Records you can take with you
 
