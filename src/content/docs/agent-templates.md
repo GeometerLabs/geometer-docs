@@ -41,7 +41,7 @@ Every amount, date and time in a message is written from the booking record, not
 ## Start a shop from a template {#start}
 
 ```sh
-node bundle/geometer.ts shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local partner"
+node bundle/geometer.ts shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
 ```
 
 `--template bookings` also takes `--calendar-id`. The shop starts with made-up example settings. Change them to the real shop's in the panel. [Set up a shop](/set-up-a-shop/) shows how.

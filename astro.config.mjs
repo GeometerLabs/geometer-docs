@@ -18,7 +18,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Geometer docs",
-      description: "How to set up, run and check agents with Geometer, and the selling guides for local partners.",
+      description: "How to set up, run and check agents with Geometer, and the selling guides for local Operators.",
       logo: { src: "./src/assets/logo.svg", alt: "Geometer" },
       favicon: "/favicon.svg",
       defaultLocale: "root",

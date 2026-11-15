@@ -79,7 +79,7 @@ docker run -d --name guard --read-only \
   geo-guard:<version>
 ```
 
-Point your agents at port 8080. Guard's operator port (approvals, the kill switch, status) is separate; publish it only to places you trust.
+Point your agents at port 8080. Guard's admin port (approvals, the kill switch, status) is separate; publish it only to places you trust.
 
 ## Guard in front of a stdio MCP server {#mcp-stdio}
 

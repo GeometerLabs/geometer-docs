@@ -34,7 +34,7 @@ In an illustrative failure, a provider commits a refund and its reply disappears
 
 ## Make uncertainty a state
 
-Record the first attempt as unknown until a qualified receipt or lookup resolves it. Depending on the provider contract, the next permissible action might be a lookup, a delayed reconciliation or an operator escalation. Blindly creating a fresh refund intent is not reconciliation.
+Record the first attempt as unknown until a qualified receipt or lookup resolves it. Depending on the provider contract, the next permissible action might be a lookup, a delayed reconciliation or an escalation to a person. Blindly creating a fresh refund intent is not reconciliation.
 
 Idempotency helps only under the provider's actual operation, key scope and retention semantics. Reusing a key does not always mean exactly one effect, and a successful HTTP response is not a substitute for understanding the effect.
 

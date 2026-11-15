@@ -1,13 +1,13 @@
 ---
 title: "Unfinished work, moving a shop, exporting a shop"
-description: "The To do list of jobs that need a person, how a shop moves to another partner with the owner's agreement, and how to take a shop's files out."
+description: "The To do list of jobs that need a person, how a shop moves to another Operator with the owner's agreement, and how to take a shop's files out."
 ---
 
-Some jobs need a person. The panel lists them in plain sentences. A shop can also move to another partner, or leave with all its files.
+Some jobs need a person. The panel lists them in plain sentences. A shop can also move to another Operator, or leave with all its files.
 
 ## The unfinished-work list {#todo}
 
-The panel's "To do" tab lists, across the shops you can see, the real jobs that need a person. A partner sees only their own shops. Examples:
+The panel's "To do" tab lists, across the shops you can see, the real jobs that need a person. An Operator sees only their own shops. Examples:
 
 - A deposit was received but there is no confirmed booking.
 - A refund is waiting for the owner, or its outcome is unknown.
@@ -23,9 +23,9 @@ An item shows only the buttons that fit it: check the payment again, try to conf
 
 The list is read from the record the deployer exports every quarter of an hour. After you press a button, the shop's agent acts within a minute or two, and the list changes after the next export. The page says "Read from the record of" a time. A shop with no export yet says so, instead of saying "nothing to do".
 
-## Moving a shop to another partner {#move}
+## Moving a shop to another Operator {#move}
 
-Example: a partner stops serving a shop and hands it to Divya.
+Example: an Operator stops serving a shop and hands it to Divya.
 
 1. On the shop's page, choose "Move this shop". Type the new person's sign-in name and the reason: they stopped paying, they stopped serving, or the owner asked.
 2. The panel shows a one-use code once. It runs out in 72 hours.
@@ -34,7 +34,7 @@ Example: a partner stops serving a shop and hands it to Divya.
 
 What moves: who can see and change the shop, and the name on the owner's monthly report. What stays: the shop's own WhatsApp number, payment account and calendar. No key is carried across, so whoever serves the shop next enters them again.
 
-A shop can go to another partner or builder. It cannot go to Geometer. The reason is kept with the move and never sent to Geometer.
+A shop can go to another Operator or builder. It cannot go to Geometer. The reason is kept with the move and never sent to Geometer.
 
 A move is within one server. Moving between two servers is an export and a new `shop add` there, with the keys entered again. There is no import yet.
 
