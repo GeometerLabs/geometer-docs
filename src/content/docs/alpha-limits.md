@@ -1,9 +1,9 @@
 ---
 title: "Alpha limits"
-description: "What the second public alpha does not do, what has and has not been tested, and where to find release notes and downloads."
+description: "What this alpha does not do, what has and has not been tested, and where to find release notes and downloads."
 ---
 
-Geometer 0.1.0-alpha.2 is unfinished. This page lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
+Geometer 0.1.0-alpha.3 is unfinished. This page lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
 
 ## Platforms {#platforms}
 
@@ -54,7 +54,8 @@ Geometer has been used by its own team only. No outside person has installed it 
 
 - Guard is for trying in development and staging. It has not been qualified for production traffic.
 - Guard only sees calls that go through it.
-- After `geo guard stop`, Guard takes a few seconds to finish the calls it holds. A `geo guard start` in those seconds can report a Guard as already running and then leave it stopped. Wait a few seconds between stop and start, and check with `geo guard status`.
+- `geo guard stop` waits for Guard to finish the calls it holds and says so if one does not exit. It cannot stop a Guard it did not start (a login item or a container); it says that too.
+- **The Guard in the shop image needs Geometer's licence.** It refuses to start a shop's configuration that has no `[licence]` block. A server you pair gets one trial of 30 days for up to three client businesses; after a lease ends or when none lists a shop, Guard takes no new work for it but still lets refunds, cancellations and reads through. The `geo-guard` in the terminal download has no licence check and is for trying agents on your own computer.
 - It runs as its own program. It starts again after a crash only if you started it with `--supervise` or as a login item.
 - Evidence of Guard from one computer does not show that it works with a provider or at production scale.
 

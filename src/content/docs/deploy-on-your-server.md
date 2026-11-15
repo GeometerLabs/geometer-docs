@@ -63,11 +63,12 @@ The same thing step by step, for a server you set up yourself or when you want t
 
 ```sh
 git clone https://github.com/GeometerLabs/agents.git && cd agents
-docker load < ~/geo-guard-0.1.0-alpha.2-pathways.1-x86_64.tar
+docker pull ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 geo-guard:0.1.0-alpha.3
 
 node bundle/geometer.ts init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \
   --model-wire openai --model gpt-4o-mini \
+  --licence-key <the 64 characters Geometer gave you> \
   --fleet-url https://fleet.geometer.dev --fleet-key-file ~/geometer-server/fleet_key \
   --snapshots-url s3://my-bucket/snapshots --snapshots-endpoint https://storage.googleapis.com \
   --age-identity-out ~/age-identity.txt

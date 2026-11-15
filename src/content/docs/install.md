@@ -27,15 +27,15 @@ There is no Windows build and no Intel Mac build in the alpha.
 
 Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://geometer.dev/downloads). The alpha has these files:
 
-**Files in release 0.1.0-alpha.2**
+**Files in release 0.1.0-alpha.3**
 
 | File | For |
 | --- | --- |
-| `geo-0.1.0-alpha.2-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
-| `geo-0.1.0-alpha.2-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
-| `geo-0.1.0-alpha.2-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
+| `geo-0.1.0-alpha.3-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
+| `geo-0.1.0-alpha.3-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
+| `geo-0.1.0-alpha.3-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
 | `SHA256SUMS` and `release.json` | The SHA-256 digest of every file, and the list of files |
-| `ghcr.io/geometerlabs/geo:0.1.0-alpha.2` | The Docker image that runs `geo ci` on Linux CI |
+| `ghcr.io/geometerlabs/geo:0.1.0-alpha.3` | The Docker image that runs `geo ci` on Linux CI |
 
 ## Install in the terminal, on macOS or Linux {#terminal}
 
@@ -90,7 +90,7 @@ curl -fsSL https://geometer.dev/install.sh | sh -s -- --prefix "$HOME/tools"
 | `--prefix DIR` | Install under `DIR` instead of `~/.local`. System folders such as `/usr` and `/Applications` are refused. |
 | `--home DIR` | Use `DIR` for your Geometer records instead of `~/.geometer-host`. |
 | `--rollback` | Go back to the previous version. See [Upgrade, roll back, uninstall](#upgrade). |
-| `GEO_VERSION` | An environment variable that installs another release than the one the script names, for example `GEO_VERSION=0.1.0-alpha.2`. |
+| `GEO_VERSION` | An environment variable that installs another release than the one the script names, for example `GEO_VERSION=0.1.0-alpha.3`. |
 | `--help` | Shows a short description and does nothing. |
 
 ## Install by hand from a tarball {#manual}
@@ -103,8 +103,8 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 # Linux
 sha256sum -c SHA256SUMS --ignore-missing
 
-tar -xzf geo-0.1.0-alpha.2-linux-x86_64.tar.gz
-cd geo-0.1.0-alpha.2-linux-x86_64
+tar -xzf geo-0.1.0-alpha.3-linux-x86_64.tar.gz
+cd geo-0.1.0-alpha.3-linux-x86_64
 ./install.sh
 ```
 
@@ -124,7 +124,7 @@ On Linux CI systems you can run the checks without installing anything. The imag
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.1.0-alpha.2 ci
+  ghcr.io/geometerlabs/geo:0.1.0-alpha.3 ci
 ```
 
 [Run kept checks in CI](/run-in-ci/) explains each part and the exit codes.

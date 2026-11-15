@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-description: "What Geometer does, who it is for, and what the second public alpha is and is not."
+description: "What Geometer does, who it is for, and what this alpha is and is not."
 ---
 
 Geometer helps you give your AI agents the right to act. It finds where an agent breaks your business rules by running it while things go wrong on purpose, then helps you fix it, keep the check and see, one action at a time, how much authority the evidence supports.
@@ -38,7 +38,7 @@ The terminal and your coding assistant share the same records on your computer; 
 
 ## What the alpha is and is not {#alpha}
 
-This is `0.1.0-alpha.2`, the second public alpha (the first, `0.1.0-alpha.1`, came out on 24 October 2026). It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/works-with/) and on its own open agents, and has so far been used only by its own team. Expect rough edges, and please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
+This is `0.1.0-alpha.3`, the first public alpha for builders. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/works-with/) and on its own open agents, and has so far been used only by its own team. Expect rough edges, and please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
 :::caution[Read the limits]
 The alpha supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Alpha limits](/alpha-limits/).
