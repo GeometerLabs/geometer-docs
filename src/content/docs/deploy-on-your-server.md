@@ -36,6 +36,10 @@ The Guard image is not in a public registry yet, so Geometer gives it to you as 
 
 After the install, `geometer status`, `geometer logs`, `geometer invite builder`, `geometer stop <shop>` and `geometer start <shop>` work on the server. The sections after the appendix heading (backups, a model you host, every day) apply either way.
 
+## Shops run on Go {#go}
+
+Bookings, Orders, Fees, Stock orders and Listings run as small Go programs, so one shop takes about 23 to 30 MB of memory and starts in about 55 ms. The earlier Node runtime took about 140 MB a shop. These were measured on a Mac, so treat them as a guide and watch your own server. A shop moves to Go when it takes version 0.2.0 (`geometer update`); a shop pinned to an older version keeps running as before.
+
 ## What you get {#what-you-get}
 
 Each shop gets its own runtime and its own Guards (Razorpay, WhatsApp, and Google Calendar for Bookings). The server adds one model Guard, one inbox for webhooks, one relay for owner approvals, HTTPS, a nightly snapshot of every shop's data, and a heartbeat to Geometer.

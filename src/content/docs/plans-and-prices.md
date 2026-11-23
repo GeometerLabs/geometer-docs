@@ -59,6 +59,7 @@ A builder looks after three client businesses. One of them, a salon, runs two ag
 
 ## Good to know {#notes}
 
+- One shop can run several template parts on its one WhatsApp number. The higher plans are for that.
 - The prices are Geometer's price to the Operator or builder, before GST.
 - There's no discount on either list. The first {{innovator.places}} builders and Operators with a shop live get the Innovator badge and a vote on the next template.
 - Any change to these prices is shown on the pricing page before it applies to anyone.
