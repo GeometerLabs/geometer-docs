@@ -6,8 +6,9 @@
   "description": "docs.geometer.dev: Geometer's public documentation (Astro Starlight), plus the Journal's Markdown content for geometer.dev.",
   "scripts": {
     "pull": "node scripts/pull-agents.mjs",
+    "pull:trust": "node scripts/pull-trust.mjs",
     "dev": "npm run pull && astro dev",
-    "build": "npm run pull && astro build",
+    "build": "npm run pull && astro build && node scripts/make-stubs.mjs",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs",
     "check:redirects": "node scripts/check-redirects.mjs",
