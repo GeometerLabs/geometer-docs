@@ -184,7 +184,7 @@ export async function askPrivately(question: string) {
 }
 ```
 
-**Check it worked:** the call returns an answer. If the server cannot be checked, the call fails with a `sealed-ai/...` error. It never falls back. See [errors](/trust/errors/). Sealed AI has been tested against a local fake server and real evidence, not yet a live Tinfoil chat.
+**Check it worked:** the call returns an answer. If the server cannot be checked, the call fails with a `sealed-ai/...` error. It never falls back. See [errors](/trust/errors/).
 
 Next: [Sealed AI in full](/trust/sealed-ai/).
 

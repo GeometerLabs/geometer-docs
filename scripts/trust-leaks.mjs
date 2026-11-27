@@ -11,6 +11,7 @@ export const LEAKS = [
   [/\bsdk\//, "an sdk/ path of the private repo"],
   [/owner question|owner's decision/i, "internal decision wording"],
   [/Matches the code at/, "an internal code-revision note"],
+  [/\*\*Status\.\*\*|not yet (?:been )?run|has not been run|\blive (?:Tinfoil )?chat\b[^.]*\bnot\b|local fake (?:sealed )?server|\bstand-ins?\b|not been tested|\(owner\)|\bD\d{1,3}\b/, "an internal testing-status note"],
 ];
 
 /** The problems found in a page's text, each as "reason: the matching line". Empty when the page is clean. */

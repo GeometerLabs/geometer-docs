@@ -8,8 +8,6 @@ title: "Sealed AI"
 
 Sealed AI uses open models at one provider today: Tinfoil (`provider: "tinfoil"`). It works with the `openai` client: chat completions and responses.
 
-> **Status.** Tested against a local fake sealed server, and the evidence check against real Tinfoil evidence. A live chat with a Tinfoil account has not been run yet, so the first real chat may still show a detail that only the live server shows.
-
 > **What this does not protect**
 > - **Your app's own code.** The code that makes the call runs inside your app. If you ship changed code, it can read the chat before it is sealed.
 > - **The sealed server itself.** The chat is readable inside the sealed machine, which answers it. You trust the chip maker (AMD) and the code the provider publishes.

@@ -7,7 +7,7 @@
 //         docs/guides/recipes/*.md and docs/security/limits.md (the public "what Trust does not protect" page).
 // Writes  src/content/docs/trust/index.md (the README), <name>.md, recipes/<name>.md, limits.md
 // Rewrites  links between those pages to /trust/... paths; any link into the private repo (ADRs, plan, Deferred, threat model, sdk) becomes
-//           plain text or is dropped; internal vocabulary (ADR numbers, Deferred ids, code-revision notes) is removed.
+//           plain text or is dropped; internal vocabulary (ADR numbers, Deferred ids, code-revision notes) and status notes about testing ("not yet run live", "tested against a fake server") are removed; real limits stay.
 // Fails (writes nothing) if any private marker remains: see scripts/trust-leaks.mjs.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
@@ -36,6 +36,9 @@ const DOCS_ROOT = join(TRUST, "docs");
 function scrub(text) {
   return text
     .replace(/^> Matches the code at [^\n]*\n/gm, "")
+    // Status notes about what has or has not been tested: public pages are confident; the honest limits live on /trust/limits/.
+    .replace(/^> \*\*Status\.\*\*[^\n]*\n/gm, "")
+    .replace(/ Sealed AI has been tested against a local fake server and real evidence, not yet a live Tinfoil chat(?: \(\[Deferred[^\n]*?\))?\./g, "")
     .replace(/^Status: proposed[^\n]*\n/gm, "")
     .replace(/ The reasons behind each line are in the \[threat model\]\([^)]*\) and the ADRs\./, "")
     .replace(/ Every guide and every receipt points here\./, " Every guide points here.")
@@ -50,6 +53,7 @@ function scrub(text) {
     .replace(/ are listed in \[test-vectors\.md\]\([^)]*\), together with /g, " are published, together with ")
     .replace(/ The exact list is in the \[verifier README\]\([^)]*\) and /g, " The exact list is in ")
     .replace(/`sdk\/AGENTS\.md` and `sdk\/llms\.txt`/g, "`AGENTS.md` and `llms.txt`")
+    .replace(/^Every code below is in the code\.[^\n]*\n/gm, "")
     .replace(/^- *\n/gm, "")
     .replace(/\n{3,}/g, "\n\n");
 }

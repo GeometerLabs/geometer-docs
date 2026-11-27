@@ -25,8 +25,6 @@ Errors from a route reach the browser as JSON (`error.code`, `error.message`) wi
 
 ## Vault
 
-Every code below is in the code.
-
 | Code | Why | Next step |
 |---|---|---|
 | `vault/locked` | A method was called after `lock()` or after the Vault locked itself. | Call `openVault` again. |
