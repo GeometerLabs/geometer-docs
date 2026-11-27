@@ -34,11 +34,11 @@ A pass is a check of integrity relative to the anchors and keys you supplied. It
 
 ## Build it {#build}
 
-You need Rust. The repository pins the toolchain in `rust-toolchain.toml`, and rustup installs it on first use.
+geometer-verify keeps one folder per Geometer product; the verifier is in the `agents/` folder. You need Rust. That folder pins the toolchain in `rust-toolchain.toml`, and rustup installs it on first use.
 
 ```text
 git clone https://github.com/GeometerLabs/geometer-verify
-cd geometer-verify
+cd geometer-verify/agents
 cargo build --locked --release -p geo-verify
 # the program is at target/release/geo-verify
 ```
