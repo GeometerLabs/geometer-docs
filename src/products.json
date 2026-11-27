@@ -1,0 +1,189 @@
+{
+  "about": "The products of docs.geometer.dev. One entry and one folder (src/content/docs/<path>/) per product: the landing page cards and the sidebar group are both built from this list (src/products.mjs). Accent names are palette colours defined in src/styles/geometer.css.",
+  "products": [
+    {
+      "id": "agents",
+      "name": "Geometer Agents",
+      "short": "Agents",
+      "path": "agents",
+      "start": "/agents/introduction/",
+      "tagline": "Build, run and check AI agents for shops, with selling guides for local Operators.",
+      "accent": "violet",
+      "accent2": "blue",
+      "languages": [
+        "en",
+        "hi",
+        "ml",
+        "kn"
+      ],
+      "groups": [
+        {
+          "label": "Build and run agents for shops",
+          "items": [
+            "agents/agent-templates",
+            "agents/set-up-a-shop",
+            "agents/check-before-live",
+            "agents/deploy-on-your-server",
+            "agents/versions-per-client",
+            "agents/owner-approvals",
+            "agents/discounts",
+            "agents/credit-book",
+            "agents/keep-one-for-me",
+            "agents/customer-alerts",
+            "agents/monthly-report",
+            "agents/unfinished-work-and-handover",
+            "agents/plans-and-prices",
+            "agents/shop-troubleshooting"
+          ]
+        },
+        {
+          "label": "Deploy",
+          "items": [
+            "agents/deploy/digitalocean",
+            "agents/deploy/aws-lightsail",
+            "agents/deploy/google-cloud",
+            "agents/deploy/hetzner",
+            "agents/deploy/ubuntu-server"
+          ]
+        },
+        {
+          "label": "Selling guides",
+          "autogenerate": "agents/guides",
+          "translations": {
+            "hi": "बेचने की गाइड",
+            "ml": "വിൽപ്പന ഗൈഡുകൾ",
+            "kn": "ಮಾರಾಟ ಮಾರ್ಗದರ್ಶಿಗಳು"
+          }
+        },
+        {
+          "label": "Agent templates",
+          "autogenerate": "agents/templates",
+          "translations": {
+            "hi": "एजेंट टेम्पलेट",
+            "ml": "ഏജന്റ് ടെംപ്ലേറ്റുകൾ",
+            "kn": "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು"
+          }
+        },
+        {
+          "label": "Get started",
+          "items": [
+            "agents/introduction",
+            "agents/install",
+            "agents/quickstart"
+          ]
+        },
+        {
+          "label": "Concepts",
+          "items": [
+            "agents/concepts",
+            "agents/guard",
+            "agents/autonomy",
+            "agents/evidence"
+          ]
+        },
+        {
+          "label": "Guides",
+          "items": [
+            "agents/check-your-agent",
+            "agents/agent-checklist",
+            "agents/fix-and-keep-a-check",
+            "agents/use-with-your-coding-assistant",
+            "agents/mcp-wrap",
+            "agents/run-in-ci",
+            "agents/watch-with-guard",
+            "agents/approve-held-calls",
+            "agents/issue-a-certificate",
+            "agents/choose-a-model"
+          ]
+        },
+        {
+          "label": "Reference",
+          "items": [
+            "agents/guard-limits-spec",
+            "agents/works-with",
+            "agents/cli"
+          ]
+        },
+        {
+          "label": "Privacy, limits and help",
+          "items": [
+            "agents/privacy",
+            "agents/verify-records",
+            "agents/troubleshooting",
+            "agents/alpha-limits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "name": "Geometer Trust",
+      "short": "Trust",
+      "path": "trust",
+      "start": "/trust/",
+      "tagline": "Keep your users' data and AI chats private, even from you, with a few lines of code.",
+      "accent": "teal",
+      "accent2": "gold",
+      "languages": [
+        "en"
+      ],
+      "groups": [
+        {
+          "label": "Start",
+          "items": [
+            "trust",
+            "trust/quickstart"
+          ]
+        },
+        {
+          "label": "Modes",
+          "items": [
+            "trust/vault",
+            "trust/sealed-ai",
+            "trust/masked-ai"
+          ]
+        },
+        {
+          "label": "Proof",
+          "items": [
+            "trust/proof-and-badge"
+          ]
+        },
+        {
+          "label": "Recipes",
+          "items": [
+            "trust/recipes/nextjs-supabase",
+            "trust/recipes/vite-supabase-edge",
+            "trust/recipes/firebase",
+            "trust/recipes/ai-builders"
+          ]
+        },
+        {
+          "label": "Reference",
+          "items": [
+            "trust/api-reference",
+            "trust/errors"
+          ]
+        },
+        {
+          "label": "For AI assistants",
+          "items": [
+            "trust/for-ai-assistants"
+          ]
+        },
+        {
+          "label": "For security teams",
+          "items": [
+            "trust/for-security-teams"
+          ]
+        },
+        {
+          "label": "Limits",
+          "items": [
+            "trust/limits"
+          ]
+        }
+      ]
+    }
+  ]
+}

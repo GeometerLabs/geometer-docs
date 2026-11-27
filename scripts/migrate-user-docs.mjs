@@ -1,3 +1,4 @@
+// RETIRED: its link rewriting predates the /agents/ move (links it writes need the /agents prefix); kept as a record only.
 // One-time migration: Geometer's restricted-Markdown user docs (monorepo docs/user) -> Starlight Markdown pages in src/content/docs/.
 // Why a script and not a hand copy: 34 pages use a small custom syntax (heading ids, callouts, link lists, definition lists, price
 // placeholders); converting by rule keeps every page the same and lets the lead re-run it on a later monorepo revision until the owner
@@ -9,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = process.argv[2] ?? join(ROOT, "../monorepo/docs/user");
-const OUT = join(ROOT, "src/content/docs");
+const OUT = join(ROOT, "src/content/docs/agents"); // the Agents product lives under /agents/
 mkdirSync(OUT, { recursive: true });
 
 const order = JSON.parse(readFileSync(join(SRC, "order.json"), "utf8"));
@@ -70,7 +71,5 @@ for (const slug of order) {
   writeFileSync(join(OUT, `${slug}.md`), front + (meta.lede ? `${fixLinks(meta.lede)}\n\n` : "") + out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
   pages[slug] = { title: meta.title, group: meta.group };
 }
-// The sidebar: groups in groups.json order, pages in order.json order. Read by astro.config.mjs.
-const sidebar = groups.map((g) => ({ id: g.id, title: g.title, items: order.filter((s) => pages[s].group === g.id) }));
-writeFileSync(join(ROOT, "src/sidebar.json"), JSON.stringify(sidebar, null, 2) + "\n");
-console.log(`${order.length} pages -> src/content/docs, sidebar -> src/sidebar.json`);
+// The sidebar is no longer written here: the Agents groups live in src/products.json (edit them there).
+console.log(`${order.length} pages -> src/content/docs/agents`);

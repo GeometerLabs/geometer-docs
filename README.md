@@ -1,30 +1,45 @@
 # geometer-docs
 
-Source of [docs.geometer.dev](https://docs.geometer.dev): Geometer's public documentation, built with [Astro Starlight](https://starlight.astro.build) (open source), served as a static site from GitHub Pages.
+Source of [docs.geometer.dev](https://docs.geometer.dev): Geometer's public documentation for its products (Agents at `/agents/`, Trust at `/trust/`), built with [Astro Starlight](https://starlight.astro.build) (open source), served as a static site from GitHub Pages.
+
+## Products
+
+One docs site, one path per product. The list is `src/products.json`; the home page cards, the header links and the sidebar groups are built from it (`src/products.mjs`). Add a product with one entry there plus a folder `src/content/docs/<path>/` that has an `index.md`.
+
+| Product | Path | Source |
+| --- | --- | --- |
+| Geometer Agents | `/agents/...` | this repo and the public agents repo (below) |
+| Geometer Trust | `/trust/...` | the private Trust repo, synced by hand, committed |
+
+Notes (`/notes/`) belong to the whole site.
+
+## Trust pages
+
+`npm run pull:trust` runs `scripts/pull-trust.mjs`: it reads the Trust guides (`TRUST_DIR`, default `../trust`) and the public "what Trust does not protect" page, rewrites links, strips private references and writes `src/content/docs/trust/`, which is committed (CI cannot read the private repo). Each page's header names the Trust commit. The script fails if a private marker remains (`scripts/trust-leaks.mjs`; the same check runs in `tests/trust.test.mjs`). Never edit those pages by hand. Trust is English only; other languages show Starlight's English fallback.
 
 ## What is here
 
 | Content | Where it lives | Source of truth |
 | --- | --- | --- |
-| User docs (34 pages, same slugs as the old geometer.dev/docs/<slug>) | `src/content/docs/<slug>.md` | this repo |
+| Agents user docs (34 pages, same slugs as the old geometer.dev/docs/<slug>, now under `/agents/`) | `src/content/docs/agents/<slug>.md` | this repo |
 | Notes (nine technical and assurance pieces, `/notes/<slug>/`) | `src/content/docs/notes/*.md`, images in `public/notes/` | this repo, editable in Pages CMS |
-| Selling guides, `/guides/<template>/` (English; `/hi`, `/ml`, `/kn` copies) | generated, git-ignored | the public agents repo |
-| Template pages, `/templates/<name>/` | generated, git-ignored | the public agents repo (each template's README.md) |
+| Selling guides, `/agents/guides/<template>/` (English; `/hi`, `/ml`, `/kn` copies) | generated, git-ignored | the public agents repo |
+| Template pages, `/agents/templates/<name>/` | generated, git-ignored | the public agents repo (each template's README.md) |
 | Prices inside docs | `{{plan.basic.fee}}` placeholders, filled at build | agents repo `prices/*.json` |
 
 ## How the guides are pulled
 
-`scripts/pull-agents.mjs` runs before every build (`npm run dev`, `npm run build`). It reads `templates/*/*/sell/guide.<lang>.md` (en, hi, ml, kn), the `sell/variants/`, the `sell/ask-card.<lang>.md` pages and the templates' `README.md`, rewrites their relative links, and writes them into `src/content/docs/` (git-ignored). One-pager sheets (`one-pager.<lang>.html`) are copied to `public/guides/<name>/` for printing. Locally it reads `AGENTS_DIR` (default `../agents`); in CI the workflow checks out `GeometerLabs/agents` into `agents-src/` and sets `AGENTS_DIR`. Nothing generated is committed. To pick up a change in the agents repo, re-run the workflow (Actions tab, "Run workflow").
+`scripts/pull-agents.mjs` runs before every build (`npm run dev`, `npm run build`). It reads `templates/*/*/sell/guide.<lang>.md` (en, hi, ml, kn), the `sell/variants/`, the `sell/ask-card.<lang>.md` pages and the templates' `README.md`, rewrites their relative links, and writes them into `src/content/docs/agents/` and `<lang>/agents/` (git-ignored). One-pager sheets (`one-pager.<lang>.html`) are copied to `public/agents/guides/<name>/` for printing. Locally it reads `AGENTS_DIR` (default `../agents`); in CI the workflow checks out `GeometerLabs/agents` into `agents-src/` and sets `AGENTS_DIR`. Nothing generated is committed. To pick up a change in the agents repo, re-run the workflow (Actions tab, "Run workflow").
 
-The language switch in the header moves between `/guides/x/`, `/hi/guides/x/`, `/ml/guides/x/` and `/kn/guides/x/`. Pages that exist only in English (the user docs) show in the other languages as Starlight's English fallback with a notice.
+The language switch in the header moves between `/agents/guides/x/`, `/hi/agents/guides/x/`, `/ml/agents/guides/x/` and `/kn/agents/guides/x/`. Pages that exist only in English (the user docs) show in the other languages as Starlight's English fallback with a notice.
 
 ## Commands
 
 ```sh
 npm ci            # install the pinned versions
 npm run dev       # pull guides, then serve at localhost:4321
-npm run build     # pull guides, then build into dist/
-npm run check     # link check + old-path check (needs a build) + tests
+npm run build     # pull guides, build into dist/, then write the redirect pages
+npm run check     # link check + old-path check + tests, including the /agents/ redirect proof (needs a build)
 ```
 
 Pinned: astro 7.4.11, @astrojs/starlight 0.42.11, @fontsource/dm-sans 5.3.0. GitHub Actions: checkout v7.0.0, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1.
@@ -60,7 +75,9 @@ Sign in at app.pagescms.org with a GitHub account that can write to this repo an
 
 ## Redirects
 
-`redirects.json` lists every old geometer.dev path and its new address: `/docs`, `/docs/<slug>` (34) and the nine `/journal/<slug>` pieces that became `/notes/<slug>/`. `npm run check:redirects` confirms each target exists in the built site. Regenerate with `node scripts/make-redirects.mjs`.
+`redirects.json` lists every old geometer.dev path and its new address: `/docs` and `/docs/<slug>` (34) now aim at `/agents/...`, and the nine `/journal/<slug>` pieces at `/notes/<slug>/`.
+
+Agents moved from the site root to `/agents/`. GitHub Pages cannot send HTTP redirects, so `scripts/make-stubs.mjs` (run by `npm run build`) writes a static redirect page (meta refresh, canonical link, keeps the `#anchor`) at every old address, in all four languages. `tests/old-urls.txt` freezes every address served before the move and `tests/redirects.test.mjs` proves each still works. `npm run check:redirects` confirms each target exists in the built site. Regenerate with `node scripts/make-redirects.mjs`.
 
 ## Deploy
 

@@ -3,12 +3,12 @@ node_modules/
 dist/
 .astro/
 # Generated at build time from the agents repository by scripts/pull-agents.mjs: never committed (single source stays in the agents repo).
-src/content/docs/guides/
-src/content/docs/templates/
+src/content/docs/agents/guides/
+src/content/docs/agents/templates/
 src/content/docs/hi/
 src/content/docs/ml/
 src/content/docs/kn/
-public/guides/
+public/agents/guides/
 # The CI checkout of the agents repository.
 agents-src/
 .DS_Store

@@ -54,3 +54,39 @@
   .sl-markdown-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
   @page { margin: 16mm; }
 }
+
+/* Product cards on the docs home (src/content/docs/index.mdx; one per entry of src/products.json).
+   Accent names map to the geometer.dev palette (public-web visual.css), same lightness in each theme so the products sit together:
+   light-mode text colours all sit near OKLCH L 0.50 (4.5:1 or more on white); dark-mode ones near L 0.78. */
+:root, :root[data-theme="dark"] {
+  --c-violet: #a898ff; --c-blue: #6ab0ff; --c-teal: #5fdbe3; --c-gold: #f2c14e; --c-green: #5ce3a5; --c-rose: #ff7d8e; --c-orchid: #e38bf0;
+}
+:root[data-theme="light"] {
+  --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8;
+}
+.product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+.product-card {
+  --a: var(--c-violet); --a2: var(--c-blue);
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.25rem 1.1rem; text-decoration: none;
+  border: 1px solid var(--sl-color-gray-5); border-top: 4px solid var(--a); border-radius: 0.5rem; background: var(--sl-color-gray-6);
+}
+.product-card:hover { border-color: var(--a); }
+.product-card:focus-visible { outline: 3px solid var(--a2); outline-offset: 2px; }
+.product-name { font-size: var(--sl-text-xl); font-weight: 700; color: var(--a); }
+.product-line { color: var(--sl-color-gray-2); line-height: 1.5; }
+.product-go { margin-top: auto; padding-top: 0.5rem; font-weight: 600; color: var(--a2); }
+.product-go::after { content: " \2192"; }
+.product-card[data-accent="violet"] { --a: var(--c-violet); }
+.product-card[data-accent2="violet"] { --a2: var(--c-violet); }
+.product-card[data-accent="blue"] { --a: var(--c-blue); }
+.product-card[data-accent2="blue"] { --a2: var(--c-blue); }
+.product-card[data-accent="teal"] { --a: var(--c-teal); }
+.product-card[data-accent2="teal"] { --a2: var(--c-teal); }
+.product-card[data-accent="gold"] { --a: var(--c-gold); }
+.product-card[data-accent2="gold"] { --a2: var(--c-gold); }
+.product-card[data-accent="green"] { --a: var(--c-green); }
+.product-card[data-accent2="green"] { --a2: var(--c-green); }
+.product-card[data-accent="rose"] { --a: var(--c-rose); }
+.product-card[data-accent2="rose"] { --a2: var(--c-rose); }
+.product-card[data-accent="orchid"] { --a: var(--c-orchid); }
+.product-card[data-accent2="orchid"] { --a2: var(--c-orchid); }

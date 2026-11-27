@@ -1,0 +1,56 @@
+// Guards the product list (src/products.json): the landing page and the sidebar are built from it, so a product needs only its entry and
+// its folder. Checks the entries are well formed, every folder and every sidebar page exists, and (after a build) the landing lists them all.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { products, productSidebar } from "../src/products.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DOCS = join(ROOT, "src/content/docs");
+const ACCENTS = ["violet", "blue", "teal", "gold", "green", "rose", "orchid"];
+const css = readFileSync(join(ROOT, "src/styles/geometer.css"), "utf8");
+
+test("the list has Agents and Trust, each well formed", () => {
+  assert.deepEqual(products.map((p) => p.id), ["agents", "trust"]);
+  for (const p of products) {
+    assert.match(p.path, /^[a-z][a-z0-9-]*$/);
+    assert.ok(p.name && p.short && p.tagline && p.groups.length, `${p.id}: incomplete`);
+    assert.ok(p.tagline.length <= 110, `${p.id}: the one line is too long`);
+    assert.ok(p.start.startsWith(`/${p.path}/`), `${p.id}: start page outside its folder`);
+    for (const a of [p.accent, p.accent2]) {
+      assert.ok(ACCENTS.includes(a), `${p.id}: unknown accent ${a}`);
+      assert.ok(css.includes(`.product-card[data-accent="${a}"]`) && css.includes(`--c-${a}:`), `${a} not defined in geometer.css`);
+    }
+  }
+});
+
+test("every product has a folder with a home page, and every sidebar page exists", () => {
+  for (const p of products) {
+    assert.ok(["index.md", "index.mdx"].some((f) => existsSync(join(DOCS, p.path, f))), `${p.id}: no ${p.path}/index`);
+    for (const g of p.groups) for (const item of g.items ?? []) {
+      assert.ok(item === p.path || item.startsWith(`${p.path}/`), `${p.id}: ${item} outside the folder`);
+      assert.ok([".md", ".mdx", "/index.md", "/index.mdx"].some((e) => existsSync(join(DOCS, item + e))), `${p.id}: sidebar page ${item} missing`);
+    }
+  }
+});
+
+test("Trust's sidebar groups are the agreed ones, in order", () => {
+  const trust = products.find((p) => p.id === "trust");
+  assert.deepEqual(trust.groups.map((g) => g.label), ["Start", "Modes", "Proof", "Recipes", "Reference", "For AI assistants", "For security teams", "Limits"]);
+});
+
+test("the sidebar has one top-level group per product, then the shared content", () => {
+  assert.deepEqual(productSidebar().map((g) => g.label), products.map((p) => p.short));
+});
+
+test("the built landing page links every product", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
+  const html = readFileSync(join(ROOT, "dist/index.html"), "utf8");
+  for (const p of products) assert.ok(html.includes(`href="${p.start}"`) && html.includes(p.name), `${p.id} missing on the landing page`);
+});
+
+test("the Trust pages are reachable in every language (Starlight's fallback), so the language switch never 404s", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
+  for (const l of ["hi", "ml", "kn"]) for (const s of ["trust", "trust/quickstart", "trust/limits"])
+    assert.ok(existsSync(join(ROOT, "dist", l, s, "index.html")), `/${l}/${s}/ missing`);
+});

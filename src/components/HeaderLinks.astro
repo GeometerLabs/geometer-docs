@@ -1,8 +1,10 @@
 ---
+import { products } from "../products.mjs";
 // Replaces Starlight's social-icons slot in the header with plain text links to the rest of Geometer's web: the main site,
-// these Notes, the Streetlist Journal and Streetlist. Text, not icons, so a first-time reader knows where each goes.
+// one link per product of these docs (src/products.json), the Notes, the Streetlist Journal and Streetlist. Text, not icons, so a first-time reader knows where each goes.
 const links = [
   { href: "https://geometer.dev", label: "geometer.dev" },
+  ...products.map((p) => ({ href: p.start, label: p.short })),
   { href: "/notes/", label: "Notes" },
   { href: "https://journal.streetlist.in", label: "Streetlist Journal" },
   { href: "https://streetlist.in", label: "streetlist.in" },
