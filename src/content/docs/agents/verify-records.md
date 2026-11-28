@@ -90,7 +90,7 @@ Run `geo-verify assessment --help` for the full list. Get the key file from the 
 
 ## Formats and versions {#formats}
 
-The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [evidence pack](https://github.com/GeometerLabs/geometer-verify/blob/main/docs/evidence-pack.md) and the [contracts](https://github.com/GeometerLabs/geometer-verify/blob/main/docs/contracts.md). To report a vulnerability in the verifier, see its security policy in the repository.
+The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [evidence pack](https://github.com/GeometerLabs/geometer-verify/blob/main/agents/docs/evidence-pack.md) and the [contracts](https://github.com/GeometerLabs/geometer-verify/blob/main/agents/docs/contracts.md). To report a vulnerability in the verifier, see its security policy in the repository.
 
 - [Verify in your browser](https://geometer.dev/verify) (Check a supported evidence pack against anchors, locally.)
 - [Prove and certificates](/agents/evidence/) (How the records are made.)
