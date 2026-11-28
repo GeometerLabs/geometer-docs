@@ -1,7 +1,8 @@
-// What must never appear on a public Trust page: the private repo's name, its internal documents and paths, and the maintainers' working
+// What must never appear on a public Trust page: the name of any repo that is not public, its internal documents and paths, and the maintainers' working
 // vocabulary. Shared by scripts/pull-trust.mjs (fails the sync) and tests/trust.test.mjs (guards the committed pages).
 export const LEAKS = [
-  [/GeometerLabs\/trust/i, "the private repo name"],
+  // Any GeometerLabs repo outside the public ones. An allow-list, so this public file names no private repo.
+  [/GeometerLabs\/(?!(?:geometer-verify|geometer-docs|geometer|agents)(?:\.git)?(?![\w.-]))[\w.-]+/i, "a repo that is not public"],
   [/docs\/adr|\bADRs?\b|\badr\//i, "an ADR reference"],
   [/Deferred(\.md)?\b/, "a Deferred.md reference"],
   [/\/Users\//, "a local path"],

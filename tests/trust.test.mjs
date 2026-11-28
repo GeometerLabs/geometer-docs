@@ -34,8 +34,10 @@ test("nothing private leaks: repo name, ADRs, Deferred, local paths, internal wo
 });
 
 test("the leak check itself catches what it should", () => {
-  for (const bad of ["see docs/adr/0001.md", "[x](../Deferred.md)", "/Users/someone/work", "in .claude/memory", "ADR 0003", "GeometerLabs/trust", "in the scratchpad", "> **Status.** Tested against a local fake sealed server.", "A live chat has not been run yet", "(Deferred D4)", "checked against stand-ins", "ask (owner)"])
+  for (const bad of ["see docs/adr/0001.md", "[x](../Deferred.md)", "/Users/someone/work", "in .claude/memory", "ADR 0003", "GeometerLabs/some-private-repo", "github.com/GeometerLabs/geometer-verifyx", "in the scratchpad", "> **Status.** Tested against a local fake sealed server.", "A live chat has not been run yet", "(Deferred D4)", "checked against stand-ins", "ask (owner)"])
     assert.ok(leaksIn(bad).length > 0, bad);
+  // the public repos stay allowed
+  assert.deepEqual(leaksIn("https://github.com/GeometerLabs/geometer-verify/tree/main/trust and GeometerLabs/geometer.git"), []);
   // real limits must stay allowed
   assert.deepEqual(leaksIn("Tinfoil serves the same hardware report to everyone, with no client nonce today."), []);
   assert.deepEqual(leaksIn("The GPU is not checked by the user's device."), []);
