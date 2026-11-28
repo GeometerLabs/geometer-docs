@@ -3,20 +3,40 @@ title: Geometer docs
 description: Documentation for Geometer Agents and Geometer Trust. Pick a product.
 template: splash
 hero:
-  tagline: Pick the product you are working with.
+  tagline: Pick the product you are working with, or search every page with the box at the top.
 ---
 
 import { products } from "../../products.mjs";
 
-{/* One card per entry of src/products.json: add a product there (and a folder under src/content/docs/) and it shows up here and in the sidebar. */}
-<div class="product-grid">
+{/* The docs home (owner, 28 Nov 2026: "update the docs home"). One banner per entry of src/products.json, in the same colours as the
+    product banners on geometer.dev: the Geometer wordmark with the product's subscript, its one line, the way into its docs and its
+    most-used pages. Add a product there (and a folder under src/content/docs/) and it shows up here and in the sidebar.
+    `not-content` keeps Starlight's Markdown spacing and link styles off the banners (src/styles/geometer.css styles them). */}
+<div class="not-content product-bands">
   {products.map((p) => (
-    <a class="product-card" href={p.start} data-accent={p.accent} data-accent2={p.accent2}>
-      <span class="product-name">{p.name}</span>
-      <span class="product-line">{p.tagline}</span>
-      <span class="product-go">Open the {p.short} docs</span>
-    </a>
+    <section class="product-band" data-accent={p.accent} aria-labelledby={`band-${p.id}`}>
+      <div class="band-copy">
+        <h2 id={`band-${p.id}`} class="band-name" aria-label={p.name}>
+          <span class="band-wordmark">geometer<span class="band-dot">.</span><sub>{p.id}</sub></span>
+        </h2>
+        <p class="band-line">{p.tagline}</p>
+        <a class="band-go" href={p.start}>
+          Open the {p.short} docs
+          <span class="band-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </span>
+        </a>
+      </div>
+      <nav class="band-links" aria-label={`Most-used ${p.short} pages`}>
+        <ul>
+          {p.links.map((l) => (
+            <li><a href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </section>
   ))}
+  {/* On one line: MDX would wrap a multi-line paragraph's text in a second <p>, and the links would fall outside .band-more. The
+      address is a string: as plain text MDX would autolink it inside the link, and the nested link would leave an empty one. */}
+  <p class="band-more"><a href="/notes/">Notes</a> on how Geometer works, written for anyone. Questions: <a href="mailto:hello@geometer.dev">{"hello@geometer.dev"}</a></p>
 </div>
-
-Notes on how Geometer works, written for anyone, are in the [Notes](/notes/). Questions: hello@geometer.dev

@@ -21,7 +21,19 @@ test("the list has Agents and Trust, each well formed", () => {
     assert.ok(p.start.startsWith(`/${p.path}/`), `${p.id}: start page outside its folder`);
     for (const a of [p.accent, p.accent2]) {
       assert.ok(ACCENTS.includes(a), `${p.id}: unknown accent ${a}`);
-      assert.ok(css.includes(`.product-card[data-accent="${a}"]`) && css.includes(`--c-${a}:`), `${a} not defined in geometer.css`);
+      assert.ok(css.includes(`.product-band[data-accent="${a}"]`) && css.includes(`--c-${a}:`), `${a} not defined in geometer.css`);
+    }
+  }
+});
+
+test("every product's quick links on the home are pages of its own folder", () => {
+  for (const p of products) {
+    assert.ok(p.links?.length >= 3 && p.links.length <= 8, `${p.id}: 3 to 8 quick links`);
+    for (const l of p.links) {
+      assert.ok(l.label && l.href.startsWith(`/${p.path}/`) && l.href.endsWith("/"), `${p.id}: ${l.href}`);
+      const slug = l.href.slice(1, -1);
+      const generated = p.groups.some((g) => g.autogenerate === slug); // a folder the build fills from the agents repo
+      assert.ok(generated || [".md", ".mdx", "/index.md", "/index.mdx"].some((e) => existsSync(join(DOCS, slug + e))), `${p.id}: ${l.href} is not a page`);
     }
   }
 });

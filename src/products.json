@@ -1,5 +1,5 @@
 {
-  "about": "The products of docs.geometer.dev. One entry and one folder (src/content/docs/<path>/) per product: the landing page cards and the sidebar group are both built from this list (src/products.mjs). Accent names are palette colours defined in src/styles/geometer.css.",
+  "about": "The products of docs.geometer.dev. One entry and one folder (src/content/docs/<path>/) per product: the landing page cards and the sidebar group are both built from this list (src/products.mjs). Accent names are palette colours defined in src/styles/geometer.css. `links` are the product's most-used pages, shown as quick links on its landing banner.",
   "products": [
     {
       "id": "agents",
@@ -10,6 +10,32 @@
       "tagline": "Build, run and check AI agents for shops, with selling guides for local Operators.",
       "accent": "violet",
       "accent2": "blue",
+      "links": [
+        {
+          "label": "Install",
+          "href": "/agents/install/"
+        },
+        {
+          "label": "Quickstart",
+          "href": "/agents/quickstart/"
+        },
+        {
+          "label": "Agent templates",
+          "href": "/agents/agent-templates/"
+        },
+        {
+          "label": "Set up a shop",
+          "href": "/agents/set-up-a-shop/"
+        },
+        {
+          "label": "Selling guides",
+          "href": "/agents/guides/"
+        },
+        {
+          "label": "Verify records",
+          "href": "/agents/verify-records/"
+        }
+      ],
       "languages": [
         "en",
         "hi",
@@ -124,6 +150,32 @@
       "tagline": "Keep your users' data and AI chats private, even from you, with a few lines of code.",
       "accent": "teal",
       "accent2": "gold",
+      "links": [
+        {
+          "label": "Quickstart",
+          "href": "/trust/quickstart/"
+        },
+        {
+          "label": "Vault",
+          "href": "/trust/vault/"
+        },
+        {
+          "label": "Sealed AI",
+          "href": "/trust/sealed-ai/"
+        },
+        {
+          "label": "Masked AI",
+          "href": "/trust/masked-ai/"
+        },
+        {
+          "label": "For AI assistants",
+          "href": "/trust/for-ai-assistants/"
+        },
+        {
+          "label": "For security teams",
+          "href": "/trust/for-security-teams/"
+        }
+      ],
       "languages": [
         "en"
       ],

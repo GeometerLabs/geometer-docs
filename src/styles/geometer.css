@@ -1,5 +1,6 @@
 /* Geometer docs look: the geometer.dev light look (ink, green accent, hairline lines, DM Sans), light by default with a dark option.
-   Tokens are the site's own (public-web src/styles/visual.css): ink #0d1321, line #e5e7ee, green #0f7a52. No glows, no gradients. */
+   Tokens are the site's own (public-web src/styles/visual.css): ink #0d1321, line #e5e7ee, green #0f7a52. No glows, no gradients on the doc
+   pages; the home's product banners (below) are the one exception, to match geometer.dev's. */
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
 @import "@fontsource/dm-sans/700.css";
@@ -55,8 +56,7 @@
   @page { margin: 16mm; }
 }
 
-/* Product cards on the docs home (src/content/docs/index.mdx; one per entry of src/products.json).
-   Accent names map to the geometer.dev palette (public-web visual.css), same lightness in each theme so the products sit together:
+/* The palette's accents, for text on the page (public-web visual.css), same lightness in each theme so the products sit together:
    light-mode text colours all sit near OKLCH L 0.50 (4.5:1 or more on white); dark-mode ones near L 0.78. */
 :root, :root[data-theme="dark"] {
   --c-violet: #a898ff; --c-blue: #6ab0ff; --c-teal: #5fdbe3; --c-gold: #f2c14e; --c-green: #5ce3a5; --c-rose: #ff7d8e; --c-orchid: #e38bf0;
@@ -64,29 +64,64 @@
 :root[data-theme="light"] {
   --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8;
 }
-.product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
-.product-card {
-  --a: var(--c-violet); --a2: var(--c-blue);
-  display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.25rem 1.1rem; text-decoration: none;
-  border: 1px solid var(--sl-color-gray-5); border-top: 4px solid var(--a); border-radius: 0.5rem; background: var(--sl-color-gray-6);
+/* The docs home's product banners (owner, 28 Nov 2026): the one place on the docs that takes geometer.dev's banner look, with the
+   same gradients as its product banners (public-web src/sites/apex/apex.css). Banners are dark in both themes. Each accent of the
+   palette has a set, so a new product only names its accent in src/products.json:
+   --on-dark: the subscript (the accent's dark-theme value); --fill: the button's hover fill (the light-theme value, white text 4.5:1
+   or more); --glow, --from, --mid, --to: the band. */
+.product-bands { display: grid; gap: 1rem; margin: 0 0 2.5rem; }
+.product-band[data-accent="violet"] { --on-dark: #a898ff; --fill: #5b3fd6; --glow: rgb(124 97 255 / 0.38); --from: #0f0b27; --mid: #1d1250; --to: #2c1766; }
+.product-band[data-accent="teal"] { --on-dark: #5fdbe3; --fill: #0b6e78; --glow: rgb(20 169 181 / 0.32); --from: #001418; --mid: #003740; --to: #00535b; }
+.product-band[data-accent="blue"] { --on-dark: #6ab0ff; --fill: #0f62c6; --glow: rgb(47 134 246 / 0.32); --from: #050f22; --mid: #0b2350; --to: #12336e; }
+.product-band[data-accent="gold"] { --on-dark: #f2c14e; --fill: #8a5a00; --glow: rgb(233 174 11 / 0.26); --from: #160f02; --mid: #33240a; --to: #4a330c; }
+.product-band[data-accent="green"] { --on-dark: #5ce3a5; --fill: #0f7a52; --glow: rgb(22 180 122 / 0.3); --from: #03140d; --mid: #0a2e20; --to: #0f4430; }
+.product-band[data-accent="rose"] { --on-dark: #ff7d8e; --fill: #b3263f; --glow: rgb(255 95 119 / 0.28); --from: #1a0509; --mid: #3a0d17; --to: #521422; }
+.product-band[data-accent="orchid"] { --on-dark: #e38bf0; --fill: #9333a8; --glow: rgb(198 91 219 / 0.3); --from: #150719; --mid: #2e1036; --to: #43174e; }
+.product-band {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1.5rem 3rem;
+  padding: 2.25rem 2.5rem; border-radius: 1.25rem; color: #f4f6fc; overflow: hidden;
+  background: radial-gradient(60% 90% at 85% 30%, var(--glow), transparent 70%), linear-gradient(115deg, var(--from) 0%, var(--mid) 55%, var(--to) 100%);
 }
-.product-card:hover { border-color: var(--a); }
-.product-card:focus-visible { outline: 3px solid var(--a2); outline-offset: 2px; }
-.product-name { font-size: var(--sl-text-xl); font-weight: 700; color: var(--a); }
-.product-line { color: var(--sl-color-gray-2); line-height: 1.5; }
-.product-go { margin-top: auto; padding-top: 0.5rem; font-weight: 600; color: var(--a2); }
-.product-go::after { content: " \2192"; }
-.product-card[data-accent="violet"] { --a: var(--c-violet); }
-.product-card[data-accent2="violet"] { --a2: var(--c-violet); }
-.product-card[data-accent="blue"] { --a: var(--c-blue); }
-.product-card[data-accent2="blue"] { --a2: var(--c-blue); }
-.product-card[data-accent="teal"] { --a: var(--c-teal); }
-.product-card[data-accent2="teal"] { --a2: var(--c-teal); }
-.product-card[data-accent="gold"] { --a: var(--c-gold); }
-.product-card[data-accent2="gold"] { --a2: var(--c-gold); }
-.product-card[data-accent="green"] { --a: var(--c-green); }
-.product-card[data-accent2="green"] { --a2: var(--c-green); }
-.product-card[data-accent="rose"] { --a: var(--c-rose); }
-.product-card[data-accent2="rose"] { --a2: var(--c-rose); }
+.band-copy { display: grid; gap: 0.75rem; justify-items: start; }
+.band-name { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; color: #fff; }
+.band-wordmark { white-space: nowrap; }
+.band-dot { color: var(--on-dark); }
+.band-name sub { font-size: max(1rem, 0.42em); font-weight: 600; letter-spacing: 0; margin-left: 3px; vertical-align: baseline; position: relative; bottom: -0.35em; line-height: 0; color: var(--on-dark); }
+.band-line { margin: 0; max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; color: rgb(244 246 252 / 0.9); }
+/* The way in: fills with the product's colour from the left on hover, and the arrow passes through (as on geometer.dev). */
+.band-go {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 0.25rem; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  background: linear-gradient(var(--fill), var(--fill)) left center / 0% 100% no-repeat, #fff; color: #0d1321; font-weight: 600; text-decoration: none;
+  transition: background-size 360ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+}
+.band-go:hover, .band-go:focus-visible { background-size: 100% 100%; color: #fff; }
+.band-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.band-arrow { display: inline-flex; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .band-go:hover .band-arrow svg, .band-go:focus-visible .band-arrow svg { animation: band-arrow-through 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .band-go { transition-duration: 0s; } }
+@keyframes band-arrow-through { 45% { transform: translateX(130%); } 46% { transform: translateX(-130%); } 100% { transform: translateX(0); } }
+/* The most-used pages, as quiet tiles on the band. */
+.band-links ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.band-links a {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.875rem; border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.12); color: #f4f6fc; font-weight: 500; text-decoration: none;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.band-links a::after { content: "\2192"; color: var(--on-dark); transition: transform 200ms ease; }
+.band-links a:hover { background: rgb(255 255 255 / 0.14); border-color: var(--on-dark); }
+.band-links a:hover::after { transform: translateX(3px); }
+.band-links a:focus-visible { outline: 3px solid var(--on-dark); outline-offset: 2px; }
+.band-more { margin: 0.5rem 0 0; color: var(--sl-color-gray-2); }
+.band-more a { color: var(--sl-color-accent); text-underline-offset: 3px; }
+/* The title area above the banners: shorter than Starlight's splash default, so the banners are on the first screen. */
+.hero { padding-block: 2.5rem 1.5rem; }
+@media (max-width: 50rem) {
+  .product-band { grid-template-columns: minmax(0, 1fr); padding: 1.75rem 1.25rem; }
+  .band-links ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .band-links a { font-size: 0.9375rem; padding-inline: 0.75rem; }
+  .hero { padding-block: 1.5rem 1rem; }
+}
 .product-card[data-accent="orchid"] { --a: var(--c-orchid); }
 .product-card[data-accent2="orchid"] { --a2: var(--c-orchid); }
