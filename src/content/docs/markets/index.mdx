@@ -1,0 +1,55 @@
+---
+title: "Geometer Markets"
+description: "Self-hosted order guard, static IPv6 setup, deterministic strategy framework and signed records for Indian trading bots."
+sidebar:
+  label: Overview
+---
+
+Geometer Markets is a self-hosted program that runs on your own computer or your own cloud server. It sits between your trading bot and your broker. Your bot can be code you wrote, code an AI wrote, or an AI agent speaking MCP.
+
+Every order passes through Geometer Markets before it leaves for the broker. It checks your limits, previews itemized charges, stays under the 10-orders-per-second exchange threshold per segment, sends orders from your own reserved static IPv6 address, and appends each decision, order and fill to a signed hash chain. After market close, it generates a short evening report. One stop switch halts new risk immediately.
+
+## One package, four parts
+
+Geometer Markets ships as a single executable (`geometer-markets`), a companion Python package (`geometer-markets`), and a Go module. Each part has a clear boundary and works on its own:
+
+| Part | Subcommands | What it does |
+| --- | --- | --- |
+| **Order Guard** | `guard`, `login`, `kill`, `mcp` | Local proxy on `127.0.0.1:7878` that holds your daily broker session, enforces `limits.json` and order-rate limits, previews charges, and isolates bots behind scoped local keys. |
+| **Static Address** | `address`, `connect` | Provisions a Mumbai VM with a reserved static IPv6 address on your own cloud account, binds outgoing broker sockets to that address alone, enforces the weekly change rule, and falls back to IPv4 for brokers without IPv6. |
+| **Framework** | `backtest`, `paper`, `run` | Deterministic Go engine that runs the same Python or Go strategy code in backtest, paper and live modes over a local JSON protocol (`gm-strategy/1`), with dated NSE and BSE reference data. |
+| **Proof and Report** | `report`, `verify` | Append-only hash chain with Ed25519 signed checkpoints, default-on OpenTimestamps anchoring for live runs, an evening summary report, and an offline verifier anyone can run. |
+
+You do not need to adopt every part at once:
+
+- Already have a Python bot using Kite Connect? Run only the [Order Guard](/markets/limits/) and change one line (the base URL).
+- Need a compliant static IP on your own cloud account? Use the [Static IPv6 address](/markets/static-address/) commands.
+- Building a new bot from scratch? Write it once with the [Strategies in Python](/markets/strategies/) framework and run `backtest`, `paper` and `run` on the same code path. Live and paper runs always route orders through the local Order Guard, with no bypass.
+
+## Why self-hosted
+
+- **Your broker session never leaves your host.** Geometer never holds your broker API secret or daily access token and never touches your funds or orders.
+- **Your own broker API app.** Each trader connects through their own broker developer app and credentials.
+- **Your own registered static IP.** Outgoing order requests leave directly from the static address registered to your broker account, with no middleman server in the order path.
+
+## Tools-only boundary
+
+Geometer Markets sells software tools that run your own trading logic under your own limits. It is not a Research Analyst, Investment Adviser, broker, or strategy marketplace. It provides no trade ideas, no strategies for sale, no stock picks, and no performance figures. Read [What Geometer Markets does not do](/markets/what-it-does-not-do/) for the full boundary and operational limitations.
+
+## Plans and offline-resilient licensing
+
+- **Free tier:** the strategy framework, `backtest`, `paper` mode, the Order Guard on paper, signed records, and offline `verify` work at zero cost with no live licence required.
+- **Paid monthly plans (live trading):** bind to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely.
+- **Safety-first expiry:** live licences use Ed25519-signed monthly leases with a 7-day grace window and zero trading telemetry during renewal. Expiry never takes effect intraday before `15:30 IST`, and never blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch, `paper`, `backtest`, or offline `verify`.
+
+## Start here
+
+1. [Install Geometer Markets](/markets/install/) — Python package, standalone Go binary, and `geometer-markets init`.
+2. [Quickstart](/markets/quickstart/) — go from install to your first paper bot and a verified signed record in under 10 minutes.
+3. [Limits and the Order Guard](/markets/limits/) — pre-trade checks, `limits.json`, Kite Connect drop-in, `/v1/*` API, local keys, and the stop switch.
+4. [Static IPv6 address](/markets/static-address/) — `address create --gcp`, `address use`, `address check`, weekly change rule, IPv4 fallback, and IAP tunnel.
+5. [Brokers and daily sessions](/markets/brokers/) — supported Indian brokers, daily login, `16:00 IST` logout, morning reminders, and IPv6 status.
+6. [Strategies in Python](/markets/strategies/) — `Strategy`, `View`, `gm-strategy/1`, backtest/paper/live parity, and white-box examples.
+7. [AI agents and MCP](/markets/ai-agents/) — MCP tools, tight limits, engage-only stop switch, and tools-only refusal policy.
+8. [Verify a signed record](/markets/verify/) — hash chain, Ed25519 checkpoints, OpenTimestamps anchoring, and offline verification.
+9. [What Geometer Markets does not do](/markets/what-it-does-not-do/) — regulatory boundary, outside orders, and security limits.

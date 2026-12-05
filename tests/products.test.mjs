@@ -9,11 +9,11 @@ import { products, productSidebar } from "../src/products.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "src/content/docs");
-const ACCENTS = ["violet", "blue", "teal", "gold", "green", "rose", "orchid"];
+const ACCENTS = ["violet", "blue", "teal", "gold", "green", "rose", "orchid", "ochre"];
 const css = readFileSync(join(ROOT, "src/styles/geometer.css"), "utf8");
 
-test("the list has Agents and Trust, each well formed", () => {
-  assert.deepEqual(products.map((p) => p.id), ["agents", "trust"]);
+test("the list has Agents, Trust and Markets, each well formed", () => {
+  assert.deepEqual(products.map((p) => p.id), ["agents", "trust", "markets"]);
   for (const p of products) {
     assert.match(p.path, /^[a-z][a-z0-9-]*$/);
     assert.ok(p.name && p.short && p.tagline && p.groups.length, `${p.id}: incomplete`);
@@ -53,6 +53,11 @@ test("Trust's sidebar groups are the agreed ones, in order", () => {
   assert.deepEqual(trust.groups.map((g) => g.label), ["Start", "Modes", "Proof", "Recipes", "Reference", "For AI assistants", "For security teams", "Limits"]);
 });
 
+test("Markets' sidebar groups are the agreed ones, in order", () => {
+  const markets = products.find((p) => p.id === "markets");
+  assert.deepEqual(markets.groups.map((g) => g.label), ["Start", "Order Guard and address", "Framework and AI agents", "Proof and policy"]);
+});
+
 test("the sidebar has one top-level group per product, then the shared content", () => {
   assert.deepEqual(productSidebar().map((g) => g.label), products.map((p) => p.short));
 });
@@ -62,7 +67,7 @@ test("the built landing page links every product", { skip: !existsSync(join(ROOT
   for (const p of products) assert.ok(html.includes(`href="${p.start}"`) && html.includes(p.name), `${p.id} missing on the landing page`);
 });
 
-test("the Trust pages are reachable in every language (Starlight's fallback), so the language switch never 404s", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
-  for (const l of ["hi", "ml", "kn"]) for (const s of ["trust", "trust/quickstart", "trust/limits"])
+test("the Trust and Markets pages are reachable in every language (Starlight's fallback), so the language switch never 404s", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
+  for (const l of ["hi", "ml", "kn"]) for (const s of ["trust", "trust/quickstart", "trust/limits", "markets", "markets/quickstart", "markets/what-it-does-not-do"])
     assert.ok(existsSync(join(ROOT, "dist", l, s, "index.html")), `/${l}/${s}/ missing`);
 });

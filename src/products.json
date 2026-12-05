@@ -236,6 +236,77 @@
           ]
         }
       ]
+    },
+    {
+      "id": "markets",
+      "name": "Geometer Markets",
+      "short": "Markets",
+      "path": "markets",
+      "start": "/markets/",
+      "tagline": "Let your bot trade. Keep your limits. Prove every order.",
+      "accent": "ochre",
+      "accent2": "green",
+      "links": [
+        {
+          "label": "Install",
+          "href": "/markets/install/"
+        },
+        {
+          "label": "Quickstart",
+          "href": "/markets/quickstart/"
+        },
+        {
+          "label": "Limits and Order Guard",
+          "href": "/markets/limits/"
+        },
+        {
+          "label": "Static IPv6 address",
+          "href": "/markets/static-address/"
+        },
+        {
+          "label": "Strategies in Python",
+          "href": "/markets/strategies/"
+        },
+        {
+          "label": "Verify a record",
+          "href": "/markets/verify/"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "groups": [
+        {
+          "label": "Start",
+          "items": [
+            "markets",
+            "markets/install",
+            "markets/quickstart"
+          ]
+        },
+        {
+          "label": "Order Guard and address",
+          "items": [
+            "markets/limits",
+            "markets/static-address",
+            "markets/brokers"
+          ]
+        },
+        {
+          "label": "Framework and AI agents",
+          "items": [
+            "markets/strategies",
+            "markets/ai-agents"
+          ]
+        },
+        {
+          "label": "Proof and policy",
+          "items": [
+            "markets/verify",
+            "markets/what-it-does-not-do"
+          ]
+        }
+      ]
     }
   ]
 }

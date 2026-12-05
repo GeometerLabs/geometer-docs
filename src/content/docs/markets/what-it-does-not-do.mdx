@@ -1,0 +1,58 @@
+---
+title: "What Geometer Markets does not do"
+description: "The tools-only SEBI RA/IA boundary, operational limits of the Order Guard, outside-order disclosure, and safety-first licence boundaries."
+---
+
+Geometer Markets is software you run on your own machine or cloud server to enforce your own limits, bind your own static IP, run your own code, and keep a signed record of your own activity. Being explicit about what it does **not** do keeps both the regulatory boundary and the security boundary clear.
+
+## 1. Tools-only boundary (SEBI RA and IA scope)
+
+Geometer Markets is a software tool vendor. It is **not** a SEBI-registered Research Analyst (RA), Investment Adviser (IA), stock broker, sub-broker, or portfolio manager.
+
+- **No strategies for sale and no trade picks:** nothing in the binary, CLI, website, documentation, evening reports, or MCP tools tells you what security to buy, sell, or hold, or when to enter or exit a market.
+- **White-box examples only:** every bundled code example is full Apache-2.0 source code that you read, edit, and run yourself. Examples use only generic index ETFs, index derivatives, or synthetic symbols — never individual company stocks — and there is no ranked strategy gallery or leaderboard.
+- **No performance claims anywhere:** Geometer Markets publishes zero historical yield figures, win rates, backtest equity curves, or P&L showcases on its website, documentation, or repository. Your private evening report displays only your own executed trades to you locally.
+- **No personalized risk sizing:** during `geometer-markets init`, the wizard displays fixed, uncustomized default numbers and requires your explicit review and confirmation before writing `limits.json`. The software never computes position sizes or loss budgets from your capital.
+- **No trade guidance from AI tools:** the MCP server (`geometer-markets mcp`) helps only with configuration, `limits.json` fields, guard operations, and explicit user-supplied orders. It refuses prompts asking for stock picks, option strikes, trade directions, strategy selection, or position sizing across English, Hindi, and Malayalam.
+- **No market-data redistribution:** Geometer Markets does not sell or bundle real historical price data for named securities. Examples ship only mathematically generated synthetic series; real backtests use historical data exported from your own broker account or local files you provide.
+- **No pooled funds and no hosted order execution:** Geometer never holds your broker credentials, never places or decides an order on your behalf, and never hosts your strategies.
+- **No third-party trade-pick partnerships:** Geometer Markets runs no affiliate programs, sponsorships, or editorial collaborations with unregistered finfluencers or trade-pick sellers.
+
+## 2. Operational limits of the Order Guard
+
+A risk guard that overstates what it can stop creates false confidence. Four hard boundaries apply to every self-hosted installation:
+
+### Outside orders are flagged and counted, not blocked
+
+The Order Guard cannot intercept or block orders placed directly in your broker's web or mobile app, by another script holding your raw broker API credentials, or by broker-side GTT/scheduled triggers created outside the guard.
+
+To mitigate this:
+
+- While Indian markets are open, the guard polls your broker's order book every **5 seconds**.
+- Any order lacking a matching guard placement record and `G`-prefixed tag is recorded immediately as an `outside_order` entry in your signed hash chain.
+- Outside orders and their resulting positions and P&L are **counted against your active `limits.json` thresholds** (daily loss, position size, option worst-case loss, daily trade count) so bots behind the guard cannot stack additional risk on top of manual trades.
+- You can optionally configure the guard to trip your account stop switch automatically whenever an outside order appears.
+- Every outside order is highlighted in its own section of your evening report.
+
+### Valid orders inside your limits pass through
+
+The Order Guard enforces mechanical rules: order rate, size, notional value, price band, symbol/product/segment allowlists, options worst-case budget, margin estimate, daily loss cap, trade count cap, losing-streak cool-off, and charges share. It does not judge market direction or strategy merit. If your bot submits an order that satisfies every rule in `limits.json`, the guard lets it through.
+
+### A compromised host breaks local enforcement
+
+If an attacker gains root or service-user shell access to the laptop or cloud VM running `geometer-markets guard`, they can stop the guard process, inspect live process memory (including today's unlocked broker token), modify local binaries, or delete local files.
+
+Defense-in-depth measures reduce the blast radius — secrets are encrypted at rest, bot keys are separated from broker credentials and cannot escalate over HTTP, self-hosted GCP setups disable public SSH in favor of IAP, and off-server evening reports plus OpenTimestamps anchors expose post-hoc deletion or rollback of past days — but host hardening remains the server owner's responsibility.
+
+### Broker, exchange, and network outages
+
+The guard cannot prevent a broker API outage, an exchange trading halt, or a network disconnect, and cannot force an unreachable broker to close an existing open position.
+
+When a broker stops responding mid-order, the guard engages its **unknown-outcome gate** (`outcome_unknown`) and blocks new opening orders until the order's state is reconciled by tag lookup, preventing duplicate runaway exposure. You always retain direct access to your broker's official web or mobile app to manually flatten open positions during an outage.
+
+## 3. Licensing never blocks risk reduction
+
+On paid live plans, licence expiry is strictly safety-first:
+
+- Expiry never activates intraday while Indian markets are open (before `15:30 IST`).
+- Even after post-close expiry — or during a renewal-server outage — the guard **never** blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch (`geometer-markets kill`), signed record writes, offline `geometer-markets verify`, `paper` mode, or `backtest` mode.

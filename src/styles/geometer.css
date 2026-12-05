@@ -59,10 +59,10 @@
 /* The palette's accents, for text on the page (public-web visual.css), same lightness in each theme so the products sit together:
    light-mode text colours all sit near OKLCH L 0.50 (4.5:1 or more on white); dark-mode ones near L 0.78. */
 :root, :root[data-theme="dark"] {
-  --c-violet: #a898ff; --c-blue: #6ab0ff; --c-teal: #5fdbe3; --c-gold: #f2c14e; --c-green: #5ce3a5; --c-rose: #ff7d8e; --c-orchid: #e38bf0;
+  --c-violet: #a898ff; --c-blue: #6ab0ff; --c-teal: #5fdbe3; --c-gold: #f2c14e; --c-green: #5ce3a5; --c-rose: #ff7d8e; --c-orchid: #e38bf0; --c-ochre: #e6be56;
 }
 :root[data-theme="light"] {
-  --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8;
+  --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8; --c-ochre: #7f5b00;
 }
 /* The docs home's product banners (owner, 28 Nov 2026): the one place on the docs that takes geometer.dev's banner look, with the
    same gradients as its product banners (public-web src/sites/apex/apex.css). Banners are dark in both themes. Each accent of the
@@ -77,6 +77,7 @@
 .product-band[data-accent="green"] { --on-dark: #5ce3a5; --fill: #0f7a52; --glow: rgb(22 180 122 / 0.3); --from: #03140d; --mid: #0a2e20; --to: #0f4430; }
 .product-band[data-accent="rose"] { --on-dark: #ff7d8e; --fill: #b3263f; --glow: rgb(255 95 119 / 0.28); --from: #1a0509; --mid: #3a0d17; --to: #521422; }
 .product-band[data-accent="orchid"] { --on-dark: #e38bf0; --fill: #9333a8; --glow: rgb(198 91 219 / 0.3); --from: #150719; --mid: #2e1036; --to: #43174e; }
+.product-band[data-accent="ochre"] { --on-dark: #e6be56; --fill: #7f5b00; --glow: rgb(207 155 18 / 0.30); --from: #161001; --mid: #3d2c02; --to: #5a4206; }
 .product-band {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1.5rem 3rem;
   padding: 2.25rem 2.5rem; border-radius: 1.25rem; color: #f4f6fc; overflow: hidden;
