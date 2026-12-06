@@ -38,9 +38,23 @@ You do not need to adopt every part at once:
 
 Geometer Markets sells software tools that run your own trading logic under your own limits. It is not a Research Analyst, Investment Adviser, broker, or strategy marketplace. It provides no trade ideas, no strategies for sale, no stock picks, and no performance figures. Read [What Geometer Markets does not do](/markets/what-it-does-not-do/) for the full boundary and operational limitations.
 
-## Plans and offline-resilient licensing
+## Plans, accessible pricing, and offline-resilient licensing
 
-- **Free tier:** the strategy framework, `backtest`, `paper` mode, the Order Guard on paper, signed records, and offline `verify` work at zero cost with no live licence required.
+| Plan or add-on | Monthly (INR / USD) | Scope |
+| --- | --- | --- |
+| **Free Core** (`core`) | ₹0 / $0 forever | Backtest, paper venue, Order Guard on paper, signed record & offline `verify`, and `--demo` previews of all 4 add-ons. |
+| **Order Guard — Personal** (`guard`) | ₹199/mo · $3/mo | 1 live broker account: pre-trade risk caps, rate queue, stop switch, static IPv6 setup, daily signed report, and local Guard Console. |
+| **Order Guard — Pro** (`guard`) | ₹599/mo · $9/mo | Up to 5 live broker accounts with independent per-account limits and stop switches. |
+| **Stress Gauntlet** (`gauntlet`) | ₹99/mo · $2/mo | Opt-in add-on: walk-forward splits, CPCV overfitting checks, cost stress, regime splits, and LORD FDR holdout tracking. |
+| **Drift Monitor** (`monitor`) | ₹99/mo · $2/mo | Opt-in add-on: live-vs-paper parity and cost drift checks with automatic `no_new_risk` demotion. |
+| **Portfolio Shock Lab** (`scenarios`) | ₹149/mo · $2/mo | Opt-in add-on: offline Black-76 option repricing across spot/vol/time grids, stress episodes, ranked loss drivers, and unpriced-leg provenance. |
+| **Execution & Fee Audit** (`tca`) | ₹99/mo · $2/mo | Opt-in add-on: arrival-price shortfall and broker contract-note fee reconciliation inside your daily signed report. |
+| **Full-Suite Add-On Bundle** | ₹299/mo · $5/mo | All 4 opt-in add-ons together — save ~33% compared with ₹446/mo ($8/mo) individually. |
+| **Hosted Static IPv6 Address** | ₹99/mo · $2/mo | Optional fixed Mumbai IPv6 egress from Geometer's pool for home setups without a cloud VM. |
+
+Typical monthly totals: **Solo live guard** ₹199/mo ($3/mo) · **Solo + Full Suite** ₹498/mo ($8/mo) · **Pro 5-account + Full Suite** ₹898/mo ($14/mo). Annual billing saves 2 months (~17% off) via Razorpay Subscriptions.
+
+- **Free tier:** the strategy framework, `backtest`, `paper` mode, the Order Guard on paper, signed records, offline `verify`, and `--demo` previews of all 4 add-ons work at zero cost with no live licence required.
 - **Paid monthly plans and opt-in modules:** signed Ed25519 `gl1` monthly leases carry an explicit `modules` claim (`guard`, `gauntlet`, `monitor`, `scenarios`, `tca`) verified offline and bound to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely. Refreshing add-ons takes only `geometer-markets licence renew` — see [Opt-in modules and Guard Console](/markets/modules/).
 - **Safety-first expiry:** live leases surface 7-day, 3-day, and 1-day renewal warnings, include a 7-day grace window, and send zero trading telemetry during renewal. Expiry never takes effect intraday before `15:30 IST` (venue close), and never blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch, `paper`, `backtest`, or offline `verify`.
 

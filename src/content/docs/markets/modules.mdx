@@ -13,14 +13,27 @@ There are no per-module Docker containers, sidecar processes, extra images, or p
 - **Preview offline with `--demo`:** every paid module supports `--demo` on bundled synthetic data so you can inspect the exact CLI output, JSON format, and Guard Console views locally before enabling a paid plan.
 - **Enable without redeploying:** when you add or remove a module on your monthly plan, refresh your signed lease in place with `geometer-markets licence renew`. No container rebuild, reinstall, or infrastructure change is required.
 
-| Module ID | Tier | Primary CLI commands | What it provides |
+| Module ID | Tier & monthly price | Primary CLI commands | What it provides |
 | --- | --- | --- | --- |
-| `core` | Free forever | `backtest`, `paper`, `verify`, `init`, `kill` | Deterministic strategy framework, paper venue, Order Guard on paper, signed hash-chain records, and offline verification. |
-| `guard` | Paid base (Personal / Pro) | `guard`, `run`, `address`, `report`, `login`, `mcp` | Live Order Guard, static IPv6 setup, daily signed report, and the embedded local Guard Console. |
-| `gauntlet` | Opt-in monthly add-on | `gauntlet`, `backtest --gauntlet` | Stress Gauntlet: walk-forward splits, CPCV overfitting checks, transaction-cost stress, market-regime splits, and LORD FDR sequential holdout accounting. |
-| `monitor` | Opt-in monthly add-on | `monitor` | Drift Monitor: live-vs-paper parity checks, execution cost drift detection, and automatic `no_new_risk` demotion. |
-| `scenarios` | Opt-in monthly add-on | `scenarios` | Portfolio Shock Lab: Black-76 option repricing across spot, volatility, and time shocks, historical stress regime replays, ranked loss drivers, and unpriced-leg provenance. |
-| `tca` | Opt-in monthly add-on | `tca`, `report` | Execution & Fee Audit: arrival-price implementation shortfall and broker contract-note fee reconciliation, also embedded in the daily signed report. |
+| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `verify`, `init`, `kill` | Deterministic strategy framework, paper venue, Order Guard on paper, signed hash-chain records, offline verification, and `--demo` previews of all 4 add-ons. |
+| `guard` | Paid base: Personal ₹199/mo ($3/mo, 1 account) · Pro ₹599/mo ($9/mo, up to 5 accounts) | `guard`, `run`, `address`, `report`, `login`, `mcp` | Live Order Guard, static IPv6 setup, daily signed report, and the embedded local Guard Console. |
+| `gauntlet` | Opt-in add-on: ₹99/mo ($2/mo) | `gauntlet`, `backtest --gauntlet` | Stress Gauntlet: walk-forward splits, CPCV overfitting checks, transaction-cost stress, market-regime splits, and LORD FDR sequential holdout accounting. |
+| `monitor` | Opt-in add-on: ₹99/mo ($2/mo) | `monitor` | Drift Monitor: live-vs-paper parity checks, execution cost drift detection, and automatic `no_new_risk` demotion. |
+| `scenarios` | Opt-in add-on: ₹149/mo ($2/mo) | `scenarios` | Portfolio Shock Lab: Black-76 option repricing across spot, volatility, and time shocks, historical stress regime replays, ranked loss drivers, and unpriced-leg provenance. |
+| `tca` | Opt-in add-on: ₹99/mo ($2/mo) | `tca`, `report` | Execution & Fee Audit: arrival-price implementation shortfall and broker contract-note fee reconciliation, also embedded in the daily signed report. |
+
+### Accessible modular pricing summary
+
+| Option | Monthly (INR / USD) | Notes |
+| --- | --- | --- |
+| **Free Core** | ₹0 / $0 forever | Unlimited backtest, paper venue, Order Guard on paper, signed record & offline `verify`, plus `--demo` previews of every add-on. |
+| **Order Guard — Personal** | ₹199/mo · $3/mo | 1 live broker account. |
+| **Order Guard — Pro** | ₹599/mo · $9/mo | Up to 5 live broker accounts; opt-in add-ons cover every account on the Pro lease. |
+| **Individual opt-in add-ons** | ₹99–₹149/mo · $2/mo each | `gauntlet` ₹99/mo ($2/mo), `monitor` ₹99/mo ($2/mo), `scenarios` ₹149/mo ($2/mo), `tca` ₹99/mo ($2/mo). |
+| **Full-Suite Add-On Bundle** | ₹299/mo · $5/mo | All 4 opt-in add-ons together — save ~33% compared with ₹446/mo ($8/mo) individually. |
+| **Hosted Static IPv6 Address** | ₹99/mo · $2/mo | Optional fixed Mumbai IPv6 egress from Geometer's pool for home setups without a cloud VM. |
+
+Typical monthly totals: **Solo live guard** ₹199/mo ($3/mo) · **Solo + Full Suite** ₹498/mo ($8/mo) · **Pro 5-account + Full Suite** ₹898/mo ($14/mo). Annual billing saves 2 months (~17% off).
 
 ## Inspect compiled modules and licence status
 
