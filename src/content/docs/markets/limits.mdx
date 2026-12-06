@@ -125,7 +125,7 @@ Privilege separation is enforced at the transport layer:
   - **Can never** re-arm or downgrade a stop switch, engage `close_positions` or `halted`, edit `limits.json`, create or revoke keys, modify another strategy's or manual order, change static IP settings, or read broker credentials.
 - **Human control plane (`guard-admin.sock`):**
   - Local CLI commands (`geometer-markets kill`, `key`, `login`, `address`) connect over a `0600` Unix domain socket inside a `0700` runtime directory, verified via OS peer credentials (`SO_PEERCRED` on Linux, `LOCAL_PEERCRED` on macOS).
-  - An optional localhost Admin Web UI (`--admin-ui`, disabled by default) runs on a separate loopback port (`127.0.0.1:7879`) behind a single-use terminal code, `HttpOnly; SameSite=Strict` cookies, and per-session CSRF tokens.
+  - The embedded local Guard Console at `http://127.0.0.1:7878/admin` (served from the same binary with zero external network requests, behind local human-session authentication) surfaces live risk budget meters, stop switch controls, the first-live safety checklist, and module status. See [Opt-in modules and Guard Console](/markets/modules/).
 
 ## The stop switch (`geometer-markets kill`)
 

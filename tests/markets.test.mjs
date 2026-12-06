@@ -24,6 +24,7 @@ const SLUGS = [
   "brokers",
   "strategies",
   "ai-agents",
+  "modules",
   "verify",
   "what-it-does-not-do",
 ];

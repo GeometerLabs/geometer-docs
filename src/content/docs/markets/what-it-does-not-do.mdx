@@ -52,7 +52,7 @@ When a broker stops responding mid-order, the guard engages its **unknown-outcom
 
 ## 3. Licensing never blocks risk reduction
 
-On paid live plans, licence expiry is strictly safety-first:
+On paid live plans and opt-in modules (`gauntlet`, `monitor`, `scenarios`, `tca`), licence expiry is strictly safety-first (see [Opt-in modules and Guard Console](/markets/modules/)):
 
-- Expiry never activates intraday while Indian markets are open (before `15:30 IST`).
+- Expiry never activates intraday while Indian markets are open (before `15:30 IST` / venue close).
 - Even after post-close expiry — or during a renewal-server outage — the guard **never** blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch (`geometer-markets kill`), signed record writes, offline `geometer-markets verify`, `paper` mode, or `backtest` mode.

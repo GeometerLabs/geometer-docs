@@ -19,12 +19,14 @@ Geometer Markets ships as a single executable (`geometer-markets`), a companion 
 | **Static Address** | `address`, `connect` | Provisions a Mumbai VM with a reserved static IPv6 address on your own cloud account, binds outgoing broker sockets to that address alone, enforces the weekly change rule, and falls back to IPv4 for brokers without IPv6. |
 | **Framework** | `backtest`, `paper`, `run` | Deterministic Go engine that runs the same Python or Go strategy code in backtest, paper and live modes over a local JSON protocol (`gm-strategy/1`), with dated NSE and BSE reference data. |
 | **Proof and Report** | `report`, `verify` | Append-only hash chain with Ed25519 signed checkpoints, default-on OpenTimestamps anchoring for live runs, an evening summary report, and an offline verifier anyone can run. |
+| **Opt-in Modules & Console** | `modules`, `gauntlet`, `monitor`, `scenarios`, `tca` | Compiled into the same single binary (zero per-module Docker): Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, and the embedded local Guard Console at `http://127.0.0.1:7878/admin`. |
 
 You do not need to adopt every part at once:
 
 - Already have a Python bot using Kite Connect? Run only the [Order Guard](/markets/limits/) and change one line (the base URL).
 - Need a compliant static IP on your own cloud account? Use the [Static IPv6 address](/markets/static-address/) commands.
 - Building a new bot from scratch? Write it once with the [Strategies in Python](/markets/strategies/) framework and run `backtest`, `paper` and `run` on the same code path. Live and paper runs always route orders through the local Order Guard, with no bypass.
+- Want overfitting checks, live-vs-paper drift monitoring, option shock replays, or broker contract-note fee audits? Preview any add-on offline with `--demo` or inspect the embedded Guard Console in [Opt-in modules and Guard Console](/markets/modules/).
 
 ## Why self-hosted
 
@@ -39,8 +41,8 @@ Geometer Markets sells software tools that run your own trading logic under your
 ## Plans and offline-resilient licensing
 
 - **Free tier:** the strategy framework, `backtest`, `paper` mode, the Order Guard on paper, signed records, and offline `verify` work at zero cost with no live licence required.
-- **Paid monthly plans (live trading):** bind to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely.
-- **Safety-first expiry:** live licences use Ed25519-signed monthly leases with a 7-day grace window and zero trading telemetry during renewal. Expiry never takes effect intraday before `15:30 IST`, and never blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch, `paper`, `backtest`, or offline `verify`.
+- **Paid monthly plans and opt-in modules:** signed Ed25519 `gl1` monthly leases carry an explicit `modules` claim (`guard`, `gauntlet`, `monitor`, `scenarios`, `tca`) verified offline and bound to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely. Refreshing add-ons takes only `geometer-markets licence renew` — see [Opt-in modules and Guard Console](/markets/modules/).
+- **Safety-first expiry:** live leases surface 7-day, 3-day, and 1-day renewal warnings, include a 7-day grace window, and send zero trading telemetry during renewal. Expiry never takes effect intraday before `15:30 IST` (venue close), and never blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch, `paper`, `backtest`, or offline `verify`.
 
 ## Start here
 
@@ -51,5 +53,6 @@ Geometer Markets sells software tools that run your own trading logic under your
 5. [Brokers and daily sessions](/markets/brokers/) — supported Indian brokers, daily login, `16:00 IST` logout, morning reminders, and IPv6 status.
 6. [Strategies in Python](/markets/strategies/) — `Strategy`, `View`, `gm-strategy/1`, backtest/paper/live parity, and white-box examples.
 7. [AI agents and MCP](/markets/ai-agents/) — MCP tools, tight limits, engage-only stop switch, and tools-only refusal policy.
-8. [Verify a signed record](/markets/verify/) — hash chain, Ed25519 checkpoints, OpenTimestamps anchoring, and offline verification.
-9. [What Geometer Markets does not do](/markets/what-it-does-not-do/) — regulatory boundary, outside orders, and security limits.
+8. [Opt-in modules and Guard Console](/markets/modules/) — Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, embedded `127.0.0.1:7878/admin` console, and per-module `gl1` leases.
+9. [Verify a signed record](/markets/verify/) — hash chain, Ed25519 checkpoints, OpenTimestamps anchoring, and offline verification.
+10. [What Geometer Markets does not do](/markets/what-it-does-not-do/) — regulatory boundary, outside orders, and security limits.

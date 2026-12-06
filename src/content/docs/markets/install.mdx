@@ -3,7 +3,7 @@ title: "Install Geometer Markets"
 description: "Install the geometer-markets Python package or standalone Go binary, understand the @geometer/markets npm note, and initialize a workspace."
 ---
 
-Geometer Markets ships as one statically linked Go binary (`geometer-markets`) plus a zero-dependency Python package (`geometer-markets`) that bundles the matching platform binary. Pick the installation path that matches your stack.
+Geometer Markets ships as one statically linked Go binary (`geometer-markets`) plus a zero-dependency Python package (`geometer-markets`) that bundles the matching platform binary. Every core command, every opt-in module (`gauntlet`, `monitor`, `scenarios`, `tca`), and the embedded local Guard Console compile into this single executable — there are zero per-module Docker containers or extra installs. Pick the installation path that matches your stack.
 
 ## Option 1: Install with pip (Python and CLI)
 
@@ -101,4 +101,5 @@ The wizard prints two important values to your terminal:
 
 ## Next step
 
-Follow the [Quickstart](/markets/quickstart/) to run your first deterministic backtest, paper bot, and offline record check in under 10 minutes.
+- Follow the [Quickstart](/markets/quickstart/) to run your first deterministic backtest, paper bot, and offline record check in under 10 minutes.
+- Run `geometer-markets modules` or read [Opt-in modules and Guard Console](/markets/modules/) to preview `gauntlet`, `monitor`, `scenarios`, and `tca` with `--demo`, open the local Guard Console (`http://127.0.0.1:7878/admin`), or refresh a paid lease with `geometer-markets licence renew`.
