@@ -1,13 +1,13 @@
 ---
 title: "Geometer Markets"
-description: "Self-hosted order guard, static IPv6 setup, deterministic strategy framework and signed records for Indian trading bots."
+description: "Self-hosted order guard, embedded local console, static IPv6 setup, deterministic strategy framework, blank-canvas rule builder, and signed PDF reports for trading bots."
 sidebar:
   label: Overview
 ---
 
-Geometer Markets is a self-hosted program that runs on your own computer or your own cloud server. It sits between your trading bot and your broker. Your bot can be code you wrote, code an AI wrote, or an AI agent speaking MCP.
+Geometer Markets is self-hosted trading infrastructure usable on any stock market worldwide — with deep built-in Indian broker (Kite Connect, Upstox, Fyers, XTS, Noren, Groww) and NSE/BSE support. It ships as one static binary (`geometer-markets`) with an embedded local Guard Console (`http://127.0.0.1:7878/admin`) that runs on your own computer or your own cloud server, sitting between your trading bot (Python, Go, AI-written code, or an AI agent speaking MCP) and your broker.
 
-Every order passes through Geometer Markets before it leaves for the broker. It checks your limits, previews itemized charges, stays under the 10-orders-per-second exchange threshold per segment, sends orders from your own reserved static IPv6 address, and appends each decision, order and fill to a signed hash chain. After market close, it generates a short evening report. One stop switch halts new risk immediately.
+Every order passes through Geometer Markets before it leaves for the broker. It checks your limits, previews itemized charges, stays under the 10-orders-per-second exchange threshold per segment, locks new openings if a broker reply times out (`OUTCOME_UNKNOWN`), sends orders from your own reserved static IPv6 address, and appends each decision, order and fill to a signed hash chain. After market close, it exports an HTML, JSON, and pure-Go printable A4 PDF evening report (`geometer-markets report --pdf`). One stop switch halts new risk immediately.
 
 ## One package, four parts
 
@@ -15,10 +15,10 @@ Geometer Markets ships as a single executable (`geometer-markets`), a companion 
 
 | Part | Subcommands | What it does |
 | --- | --- | --- |
-| **Order Guard** | `guard`, `login`, `kill`, `mcp` | Local proxy on `127.0.0.1:7878` that holds your daily broker session, enforces `limits.json` and order-rate limits, previews charges, and isolates bots behind scoped local keys. |
+| **Order Guard** | `guard`, `login`, `kill`, `mcp` | Local proxy on `127.0.0.1:7878` that holds your daily broker session, enforces `limits.json` and order-rate limits, previews charges, isolates bots behind scoped local keys, and serves the local Guard Console (Live Risk Budget Editor, Calm First-Live Safety Checklist, Guided `OUTCOME_UNKNOWN` recovery). |
 | **Static Address** | `address`, `connect` | Provisions a Mumbai VM with a reserved static IPv6 address on your own cloud account, binds outgoing broker sockets to that address alone, enforces the weekly change rule, and falls back to IPv4 for brokers without IPv6. |
-| **Framework** | `backtest`, `paper`, `run` | Deterministic Go engine that runs the same Python or Go strategy code in backtest, paper and live modes over a local JSON protocol (`gm-strategy/1`), with dated NSE and BSE reference data. |
-| **Proof and Report** | `report`, `verify` | Append-only hash chain with Ed25519 signed checkpoints, default-on OpenTimestamps anchoring for live runs, an evening summary report, and an offline verifier anyone can run. |
+| **Framework** | `backtest`, `paper`, `run`, `builder` | Deterministic Go engine that runs the same Python or Go strategy code in backtest, realistic `core/paperfill` paper mode (`--paper-tick`, `--paper-band-pct`, `--paper-slippage-bps`), and live mode over `gm-strategy/1`, plus the Blank-Canvas Multi-Leg Rule & Exit-Target Builder (`builder --demo`), global generic-venue support, and dated NSE/BSE reference data. |
+| **Proof and Report** | `report`, `verify` | Append-only hash chain with Ed25519 signed checkpoints, default-on OpenTimestamps anchoring for live runs, HTML/JSON and pure-Go printable A4 PDF evening reports (`report --pdf`), and an offline verifier anyone can run. |
 | **Opt-in Modules & Console** | `modules`, `gauntlet`, `monitor`, `scenarios`, `tca` | Compiled into the same single binary (zero per-module Docker): Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, and the embedded local Guard Console at `http://127.0.0.1:7878/admin`. |
 
 You do not need to adopt every part at once:
@@ -42,8 +42,8 @@ Geometer Markets sells software tools that run your own trading logic under your
 
 | Plan or add-on | Monthly (INR / USD) | Scope |
 | --- | --- | --- |
-| **Free Core** (`core`) | ₹0 / $0 forever | Backtest, paper venue, Order Guard on paper, signed record & offline `verify`, and `--demo` previews of all 4 add-ons. |
-| **Order Guard — Personal** (`guard`) | ₹199/mo · $3/mo | 1 live broker account: pre-trade risk caps, rate queue, stop switch, static IPv6 setup, daily signed report, and local Guard Console. |
+| **Free Core** (`core`) | ₹0 / $0 forever | Backtest, realistic `paperfill` venue, Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), Order Guard on paper, signed record, pure-Go printable A4 PDF daily report (`report --pdf`), offline `verify`, and `--demo` previews of all 4 add-ons. |
+| **Order Guard — Personal** (`guard`) | ₹199/mo · $3/mo | 1 live broker account: pre-trade risk caps, rate queue, stop switch, static IPv6 setup, daily HTML/JSON/PDF signed report, and local Guard Console. |
 | **Order Guard — Pro** (`guard`) | ₹599/mo · $9/mo | Up to 5 live broker accounts with independent per-account limits and stop switches. |
 | **Stress Gauntlet** (`gauntlet`) | ₹99/mo · $2/mo | Opt-in add-on: walk-forward splits, CPCV overfitting checks, cost stress, regime splits, and LORD FDR holdout tracking. |
 | **Drift Monitor** (`monitor`) | ₹99/mo · $2/mo | Opt-in add-on: live-vs-paper parity and cost drift checks with automatic `no_new_risk` demotion. |
@@ -54,8 +54,8 @@ Geometer Markets sells software tools that run your own trading logic under your
 
 Typical monthly totals: **Solo live guard** ₹199/mo ($3/mo) · **Solo + Full Suite** ₹498/mo ($8/mo) · **Pro 5-account + Full Suite** ₹898/mo ($14/mo). Annual billing saves 2 months (~17% off) via Razorpay Subscriptions.
 
-- **Free tier:** the strategy framework, `backtest`, `paper` mode, the Order Guard on paper, signed records, offline `verify`, and `--demo` previews of all 4 add-ons work at zero cost with no live licence required.
-- **Paid monthly plans and opt-in modules:** signed Ed25519 `gl1` monthly leases carry an explicit `modules` claim (`guard`, `gauntlet`, `monitor`, `scenarios`, `tca`) verified offline and bound to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely. Refreshing add-ons takes only `geometer-markets licence renew` — see [Opt-in modules and Guard Console](/markets/modules/).
+- **Free tier:** the strategy framework, `backtest`, realistic `paper` mode, the Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), the Order Guard on paper, signed records, pure-Go printable A4 PDF reports (`report --pdf`), offline `verify`, and `--demo` previews of all 4 add-ons work at zero cost with no live licence required.
+- **Paid monthly plans and opt-in modules:** signed Ed25519 `gl1` monthly leases carry an explicit `modules` claim (`guard`, `gauntlet`, `monitor`, `scenarios`, `tca`) verified offline and bound to hashed broker account identifiers (one account on Personal, up to five accounts on Pro) rather than hardware fingerprints, so you can move between a laptop and a Mumbai cloud VM freely. Morning broker login (`geometer-markets login`) refreshes your lease automatically in the background (transmitting zero orders or tokens), or run `geometer-markets licence renew` anytime — see [Opt-in modules and Guard Console](/markets/modules/).
 - **Safety-first expiry:** live leases surface 7-day, 3-day, and 1-day renewal warnings, include a 7-day grace window, and send zero trading telemetry during renewal. Expiry never takes effect intraday before `15:30 IST` (venue close), and never blocks risk-reducing orders (`reduce_only`), order cancellations, the stop switch, `paper`, `backtest`, or offline `verify`.
 
 ## Start here

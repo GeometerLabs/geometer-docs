@@ -56,12 +56,36 @@ Run the same file across all three modes without editing a single line of strate
 # Deterministic offline backtest on your historical or synthetic bars
 geometer-markets backtest --strategy "python3 crossover.py" --limits ./limits.json --data ./bars.jsonl
 
-# Paper trading through the local Order Guard
-geometer-markets paper --strategy "python3 crossover.py" --guard http://127.0.0.1:7878
+# Paper trading through the local Order Guard with realistic paperfill flags
+geometer-markets paper --strategy "python3 crossover.py" --guard http://127.0.0.1:7878 \
+  --paper-tick 0.05 --paper-band-pct 5 --paper-slippage-bps 3
 
 # Live trading through the local Order Guard (requires active daily broker login and live key)
 geometer-markets run --strategy "python3 crossover.py" --guard http://127.0.0.1:7878
 ```
+
+## Realistic `core/paperfill` simulation flags
+
+Both `geometer-markets paper` and `geometer-markets guard --paper` route orders through the deterministic `core/paperfill` simulator so paper fills mirror exchange mechanics before you touch a live broker:
+
+- **`--paper-tick`:** rounds simulated limit and market fills to your instrument's tick increment (for example `0.05`).
+- **`--paper-band-pct`:** enforces circuit/price-band checks around the reference mark price (for example `5` for a 5% band).
+- **`--paper-slippage-bps`:** applies deterministic execution slippage in basis points (for example `3` bps) on top of dated brokerage and statutory charges.
+
+## Blank-Canvas Multi-Leg Rule & Exit-Target Builder
+
+If you want to run rule-based multi-leg option or equity structures without writing boilerplate Python or Go, use the built-in **Blank-Canvas Multi-Leg Rule & Exit-Target Builder** (available in Free Core via CLI and the embedded local Guard Console at `http://127.0.0.1:7878/admin`):
+
+```bash
+# Preview the Blank-Canvas Multi-Leg Rule & Exit-Target Builder on synthetic data
+geometer-markets builder --demo
+```
+
+How the builder stays strictly tools-only and safety-first:
+
+- **Starts from a blank canvas:** you author your own legs, entry conditions, max-loss caps, and exit triggers. Geometer Markets never ships pre-filled trade picks, ranked templates, or market views.
+- **Exits run strictly as `reduce_only`:** configured exit triggers only flatten existing exposure and never flip a position into unintended new risk.
+- **Unbounded-downside guardrail:** the builder explicitly blocks percentage (`%`) exit targets on unbounded-loss structures (such as unhedged short option legs) so you cannot attach a percentage target without a defined max-loss bound.
 
 ## The `View` and `Strategy` API
 

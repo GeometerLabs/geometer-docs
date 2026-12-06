@@ -98,13 +98,25 @@ The exact same dependency-free Go verifier module is published open source under
 
 Anyone — a tax adviser, partner, or external auditor — can build the public verifier directly from source and verify your exported bundle with zero reliance on Geometer's binary or servers.
 
-## The daily report
+## The daily report and pure-Go printable A4 PDF
 
-After market close, `geometer-markets report` summarizes the day's chain in plain English as local HTML and JSON (and optionally sends it via your own SMTP settings):
+After market close, `geometer-markets report` summarizes the day's chain in plain English as local HTML, JSON, and a **pure-Go printable A4 PDF** (and optionally emails it via your own SMTP settings):
 
-- Trades executed and net P&L after itemized charges (with the dated rate-card version)
-- Limits utilization and every refused order with its reason
-- Outside orders detected on the broker's order book
-- Static IP address used on outgoing orders
-- Full 64-hex `signer_pub_key`, latest checkpoint sequence, and chain verification status
-- When the Execution & Fee Audit (`tca`) add-on is enabled, arrival-price implementation shortfall and broker contract-note fee reconciliation tables embedded directly in the report (see [Opt-in modules and Guard Console](/markets/modules/))
+```bash
+# Export HTML, JSON, and a pure-Go printable A4 PDF daily report offline
+geometer-markets report --date 2026-12-05 --pdf --out ./reports/
+```
+
+You can also download the same printable A4 PDF in one click from the embedded local Guard Console (`http://127.0.0.1:7878/admin`).
+
+Key properties of the PDF daily report:
+
+- **Zero external tools:** generated natively in pure Go inside the `geometer-markets` binary — no headless Chrome, wkhtmltopdf, or external PDF library needed, even on headless Linux servers.
+- **Ready for CA and tax archival:** clean A4 layout with itemized trades, net P&L after dated statutory charges (naming the exact `rate_card_version`), and year-end accounting bundle readiness.
+- **Complete daily audit snapshot:**
+  - Trades executed and net P&L after itemized charges (with the dated rate-card version)
+  - Limits utilization, limit edits, and every refused order with its reason
+  - Outside orders detected on the broker's order book
+  - Static IP address used on outgoing orders
+  - Full 64-hex `signer_pub_key`, latest checkpoint sequence, and chain verification status
+  - When the Execution & Fee Audit (`tca`) add-on is enabled, arrival-price implementation shortfall and broker contract-note fee reconciliation tables embedded directly inside both the HTML and PDF report (see [Opt-in modules and Guard Console](/markets/modules/))

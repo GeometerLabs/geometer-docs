@@ -15,8 +15,8 @@ There are no per-module Docker containers, sidecar processes, extra images, or p
 
 | Module ID | Tier & monthly price | Primary CLI commands | What it provides |
 | --- | --- | --- | --- |
-| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `verify`, `init`, `kill` | Deterministic strategy framework, paper venue, Order Guard on paper, signed hash-chain records, offline verification, and `--demo` previews of all 4 add-ons. |
-| `guard` | Paid base: Personal ₹199/mo ($3/mo, 1 account) · Pro ₹599/mo ($9/mo, up to 5 accounts) | `guard`, `run`, `address`, `report`, `login`, `mcp` | Live Order Guard, static IPv6 setup, daily signed report, and the embedded local Guard Console. |
+| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `builder`, `report --pdf`, `verify`, `init`, `kill` | Deterministic strategy framework, realistic `core/paperfill` venue, Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), Order Guard on paper, signed hash-chain records, pure-Go printable A4 PDF daily report, offline verification, and `--demo` previews of all 4 add-ons. |
+| `guard` | Paid base: Personal ₹199/mo ($3/mo, 1 account) · Pro ₹599/mo ($9/mo, up to 5 accounts) | `guard`, `run`, `address`, `report`, `login`, `mcp` | Live Order Guard, static IPv6 setup, daily HTML/JSON/PDF signed report, automatic morning lease refresh on login, and the embedded local Guard Console. |
 | `gauntlet` | Opt-in add-on: ₹99/mo ($2/mo) | `gauntlet`, `backtest --gauntlet` | Stress Gauntlet: walk-forward splits, CPCV overfitting checks, transaction-cost stress, market-regime splits, and LORD FDR sequential holdout accounting. |
 | `monitor` | Opt-in add-on: ₹99/mo ($2/mo) | `monitor` | Drift Monitor: live-vs-paper parity checks, execution cost drift detection, and automatic `no_new_risk` demotion. |
 | `scenarios` | Opt-in add-on: ₹149/mo ($2/mo) | `scenarios` | Portfolio Shock Lab: Black-76 option repricing across spot, volatility, and time shocks, historical stress regime replays, ranked loss drivers, and unpriced-leg provenance. |
@@ -26,7 +26,7 @@ There are no per-module Docker containers, sidecar processes, extra images, or p
 
 | Option | Monthly (INR / USD) | Notes |
 | --- | --- | --- |
-| **Free Core** | ₹0 / $0 forever | Unlimited backtest, paper venue, Order Guard on paper, signed record & offline `verify`, plus `--demo` previews of every add-on. |
+| **Free Core** | ₹0 / $0 forever | Unlimited backtest, realistic `paperfill` venue, Blank-Canvas Rule & Exit-Target Builder, Order Guard on paper, printable A4 PDF daily reports (`report --pdf`), signed record & offline `verify`, plus `--demo` previews of every add-on. |
 | **Order Guard — Personal** | ₹199/mo · $3/mo | 1 live broker account. |
 | **Order Guard — Pro** | ₹599/mo · $9/mo | Up to 5 live broker accounts; opt-in add-ons cover every account on the Pro lease. |
 | **Individual opt-in add-ons** | ₹99–₹149/mo · $2/mo each | `gauntlet` ₹99/mo ($2/mo), `monitor` ₹99/mo ($2/mo), `scenarios` ₹149/mo ($2/mo), `tca` ₹99/mo ($2/mo). |
@@ -146,9 +146,12 @@ Key properties of the Guard Console:
 - **Zero external network requests:** every HTML view, stylesheet, and script is compiled into the `geometer-markets` binary. Opening `/admin` makes zero requests to external CDNs, font hosts, or analytics endpoints, and never transmits positions, P&L, or order data off your host.
 - **Loopback-only privilege boundary:** served strictly on `127.0.0.1`, separated from bot keys, and protected by local human-session authentication.
 - **Unified operational workspace:**
-  - **Risk budget meters:** live utilization bars for daily loss cap, daily trade count, open orders, order rate, and option worst-case loss budget from `limits.json`.
+  - **Live Risk Budget Editor & meters:** live utilization bars plus an interactive editor for daily loss caps, order limits, and collars with hard ceilings and atomic save straight to `limits.json` (recording a signed `limits_change` entry on every edit).
+  - **Calm First-Live Safety Checklist:** step-by-step readiness check — paper verified, static IPv6 egress checked (`address check`), starter cap confirmed, and stop switch tested — before you switch from `paper` to `run` (calm and factual, with zero gamification).
+  - **Guided Timeout Recovery (`OUTCOME_UNKNOWN`):** when a broker stops answering mid-order, new openings stay locked while the console walks you through re-checking the exact `G...` order tag against your broker order book before clearing the lock.
+  - **Blank-Canvas Multi-Leg Rule & Exit-Target Builder:** define your own multi-leg structures, max-loss caps, and `reduce_only` exit triggers from a blank canvas (`geometer-markets builder --demo`); explicitly blocks `%` exit targets on unbounded-loss structures.
+  - **One-click Printable PDF Daily Report:** download a pure-Go offline A4 PDF daily report alongside HTML and JSON — complete with itemized charges, TCA fee discrepancies, and your full 64-hex Ed25519 verification status.
   - **Stop switch controls:** inspect active switches across `global`, `account`, `strategy`, and `symbol` scopes and engage or re-arm switches directly.
-  - **First-live safety checklist:** verifies `limits.json` configuration, static IP egress (`address check`), daily broker login status, signed record checkpoint health, and stop-switch readiness before you switch from `paper` to `run`.
   - **Portfolio Shock Lab heatmap:** interactive spot-by-volatility shock matrix, historical episode replays, ranked loss drivers, and unpriced-leg provenance badges.
   - **Stress Gauntlet, Drift Monitor, and TCA tabs:** inspect latest walk-forward/CPCV runs, live-vs-paper parity status, and arrival-shortfall plus fee-reconciliation tables in one local screen.
   - **Module status panel:** shows every module's current lease state, renewal countdown, and `--demo` preview toggle.
@@ -167,7 +170,7 @@ Opt-in modules extend Geometer Markets' offline-resilient licensing model withou
 geometer-markets licence renew
 ```
 
-Renewal exchanges only licence metadata — zero order history, positions, symbols, strategies, or P&L ever leave your machine.
+During morning broker login (`geometer-markets login`), the binary also refreshes your signed monthly `gl1` lease automatically in the background (with offline fallback if the renewal server is unreachable). Renewal exchanges only licence metadata — zero order history, positions, symbols, strategies, or broker tokens ever leave your machine.
 
 ### Broker-account binding
 

@@ -123,9 +123,14 @@ Privilege separation is enforced at the transport layer:
   - Scoped to explicit `allowed_accounts`, `allowed_strategies`, a named limits profile, and explicit permissions (`orders:write`, `orders:read`, `portfolio:read`, `charges:read`, `limits:read`, `stop:engage`, `record:read`).
   - Stored in SQLite only as salted SHA-256 hashes and verified in constant time.
   - **Can never** re-arm or downgrade a stop switch, engage `close_positions` or `halted`, edit `limits.json`, create or revoke keys, modify another strategy's or manual order, change static IP settings, or read broker credentials.
-- **Human control plane (`guard-admin.sock`):**
+- **Human control plane (`guard-admin.sock` and `127.0.0.1:7878/admin`):**
   - Local CLI commands (`geometer-markets kill`, `key`, `login`, `address`) connect over a `0600` Unix domain socket inside a `0700` runtime directory, verified via OS peer credentials (`SO_PEERCRED` on Linux, `LOCAL_PEERCRED` on macOS).
-  - The embedded local Guard Console at `http://127.0.0.1:7878/admin` (served from the same binary with zero external network requests, behind local human-session authentication) surfaces live risk budget meters, stop switch controls, the first-live safety checklist, and module status. See [Opt-in modules and Guard Console](/markets/modules/).
+  - Morning broker login (`geometer-markets login`) refreshes your signed monthly `gl1` lease automatically in the background (sending zero orders, positions, or broker tokens) and falls back cleanly to your cached offline lease if unreachable.
+  - The embedded local Guard Console at `http://127.0.0.1:7878/admin` (served from the same binary with zero external network requests, behind local human-session authentication) provides three key human-in-the-loop workflows alongside live meters and stop switches:
+    - **Live Risk Budget Editor:** adjust daily loss caps, order limits, and collars inside hard ceilings with atomic save straight to `limits.json` and an automatic signed `limits_change` record entry.
+    - **Calm First-Live Safety Checklist:** walks through paper verification, static IPv6 check (`address check`), starter cap confirmation, and a live stop-switch test before enabling real orders.
+    - **Guided Timeout Recovery (`OUTCOME_UNKNOWN`):** when a broker stops replying mid-order, new opening orders stay locked while the console walks you through re-checking the exact `G...` order tag against your broker's order book before lifting the lock.
+  - See [Opt-in modules and Guard Console](/markets/modules/) for the full console overview.
 
 ## The stop switch (`geometer-markets kill`)
 
