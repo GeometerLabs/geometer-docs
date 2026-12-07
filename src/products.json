@@ -312,6 +312,78 @@
           ]
         }
       ]
+    },
+    {
+      "id": "memory",
+      "name": "Geometer memory",
+      "short": "Memory",
+      "path": "memory",
+      "start": "/memory/quickstart/",
+      "tagline": "Long-term agent memory where every fact carries its source, expiry, write rules, and a signed receipt.",
+      "accent": "copper",
+      "accent2": "teal",
+      "links": [
+        {
+          "label": "Overview",
+          "href": "/memory/"
+        },
+        {
+          "label": "Quickstart",
+          "href": "/memory/quickstart/"
+        },
+        {
+          "label": "What it keeps",
+          "href": "/memory/data/"
+        },
+        {
+          "label": "Taxonomy compiler",
+          "href": "/memory/taxonomy/"
+        },
+        {
+          "label": "Write & Read Guard",
+          "href": "/memory/write-guard/"
+        },
+        {
+          "label": "Privacy modes",
+          "href": "/memory/privacy-modes/"
+        },
+        {
+          "label": "Right to erasure",
+          "href": "/memory/erasure/"
+        },
+        {
+          "label": "Verify receipts",
+          "href": "/memory/verify/"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "groups": [
+        {
+          "label": "Start",
+          "items": [
+            "memory",
+            "memory/quickstart",
+            "memory/data"
+          ]
+        },
+        {
+          "label": "Core architecture",
+          "items": [
+            "memory/taxonomy",
+            "memory/write-guard"
+          ]
+        },
+        {
+          "label": "Privacy and proof",
+          "items": [
+            "memory/privacy-modes",
+            "memory/erasure",
+            "memory/verify"
+          ]
+        }
+      ]
     }
   ]
 }
