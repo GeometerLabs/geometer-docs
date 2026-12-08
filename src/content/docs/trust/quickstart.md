@@ -16,7 +16,7 @@ Until the package is published, your Geometer contact gives you the install comm
 
 ### Fastest way: 5-step setup in one command
 
-Run `trust-init` inside a Next.js, Vite, or Express project. It walks through five steps — **Welcome**, **Terms** (clearly marked as draft terms pending legal review while in draft, and saved to `.trust/accepted.json`; pass `--accept-terms --accepted-by "Your Name"` in non-interactive CI), **Choose** (mode, framework, backend, and AI provider), **Connect** (generating database access rules, authenticated server routes, `.env.example`, and starter browser clients wired with your user sign-in token), and **Finish** (running a local self-check and printing your next steps):
+Run `trust-init` inside a Next.js, Vite, or Express project. It walks through five steps — **Welcome**, **Terms** (saved to `.trust/accepted.json`; pass `--accept-terms --accepted-by "Your Name"` in non-interactive CI), **Choose** (mode, framework, backend, and AI provider), **Connect** (generating database access rules, authenticated server routes, `.env.example`, and starter browser clients wired with your user sign-in token), and **Finish** (running a local self-check and printing your next steps):
 
 ```bash
 npx trust-init --mode vault      # or: sealed-ai | masked-ai

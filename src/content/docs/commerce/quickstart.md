@@ -13,7 +13,7 @@ Run `geometer-commerce start` to set up a local workspace, launch the Storefront
 geometer-commerce start
 ```
 
-The Console opens a **5-step Setup Wizard** in **Simple mode** by default: **Welcome**, **Terms** (clearly marked as draft terms pending legal review while in draft, and saved as a signed record), **Choose**, **Connect**, and **Finish**. In the Finish step, the **First Test Sale** runs in an isolated sandbox without touching your real store records or stock, and produces a signed receipt you can verify offline. Every rule edit uses exact decimal math, saves cleanly to `config.json`, applies right away in the Guard, and writes a signed record.
+The Console opens a **5-step Setup Wizard** in **Simple mode** by default: **Welcome**, **Terms** (saved as a signed record), **Choose**, **Connect**, and **Finish**. In the Finish step, the **First Test Sale** runs in an isolated sandbox without touching your real store records or stock, and produces a signed receipt you can verify offline. Every rule edit uses exact decimal math, saves cleanly to `config.json`, applies right away in the Guard, and writes a signed record.
 
 To build standalone cross-platform release binaries (`geometer-commerce`, `commerce-verify`, `commerce-lint`, `commerce-verify.wasm`, `LICENSE-TERMS.txt`, and `SHA256SUMS`) offline:
 
