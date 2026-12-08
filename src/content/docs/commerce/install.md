@@ -113,6 +113,10 @@ geometer-commerce start
 
 This sets up a workspace and opens the Setup Wizard in your browser. Carry on with the [Quickstart](/commerce/quickstart/).
 
+## Free trial and licence {#licence}
+
+Geometer commerce runs as a free local trial without a licence, on one machine with one store. Server mode, many tenants, live checkout with live payment keys, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+
 ## Update {#update}
 
 Run the one-line installer again. It installs the newest release over the old one and keeps your workspace. Doing it by hand, download the new archive, check it, and copy the programs over the old ones. Run `geometer-commerce --version` to see which one you have.

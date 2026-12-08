@@ -140,6 +140,10 @@ xattr -d com.apple.quarantine ~/.local/bin/geometer-markets
 
 or open System Settings, go to Privacy and Security, and choose Open Anyway next to the message. The one-line installer usually avoids this. Linux needs nothing. Then start the guided setup with `geometer-markets start`, described in the [Quickstart](/markets/quickstart/).
 
+## Free core and monthly plans {#licence}
+
+The core is free: the strategy framework, backtest, paper mode, the Order Guard on paper, signed records and offline verify. The paid modules and live trading need a monthly plan. The free and paid parts are listed on the [Markets overview](/markets/). Run `geometer-markets licence renew` to refresh a plan you already have.
+
 ## Update {#update}
 
 Run the one-line installer again, or download the newer archive or wheel, check it, and install it over the old one. For a wheel, add `--upgrade` to `pip install`. Run `geometer-markets --version` to see which one you have. Your workspace stays as it is.
