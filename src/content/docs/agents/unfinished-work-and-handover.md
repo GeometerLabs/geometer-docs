@@ -41,7 +41,7 @@ A move is within one server. Moving between two servers is an export and a new `
 ## Taking a shop's files out {#export}
 
 ```sh
-node bundle/geometer.ts export glow-salon --out ./glow-salon-export
+geometer export glow-salon --out ./glow-salon-export
 node bundle/export/check.ts ./glow-salon-export
 ```
 

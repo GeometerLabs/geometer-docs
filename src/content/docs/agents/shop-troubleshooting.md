@@ -18,7 +18,7 @@ The last good nightly snapshot of glow-salon's record was about 40 hours ago. It
 Check first: run "backup now" on the server and read what it says. The usual causes are a full disk, storage keys that have expired, or the storage place being unreachable.
 ```
 
-Run it as `node bundle/geometer.ts backup now`.
+Run it as `geometer backup now`.
 
 ## The alerts {#alerts}
 

@@ -5,12 +5,12 @@ description: "Install the geometer-markets Python package or standalone Go binar
 
 Geometer Markets ships as one statically linked Go binary (`geometer-markets`) plus a zero-dependency Python package (`geometer-markets`) that bundles the matching platform binary. Every core command, every opt-in module (`gauntlet`, `monitor`, `scenarios`, `tca`), and the embedded local Guard Console compile into this single executable — there are zero per-module Docker containers or extra installs. Pick the installation path that matches your stack.
 
-## Option 1: Install with pip (Python and CLI)
+## Option 1: Install the offline Python wheel (Python and CLI)
 
-If you write bots or strategies in Python, install the `geometer-markets` package from PyPI:
+If you write bots or strategies in Python, download the signed platform wheel (`geometer_markets-*.whl`) from the [Geometer Releases repository](https://github.com/GeometerLabs/geometer-releases) under `markets/` (or build it locally from source with `make wheel`) and install it offline:
 
 ```bash
-pip install geometer-markets
+pip install ./geometer_markets-*.whl
 ```
 
 Platform wheels include the `geometer-markets` binary for:
@@ -63,7 +63,7 @@ If your trading bot or tooling is written in TypeScript or Node.js, run the `geo
 | Need | Details |
 | --- | --- |
 | Operating system | macOS, Linux, or Windows (`amd64` / `arm64`). |
-| Python (optional) | Python 3.11 or newer if using `pip install geometer-markets`. |
+| Python (optional) | Python 3.11 or newer if installing the offline wheel (`pip install ./geometer_markets-*.whl`). |
 | Google Cloud CLI (optional) | `gcloud` installed and signed in to your own Google Cloud project only if you use `geometer-markets address create --gcp`. |
 | Broker API app (live only) | Your own broker developer app credentials; not needed for `backtest` or `paper` modes. |
 

@@ -154,6 +154,13 @@ test("nothing private leaks in Markets docs pages", () => {
   }
 });
 
+test("Markets docs never publish a PyPI pip install geometer-markets command", () => {
+  const noPypi = /pip\s+install\s+geometer-markets|\bPyPI\b/i;
+  for (const s of SLUGS) {
+    assert.doesNotMatch(pageOf(s), noPypi, `${s}.mdx mentions PyPI or pip install geometer-markets`);
+  }
+});
+
 test("internal links between Markets pages resolve to /markets/ pages that exist", () => {
   const urls = new Set(SLUGS.map((s) => (s === "index" ? "/markets/" : `/markets/${s}/`)));
   for (const s of SLUGS) {
@@ -192,5 +199,6 @@ test("built Markets HTML pages pass the Section 9a Rule 8 word check", { skip: !
       .replace(/<[^>]+>/g, " ")
       .replace(/&[a-z#0-9]+;/gi, " ");
     assert.deepEqual(prohibitedIn(`${title} ${desc} ${main}`), [], `${file} contains prohibited words`);
+    assert.doesNotMatch(html, /pip\s+install\s+geometer-markets|\bPyPI\b/i, `${file} mentions PyPI or pip install geometer-markets`);
   }
 });

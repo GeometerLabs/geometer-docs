@@ -2,7 +2,7 @@
 // its folder. Checks the entries are well formed, every folder and every sidebar page exists, and (after a build) the landing lists them all.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { products, productSidebar } from "../src/products.mjs";
@@ -85,4 +85,20 @@ test("the built landing page links every product", { skip: !existsSync(join(ROOT
 test("the Trust, Markets, Memory, Commerce and Quantum pages are reachable in every language (Starlight's fallback), so the language switch never 404s", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
   for (const l of ["hi", "ml", "kn"]) for (const s of ["trust", "trust/quickstart", "trust/limits", "markets", "markets/quickstart", "markets/what-it-does-not-do", "memory", "memory/quickstart", "memory/data", "commerce", "commerce/quickstart", "quantum", "quantum/quickstart"])
     assert.ok(existsSync(join(ROOT, "dist", l, s, "index.html")), `/${l}/${s}/ missing`);
+});
+
+test("Agents docs never tell readers to run node bundle/geometer.ts", () => {
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+    );
+  for (const file of walk(join(DOCS, "agents")).filter((f) => /\.mdx?$/.test(f))) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /node\s+bundle\/geometer\.ts/, file);
+  }
+  const distAgents = join(ROOT, "dist/agents");
+  if (existsSync(distAgents)) {
+    for (const file of walk(distAgents).filter((f) => f.endsWith(".html"))) {
+      assert.doesNotMatch(readFileSync(file, "utf8"), /node\s+bundle\/geometer\.ts/, file);
+    }
+  }
 });

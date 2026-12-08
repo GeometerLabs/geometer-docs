@@ -41,7 +41,7 @@ Every amount, date and time in a message is written from the booking record, not
 ## Start a shop from a template {#start}
 
 ```sh
-node bundle/geometer.ts shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
+geometer shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
 ```
 
 `--template bookings` also takes `--calendar-id`. The shop starts with made-up example settings. Change them to the real shop's in the panel. [Set up a shop](/agents/set-up-a-shop/) shows how.
@@ -55,7 +55,7 @@ You built an agent with Claude Code, Lovable, n8n or your own code. It takes boo
 You change three web addresses and one key in your agent. Geometer does not host it, rebuild it or read its code.
 
 ```sh
-node bundle/geometer.ts agent add my-agent \
+geometer agent add my-agent \
   --deposit 200 --refund-limit 100 --owner-whatsapp +919800000001 \
   --whatsapp-number-id 123456789012345 --calendar-id shop@group.calendar.google.com
 ```

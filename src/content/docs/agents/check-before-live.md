@@ -44,9 +44,9 @@ It is signed with the panel's key. A signature shows who issued the paper and th
 For an agent you wrote, the check is a crash test. It starts your agent with your command, puts the real Guards in front of stand-in Razorpay, Google Calendar and WhatsApp, plays the customer, and makes things go wrong.
 
 ```sh
-node bundle/geometer.ts agent set my-agent --run "node /srv/my-agent/server.js" --version 4f9c2e1
-node bundle/geometer.ts agent crash-test my-agent
-node bundle/geometer.ts agent go-live my-agent --out ./certificate
+geometer agent set my-agent --run "node /srv/my-agent/server.js" --version 4f9c2e1
+geometer agent crash-test my-agent
+geometer agent go-live my-agent --out ./certificate
 ```
 
 The first command saves how to start your agent and which version it is. The second tries it. The third does the same and also writes the go-live certificate. The output looks like this:

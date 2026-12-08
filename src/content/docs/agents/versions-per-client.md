@@ -12,9 +12,9 @@ A client's version is its pin: the line in `shops/<shop>/pathway.lock`, for exam
 ## Update every client {#update}
 
 ```sh
-node bundle/geometer.ts update --dry-run
-node bundle/geometer.ts update
-node bundle/geometer.ts update --to 0.2.0 --shops glow-salon,pet-spa
+geometer update --dry-run
+geometer update
+geometer update --to 0.2.0 --shops glow-salon,pet-spa
 ```
 
 - `--dry-run` runs the checks, says what would happen, and changes nothing.
@@ -55,8 +55,8 @@ A move restarts that client's runtime, like any deploy. The runtime saves each e
 ## Rollback {#rollback}
 
 ```sh
-node bundle/geometer.ts rollback
-node bundle/geometer.ts rollback --shops glow-salon
+geometer rollback
+geometer rollback --shops glow-salon
 ```
 
 Rollback is the same move the other way, through the same checks. It takes the pin from the history, so rolling back twice goes back twice. With no name, it takes the clients the last update moved.

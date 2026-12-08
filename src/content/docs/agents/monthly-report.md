@@ -42,7 +42,7 @@ If you change the domain, run `deploy` again for each shop. Links already sent s
 For an agent you wrote, make the same report from the panel or with:
 
 ```sh
-node bundle/geometer.ts agent report my-agent --month 2026-11 --out ./report
+geometer agent report my-agent --month 2026-11 --out ./report
 ```
 
 ## How anyone checks a paper {#check}

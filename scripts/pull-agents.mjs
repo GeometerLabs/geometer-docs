@@ -59,9 +59,11 @@ function pageFor(path, lang) {
   return null;
 }
 
-/** Rewrite the relative links of a file at agents-path `from` (a repo-relative path). */
+/** Rewrite the relative links of a file at agents-path `from` (a repo-relative path) and normalize CLI examples to the installed `geometer` command. */
 function fixLinks(text, from, lang) {
-  return text.replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
+  return text
+    .replace(/\bnode bundle\/geometer\.ts\b/g, "geometer")
+    .replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
     if (/^(https?:|mailto:|#|\/)/.test(href)) return whole;
     const [file, anchor = ""] = href.split(/(?=#)/);
     const target = resolve(AGENTS, dirname(from), file);
