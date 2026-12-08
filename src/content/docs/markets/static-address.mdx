@@ -55,11 +55,11 @@ geometer-markets address proxy --dry-run --ip 2400:1a00:b010::42
 
 # Start the loopback-only domain-locked CONNECT tunnel
 geometer-markets address proxy \
-  --listen 127.0.0.1:7879 \
+  --listen 127.0.0.1:7881 \
   --ip 2400:1a00:b010::42
 
 # Route ONLY your order client through the proxy
-HTTPS_PROXY=http://127.0.0.1:7879 python3 place_order.py
+HTTPS_PROXY=http://127.0.0.1:7881 python3 place_order.py
 ```
 
 - **Strict allowlist:** only `CONNECT` tunnels to port `443` on verified broker API hostnames from `refdata/brokers/*.json` (or explicit `--allow-host`) are permitted; every other method, host, or port fails closed with `403` / `405`.
