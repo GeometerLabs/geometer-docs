@@ -16,11 +16,11 @@ If you use **Claude Code, Cursor, Codex, Windsurf, Cline, or Antigravity** to wi
 geometer-markets init --skill --broker dhan
 ```
 
-The playbook instructs your coding agent to test in `--mode paper` first, route order mutations through `127.0.0.1:7878` (or `address proxy`) while keeping market data direct, attach explicit `client_order_id` idempotency keys, never auto-retry `OUTCOME_UNKNOWN`, and keep all limits human-owned.
+The playbook instructs your coding agent to test in `--mode paper` first, route order requests through the Order Guard on `127.0.0.1:7878` (or through `address proxy` on `127.0.0.1:7881`) while keeping market data direct, attach a unique `client_order_id` to every order, never auto-retry an uncertain outcome (`OUTCOME_UNKNOWN`), and keep all limits human-owned.
 
 ## How the MCP server connects
 
-For Claude Desktop, Cursor, VS Code, or Codex, run one command to mint a least-privilege scoped `gm_paper_*` (or `--mode live` `gm_live_*`) key and merge the MCP entry with a `.bak` backup:
+For Claude Desktop, Cursor, VS Code, or Codex, run one command to create a limited paper (or `--mode live`) bot key and update your MCP config with an automatic `.bak` backup:
 
 ```bash
 geometer-markets connect claude --dry-run
@@ -42,7 +42,7 @@ geometer-markets key create \
 GEOMETER_GUARD_KEY="gm_paper_..." geometer-markets mcp --guard http://127.0.0.1:7878
 ```
 
-Every order action from the MCP server goes through the exact same `/v1/*` API, OPS rate limiter, margin estimate, worst-case options check, unknown-outcome gate, and signed hash chain as any other bot.
+Every order action from the MCP server goes through the exact same `/v1/*` API, order-rate limiter, margin estimate, worst-case options check, unknown-outcome gate, and signed record as any other bot.
 
 ## Available MCP tools
 

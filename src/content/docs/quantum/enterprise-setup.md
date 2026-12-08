@@ -3,15 +3,15 @@ title: "Enterprise & air-gap setup"
 description: "Deploy Geometer quantum with Docker Compose or Helm, automatic PostgreSQL RLS bootstrap, OIDC auto-discovery, CI policy gates, and offline air-gap bundles."
 ---
 
-For multi-team and regulated enterprise deployments, `geometer-quantum serve` runs against PostgreSQL 16 with enforced Row Level Security (`FORCE ROW LEVEL SECURITY`) and OIDC RBAC.
+For multi-team and regulated deployments, `geometer-quantum serve` runs against PostgreSQL 16 with row-level access controls and company SSO sign-in.
 
 ## 1. Unified Compose & Helm YAML configuration
 
-Both `deploy/compose/quantum-server.example.yaml` and the Helm chart's `configmap.yaml` use the nested YAML schema (`server`, `database`, `oidc`, `licence`, `signing`, `catalogue`, `scopes`, `schedules`, `alerts`, `connectors`, `audit`) parsed directly by `geometer-quantum serve`, with full environment variable expansion and OIDC `.well-known/openid-configuration` auto-discovery (including custom `ca_bundle_path`).
+Both `deploy/compose/quantum-server.example.yaml` and the Helm chart's `configmap.yaml` share the same YAML configuration format parsed directly by `geometer-quantum serve`, with environment variable expansion and automatic OIDC provider discovery (including custom CA bundles).
 
-## 2. Automatic PostgreSQL RLS role & migration bootstrap
+## 2. Automatic PostgreSQL setup and migrations
 
-All SQL migrations are embedded directly inside the `geometer-quantum` binary (and copied into the container image), so `db bootstrap` works out of the box from any single binary or Helm `initContainer` (`database.bootstrap.enabled=true`) with `--migrations-dir` available as an optional override:
+All SQL migrations are embedded directly inside the `geometer-quantum` binary (and copied into the container image), so `db bootstrap` works from a single binary or a Helm `initContainer` (`database.bootstrap.enabled=true`), with `--migrations-dir` available as an optional override:
 
 ```bash
 geometer-quantum db bootstrap \

@@ -13,9 +13,9 @@ If you want the fastest local start (or use the macOS `.dmg` / Windows installer
 geometer-markets start
 ```
 
-This initializes a paper workspace with generic fixed default limits (which you review and confirm yourself), starts the Order Guard on `http://127.0.0.1:7878`, launches the **isolated Admin Console** on `http://127.0.0.1:7879/admin`, and opens your browser already signed in via a single-use `#launch=` fragment handshake (cleared immediately from browser history and exchanged over `POST` for an `HttpOnly; SameSite=Strict` session cookie + CSRF token; `?code=` query strings are strictly rejected, and the code is still printed in your terminal for `--no-open` / SSH use).
+This sets up a paper workspace with generic fixed default limits (which you review and confirm yourself), starts the Order Guard on `http://127.0.0.1:7878`, opens the local **Admin Console** on `http://127.0.0.1:7879/admin`, and signs your browser in with a one-time link (cleared from browser history right away; a manual login code is still printed in your terminal for `--no-open` or SSH sessions).
 
-Inside the Admin Console, the **5-step Setup Wizard** guides you through **Welcome**, **Terms** (recorded as a signed `terms_accepted` Ed25519 checkpoint — never blocking `reduce_only` exits, cancellations, or `kill` switches), **Choose** (Simple/Technical 17-field limits editor with fixed generic defaults), **Connect** (morning broker sign-in, scoped bot keys, static IP check), and **Finish** (1-click **First Paper Order Check** running one approved order + one limit-refused order through the Guard and displaying your live Signed Record Head and A4 PDF report download). You can also build a standalone Python wheel locally with `make wheel`.
+Inside the Admin Console, the **5-step Setup Wizard** guides you through **Welcome**, **Terms** (clearly marked as draft terms pending legal review while in draft, and saved as a signed record — never blocking risk-reducing exits, cancellations, or stop switches), **Choose** (Simple or Technical limits editor with fixed generic defaults), **Connect** (morning broker sign-in, scoped bot keys, and static IP check — the `address proxy` listens on port `7881`, separate from the Admin Console on `7879`), and **Finish** (a one-click **First Paper Order Check** that runs one approved order and one limit-refused order in an isolated sandbox without touching real broker accounts or orders, then shows your live signed record and A4 PDF report download). You can also build a standalone Python wheel locally with `make wheel`.
 
 To connect Claude Desktop, Cursor, VS Code, or Codex in one step (minting a least-privilege paper or live bot key — never an admin key — with a `.bak` backup):
 
@@ -153,7 +153,7 @@ geometer-markets report --data-dir . --account default --mode paper
 geometer-markets verify ./records/default/paper --expect-key <your-64-hex-signer-pub-key>
 ```
 
-`geometer-markets verify` exits `0` after checking canonical JSON, sequence continuity, every SHA-256 `entry_hash` and `prev_hash`, and every Ed25519 checkpoint signature. Change even one byte in `records/default/paper/segments/*.jsonl` and run `verify` again to watch it exit `1` with the exact failing sequence number.
+`geometer-markets verify` exits `0` after checking sequence continuity, every entry fingerprint, and every checkpoint signature. Change even one byte in `records/default/paper/segments/*.jsonl` and run `verify` again to watch it exit `1` with the exact failing sequence number.
 
 ## Where to go next
 

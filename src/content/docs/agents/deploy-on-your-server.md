@@ -36,11 +36,11 @@ The Guard image is not in a public registry yet, so Geometer gives it to you as 
 
 After the install, `geometer status`, `geometer logs`, `geometer invite builder`, `geometer stop <shop>` and `geometer start <shop>` work on the server. The sections after the appendix heading (backups, a model you host, every day) apply either way.
 
-## Connect AI tools, BYO agents and company APIs {#connect-and-byo}
+## Connect AI tools, custom agents and company APIs {#connect-and-byo}
 
-- **One-command MCP connect (runs on your laptop):** Run `node bundle/geometer.ts connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to wire the public least-privilege shop MCP endpoint without exposing admin or provider secrets. When run on a server or over SSH (`--server <folder>`), `connect` refuses to edit the VPS's home directory by default and prints the exact copy-paste command for your laptop instead.
-- **Zero-dependency BYO Guard SDK (`@geometer/guard-client`):** Custom agents can wrap `fetch` with `createGuardClient()` (`sdk/guard-client/`), which reloads `credentials.env` across key rotations, automatically waits through HTTP `202` human approvals before `expires_at_ms`, and fails closed with typed errors on denials (`403`) and uncertain outcomes (`504`).
-- **Company OpenAPI YAML & Approvals Inbox (`companies/`):** Point `openapi-to-spec.ts draft` directly at `.yaml`/`.yml` or `.json` specs, build a validated `accept.json` via `accept-draft.ts`, and run the loopback-only `approvals-inbox.ts` web UI (plus signed Slack/Teams webhooks) so named approvers review exact SHA-256 call digests in a browser instead of running `curl`.
+- **One-command MCP connect (runs on your laptop):** Run `geometer connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to connect the shop's limited public MCP endpoint without exposing admin or provider keys. When run on a server or over SSH (`--server <folder>`), `connect` avoids editing the server's home folder and prints the copy-paste command for your laptop instead.
+- **Guard SDK for custom agents (`@geometer/guard-client`):** Custom agents can wrap `fetch` with `createGuardClient()`, which picks up rotated keys automatically, waits for human approvals when a call is held (`HTTP 202`), and stops cleanly on refusals (`403`) or uncertain outcomes (`504`).
+- **Company APIs and Approvals Inbox:** Point `openapi-to-spec.ts draft` at an OpenAPI `.yaml`/`.yml` or `.json` file, build a checked `accept.json` with `accept-draft.ts`, and run the local Approvals Inbox web UI (plus signed Slack or Teams notifications) so named approvers review and approve held calls in a browser instead of using `curl`.
 
 ## Shops run on Go {#go}
 
@@ -67,7 +67,7 @@ Open ports 22, 80 and 443.
 
 ## Appendix: by hand {#by-hand}
 
-The same thing step by step, for a server you set up yourself or when you want to see each part. In the commands below, run `node bundle/geometer.ts` from the agents folder. Set `GEOMETER_SERVER` to your server folder, or add `--server <folder>`. You need Node 26 and Docker Engine (not Docker Desktop) installed yourself on this path.
+The same thing step by step, for a server you set up yourself or when you want to see each part. Set `GEOMETER_SERVER` to your server folder, or add `--server <folder>`. You need Node 26 and Docker Engine (not Docker Desktop) installed yourself on this path.
 
 ### One example: from an empty server to the first shop {#first-shop}
 
@@ -75,7 +75,7 @@ The same thing step by step, for a server you set up yourself or when you want t
 git clone https://github.com/GeometerLabs/agents.git && cd agents
 docker pull ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 geo-guard:0.1.0-alpha.3
 
-node bundle/geometer.ts init ~/geometer-server \
+geometer init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \
   --model-wire openai --model gpt-4o-mini \
   --licence-key <the 64 characters Geometer gave you> \
@@ -84,12 +84,12 @@ node bundle/geometer.ts init ~/geometer-server \
   --age-identity-out ~/age-identity.txt
 
 export GEOMETER_SERVER=~/geometer-server
-node bundle/geometer.ts model-key ~/model-key.txt
-node bundle/geometer.ts backup-key snapshots ~/snapshots-key.txt
+geometer model-key ~/model-key.txt
+geometer backup-key snapshots ~/snapshots-key.txt
 
-node bundle/geometer.ts shop add glow-salon --template bookings --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
-node bundle/geometer.ts check glow-salon
-node bundle/geometer.ts deploy glow-salon
+geometer shop add glow-salon --template bookings --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
+geometer check glow-salon
+geometer deploy glow-salon
 ```
 
 What each step does:
@@ -122,7 +122,7 @@ The inbox checks each provider's signature before it passes anything on. A provi
 The deployer applies what the panel writes, renews the relay's credential every day, takes the nightly snapshot and runs the weekly restore drill. Run it as a service:
 
 ```text
-ExecStart=/usr/local/bin/node bundle/geometer.ts apply --watch
+ExecStart=/usr/local/bin/geometer apply --watch
 Restart=always
 ```
 
@@ -179,8 +179,8 @@ Then `geo-model-gateway --config gateway.toml account create my-server` prints a
 A snapshot that did not happen, or a check that failed, shows in `status` and alerts from outside the server. To run them once by hand:
 
 ```sh
-node bundle/geometer.ts backup now
-node bundle/geometer.ts backup drill
+geometer backup now
+geometer backup drill
 ```
 
 There's no continuous copy: a shop's data in a snapshot is up to a day old. Every decision is also in the shop's signed record, and Razorpay, WhatsApp and the calendar keep their own records, so a restored shop looks those up before it sends anything again.
@@ -190,11 +190,11 @@ The bucket's lifecycle rule deletes snapshots older than 30 days. A key that may
 ## Every day {#daily}
 
 ```sh
-node bundle/geometer.ts status
-node bundle/geometer.ts logs glow-salon
-node bundle/geometer.ts stop glow-salon --reason "owner asked"
-node bundle/geometer.ts start glow-salon
-node bundle/geometer.ts restore glow-salon --identity ~/age-identity.txt --at 2026-11-04T10:30:00Z
+geometer status
+geometer logs glow-salon
+geometer stop glow-salon --reason "owner asked"
+geometer start glow-salon
+geometer restore glow-salon --identity ~/age-identity.txt --at 2026-11-04T10:30:00Z
 ```
 
 - `status` shows each shop: running or not, its Guards, the last backup and drill.

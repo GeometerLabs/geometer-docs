@@ -12,14 +12,14 @@ The panel is a plain web page where you set up shops. A builder runs it beside t
 The first sign-in is a one-time invitation link. On your own server:
 
 ```sh
-node bundle/geometer.ts panel invite --role builder
+geometer invite builder
 ```
 
 An Operator sees only the shops they serve. A builder sees every shop on their server.
 
 ## First-run welcome, terms & live activation {#first-run}
 
-The first time an Operator or builder opens the zero-JS panel (or whenever the terms text updates), the panel walks through five clear stages — **Welcome**, **Terms** (with a Save/Print download and an Ed25519-signed, hash-chained acceptance record in `panel/data/terms-acceptances.jsonl`, never blocking emergency stops, refunds, or cancellations), **Choose**, **Connect**, and **Finish**. After clicking **Ready to go live**, the Checks screen shows live deployer activation status (**Live now** with shop URL, counter QR link, and a 1-click **Run first customer check** link, or **Activation queued** with automatic status refresh).
+The first time an Operator or builder opens the panel (or whenever the terms update), it walks through five clear steps — **Welcome**, **Terms** (clearly marked as draft terms pending legal review while in draft, with a Save/Print download and a signed record saved locally — never blocking emergency stops, refunds, or cancellations), **Choose**, **Connect**, and **Finish**. After clicking **Ready to go live**, the Checks screen shows live activation status (**Live now** with shop URL, counter QR link, and a one-click **Run first customer check** link, or **Activation queued** with automatic refresh).
 
 ## The five steps {#steps}
 

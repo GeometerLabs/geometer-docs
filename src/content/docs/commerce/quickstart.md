@@ -7,13 +7,13 @@ Go from zero to a running AI storefront sidecar, guided browser console, bounded
 
 ## 1. Start in one command
 
-Run `geometer-commerce start` to auto-initialize a safe local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) + embedded Admin Console (`127.0.0.1:8081/console`), and open your browser already signed in via a single-use 60-second `#launch=` fragment handshake (wiped immediately from browser history and exchanged for an `HttpOnly; SameSite=Strict` session cookie + CSRF token; `?token=` query strings are strictly rejected with `400 Bad Request`):
+Run `geometer-commerce start` to set up a local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) and Admin Console (`127.0.0.1:8081/console`), and open your browser with a one-time sign-in link (cleared from browser history as soon as your session starts):
 
 ```bash
 geometer-commerce start
 ```
 
-The Console walks through a **5-step Setup Wizard** (**Welcome**, **Terms** recorded in the Ed25519 ledger via `RecordPolicyChange`, **Choose**, **Connect**, and **Finish** with a live First Simulated AI Sale + Signed Receipt) in **Simple mode** by default. Every edit is converted with exact base-10 decimal math into integer minor units and basis points, saved atomically to `config.json`, hot-reloaded into the Guard, and signed in the audit ledger.
+The Console opens a **5-step Setup Wizard** in **Simple mode** by default: **Welcome**, **Terms** (clearly marked as draft terms pending legal review while in draft, and saved as a signed record), **Choose**, **Connect**, and **Finish**. In the Finish step, the **First Test Sale** runs in an isolated sandbox without touching your real store records or stock, and produces a signed receipt you can verify offline. Every rule edit uses exact decimal math, saves cleanly to `config.json`, applies right away in the Guard, and writes a signed record.
 
 To build standalone cross-platform release binaries (`geometer-commerce`, `commerce-verify`, `commerce-lint`, `commerce-verify.wasm`, `LICENSE-TERMS.txt`, and `SHA256SUMS`) offline:
 
@@ -23,7 +23,7 @@ make release
 
 ## 2. Connect Claude, Cursor, or VS Code
 
-Wire a local AI client to your bounded shopping MCP storefront with automatic `.bak` backups and `--dry-run` preview — admin ports and operator tokens are strictly refused from MCP configs:
+Connect a local AI tool to your bounded shopping storefront (with `--dry-run` preview and automatic `.bak` backups) — admin ports and operator tokens are never written into MCP configs:
 
 ```bash
 geometer-commerce connect claude --dry-run
@@ -32,7 +32,7 @@ geometer-commerce connect claude    # or: cursor | vscode | print
 
 ## 3. Run all 15 built-in crash tests
 
-Test last-unit races, coupon stacking, inventory hoarding bursts, lost payment webhooks (`OUTCOME_UNKNOWN`), and mandate ceiling checks deterministically before flipping to live:
+Test last-unit races, coupon stacking, inventory hoarding bursts, lost payment webhooks, and spending-cap checks before going live:
 
 ```bash
 geometer-commerce simulate

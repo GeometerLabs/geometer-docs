@@ -105,7 +105,7 @@ Use the receipt file, not the badge.
 
 ### Zero-install browser checker (offline)
 
-Security reviewers can verify `trust-receipts.json` (plus optional `<receipt-id>.request` / `<receipt-id>.response` opening files) without installing a command-line binary: open the self-contained offline HTML verifier page in any browser and drop the exported receipt file onto it. The page runs the WebAssembly verifier locally with zero network requests and prints the verdict, each check, and the full **What Was NOT Checked** list.
+Security reviewers can check `trust-receipts.json` (plus optional `<receipt-id>.request` and `<receipt-id>.response` files) without installing a command-line tool: open the self-contained offline verifier page in any browser and drop the exported receipt file onto it. It runs locally with no network requests and shows the verdict, each check, and the full **What Was NOT Checked** list.
 
 ### Command-line checker
 

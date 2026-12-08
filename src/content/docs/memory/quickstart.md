@@ -13,20 +13,20 @@ Start the private local server and open the built-in browser workspace:
 geometer-memory start
 ```
 
-`start` generates per-workspace OS CSPRNG signing and API keys (`0600` permissions — known demo keys are used only when `--demo` is explicitly passed), mints a single-use 60-second `#launch=` fragment code, and opens `http://127.0.0.1:7445/console` signed into your **Live Workspace** (never silently falling back to demo mode). The **5-step Setup Wizard** runs in **Simple mode** by default:
+`start` creates fresh private signing and API keys for your workspace (locked to owner-only permissions — demo keys are used only when you pass `--demo`), opens `http://127.0.0.1:7445/console` with a one-time sign-in link, and lands in your **Live Workspace** (never silently falling back to demo mode). The **5-step Setup Wizard** runs in **Simple mode** by default:
 
 1. **Welcome (Step 1):** What Geometer memory does and its honest limits.
-2. **Terms (Step 2):** Review, save, or print the combined terms, type your name, and tick to accept — recorded as a signed `TermsAcceptanceReceipt` in the append-only ledger (verifiable offline with `memory-verify`).
+2. **Terms (Step 2):** Review, save, or print the combined terms (clearly marked as draft terms pending legal review while in draft), type your name, and tick to accept — saved as a signed record that you can verify offline with `memory-verify`.
 3. **Choose (Step 3):** Pick your privacy mode (`standard-vpc`, `trust-vault`, `trust-sealed`) and one of four starter templates (*Support & Operations*, *Sales & Pricing*, *HR & Policies*, *E-commerce Catalog*), upload a CSV tree, or describe your teams and limits in plain English under **Draft My Setup** — preview what each AI can see, then click **Confirm & Lock**.
-4. **Connect (Step 4):** Drag and drop PDFs, Word `.docx` files, Markdown, or CSV spreadsheets onto any branch, sync a local folder or import SaaS exports under **Connectors**, and wire Claude, Cursor, or VS Code in one command with a scoped `gm_mem_agent_*` key (`.bak` backup included):
+4. **Connect (Step 4):** Drag and drop PDFs, Word `.docx` files, Markdown, or CSV spreadsheets onto any branch, sync a local folder or import exports under **Connectors**, and connect Claude, Cursor, or VS Code in one command with a limited agent key (an automatic `.bak` backup of your config is saved first):
 
 ```bash
 geometer-memory connect claude    # or: cursor | vscode | chatgpt | print
 ```
 
-5. **Finish (Step 5):** Run a live **First Recall** against your workspace and inspect the returned Guarded Memory Block alongside its **Signed `ContextReceipt`** (hash, Ed25519 signer key, offline verify command, and JSON download).
+5. **Finish (Step 5):** Run a live **First Recall** against your workspace and inspect the returned Guarded Memory Block alongside its signed receipt (with an offline verify command and JSON download).
 
-For team deployments over Streamable HTTP MCP (`/mcp`) with OAuth 2.1 + PKCE (`S256`), IT configures verified identity-provider JWTs (`GEOMETER_OAUTH_IDP_PUBKEY`) or HMAC-signed reverse-proxy assertions (`GEOMETER_OAUTH_PROXY_SECRET`) — self-asserted forms are refused by default, and unmatched groups fail closed (`403 access_denied`).
+For team deployments over remote MCP (`/mcp`), IT connects your company sign-in through your identity provider or signed proxy headers — unverified login forms are refused by default, and users outside an allowed group are denied access.
 
 ## 1. Initialize the local demo workspace
 
