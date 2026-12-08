@@ -8,7 +8,7 @@ For Lovable, Bolt, v0, Replit, Cursor and Claude Code. Copy a prompt, paste it i
 
 ## Before you paste
 
-1. Install the package. In Cursor, Claude Code and Replit, run `npm install @geometer/trust`. In Lovable and Bolt, ask the tool to add the dependency `@geometer/trust`. Until the package is published, your Geometer contact gives you the install command.
+1. Install the package. In Cursor, Claude Code and Replit, run `npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz`. In Lovable and Bolt, ask the tool to add that same address as a dependency, because the name `@geometer/trust` is not on the npm registry. The package still installs under the name `@geometer/trust`, so the prompts below work as written. See [Install Geometer Trust](/trust/install/).
 2. Tell the tool to read the rules. The package ships `AGENTS.md` (also in [for-ai-assistants.md](/trust/for-ai-assistants/)). Cursor and Claude Code read `AGENTS.md` by themselves. In the others, paste the rules into the chat or add them to the project's knowledge or instructions.
 3. Paste one prompt below. One mode per prompt.
 

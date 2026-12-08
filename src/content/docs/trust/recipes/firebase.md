@@ -23,16 +23,16 @@ src/lib/ai.ts
 In the app:
 
 ```bash
-npm install @geometer/trust firebase openai
+npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz firebase openai
 ```
 
 In the `functions` folder:
 
 ```bash
-cd functions && npm install @geometer/trust firebase-admin
+cd functions && npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz firebase-admin
 ```
 
-Until the package is published, your Geometer contact gives you the install command.
+The package is a release file that installs under the name `@geometer/trust`. See [Install Geometer Trust](/trust/install/).
 
 ## 2. `firestore.rules`
 

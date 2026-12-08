@@ -58,13 +58,13 @@ geo ci --snippet github > .github/workflows/geometer.yml
 
 ## With the Docker image {#image}
 
-The image `ghcr.io/geometerlabs/geo:0.1.0-alpha.3` is for Linux CI. It runs `geo` and uses the host's Docker through the mounted socket. It starts no Docker of its own.
+The image `ghcr.io/geometerlabs/geo:0.1.0` is for Linux CI. It runs `geo` and uses the host's Docker through the mounted socket. It starts no Docker of its own.
 
 ```text
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.1.0-alpha.3 ci
+  ghcr.io/geometerlabs/geo:0.1.0 ci
 ```
 
 - Mount the project at the same path, as above (`-v "$PWD:$PWD" -w "$PWD"`), because Geometer starts containers that need to see it.
@@ -88,7 +88,7 @@ jobs:
           docker run --rm --network host \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:$PWD" -w "$PWD" \
-            ghcr.io/geometerlabs/geo:0.1.0-alpha.3 ci \
+            ghcr.io/geometerlabs/geo:0.1.0 ci \
             --report geometer-report.json --junit geometer-junit.xml
       - uses: actions/upload-artifact@v4
         if: always()
@@ -119,7 +119,7 @@ jobs:
         run: geo ci --report geometer-report.json --junit geometer-junit.xml
 ```
 
-The installer checks the download against the release's `SHA256SUMS` before it installs. To pin a version, set `GEO_VERSION` for the shell that runs the script, for example `curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0-alpha.3 sh`. See [Install](/agents/install/#terminal).
+The installer checks the download against the release's `SHA256SUMS` before it installs. To pin a version, set `GEO_VERSION` for the shell that runs the script, for example `curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0 sh`. See [Install](/agents/install/#terminal).
 
 ## Choosing what fails the build {#policy}
 

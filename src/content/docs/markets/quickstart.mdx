@@ -5,9 +5,17 @@ description: "Go from installing Geometer Markets to running your first paper bo
 
 This walkthrough takes you from a fresh install to a running paper bot, a triggered limit refusal, a daily report, and an offline-verified signed record — with no broker account and no real money involved.
 
-## 0. Guided start (one command)
+## 0. Install
 
-If you want the fastest local start (or use the macOS `.dmg` / Windows installer in `deploy/desktop/`), run:
+[Install Geometer Markets](/markets/install/) first. On macOS or Linux it is one line:
+
+```bash
+curl -fsSL https://markets.geometer.dev/install.sh | sh
+```
+
+## 0b. Guided start (one command)
+
+If you want the fastest local start, run:
 
 ```bash
 geometer-markets start
@@ -26,10 +34,9 @@ geometer-markets connect claude     # or: cursor | vscode | codex | print
 
 ## 1. Install and check the binary
 
-Install the offline wheel from the release (or built locally with `make wheel`), or unpack the [standalone Go binary](/markets/install/):
+If you used the one-line installer, check it. If you prefer Python, the wheel and the standalone archive are on the [install page](/markets/install/).
 
 ```bash
-pip install ./geometer_markets-*.whl
 geometer-markets --version
 ```
 

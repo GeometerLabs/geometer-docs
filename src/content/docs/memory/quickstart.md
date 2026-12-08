@@ -7,7 +7,13 @@ This walkthrough covers both the **non-technical guided setup** (zero JSON editi
 
 ## 0. Guided browser setup (no coding needed)
 
-Start the private local server and open the built-in browser workspace:
+[Install Geometer memory](/memory/install/) first. On macOS or Linux it is one line:
+
+```bash
+curl -fsSL https://memory.geometer.dev/install.sh | sh
+```
+
+Then start the private local server and open the built-in browser workspace:
 
 ```bash
 geometer-memory start

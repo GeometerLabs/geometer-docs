@@ -5,7 +5,15 @@ description: "Start Geometer quantum locally in one command, run the 5-step offl
 
 Go from zero to a coloured cryptography Map, regulatory deadline ranking, verified migration plan, and ready-to-commit CI gate in minutes — completely offline on your own machine.
 
-## 1. Start in one command
+## 1. Install and start
+
+[Install Geometer quantum](/quantum/install/) first. On macOS or Linux it is one line:
+
+```bash
+curl -fsSL https://quantum.geometer.dev/install.sh | sh
+```
+
+Then start it:
 
 ```bash
 geometer-quantum start

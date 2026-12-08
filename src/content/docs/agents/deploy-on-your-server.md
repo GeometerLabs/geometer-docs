@@ -73,7 +73,7 @@ The same thing step by step, for a server you set up yourself or when you want t
 
 ```sh
 git clone https://github.com/GeometerLabs/agents.git && cd agents
-docker pull ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0-alpha.3 geo-guard:0.1.0-alpha.3
+docker pull ghcr.io/geometerlabs/geo-guard:0.1.0 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0 geo-guard:0.1.0
 
 geometer init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \

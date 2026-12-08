@@ -110,7 +110,7 @@ Sealed AI: the same shape with `sealedFetch` from `@geometer/trust/sealed-ai` an
 
 ## Install
 
-`npm install @geometer/trust`. Until the package is published, the user's Geometer contact gives the install command.
+`npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz`. For now the package is a release file, not an npm registry package, and it installs under the name `@geometer/trust`, so keep imports as `@geometer/trust/...`. Run the setup with `npx --package https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz trust-init`. Do not run `npm install @geometer/trust`: that name is not on the registry.
 
 ## More
 

@@ -5,21 +5,21 @@ description: "Start Geometer commerce in one command, open the Simple Mode Conso
 
 Go from zero to a running AI storefront sidecar, guided browser console, bounded MCP connection, and offline-verified receipt in a few minutes.
 
-## 1. Start in one command
+## 1. Install and start
 
-Run `geometer-commerce start` to set up a local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) and Admin Console (`127.0.0.1:8081/console`), and open your browser with a one-time sign-in link (cleared from browser history as soon as your session starts):
+[Install Geometer commerce](/commerce/install/) first. On macOS or Linux it is one line:
+
+```bash
+curl -fsSL https://commerce.geometer.dev/install.sh | sh
+```
+
+Then run `geometer-commerce start` to set up a local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) and Admin Console (`127.0.0.1:8081/console`), and open your browser with a one-time sign-in link (cleared from browser history as soon as your session starts):
 
 ```bash
 geometer-commerce start
 ```
 
 The Console opens a **5-step Setup Wizard** in **Simple mode** by default: **Welcome**, **Terms** (saved as a signed record), **Choose**, **Connect**, and **Finish**. In the Finish step, the **First Test Sale** runs in an isolated sandbox without touching your real store records or stock, and produces a signed receipt you can verify offline. Every rule edit uses exact decimal math, saves cleanly to `config.json`, applies right away in the Guard, and writes a signed record.
-
-To build standalone cross-platform release binaries (`geometer-commerce`, `commerce-verify`, `commerce-lint`, `commerce-verify.wasm`, `LICENSE-TERMS.txt`, and `SHA256SUMS`) offline:
-
-```bash
-make release
-```
 
 ## 2. Connect Claude, Cursor, or VS Code
 

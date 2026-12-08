@@ -152,6 +152,10 @@
       "accent2": "gold",
       "links": [
         {
+          "label": "Install",
+          "href": "/trust/install/"
+        },
+        {
           "label": "Quickstart",
           "href": "/trust/quickstart/"
         },
@@ -184,6 +188,7 @@
           "label": "Start",
           "items": [
             "trust",
+            "trust/install",
             "trust/quickstart"
           ]
         },
@@ -324,6 +329,10 @@
       "accent2": "teal",
       "links": [
         {
+          "label": "Install",
+          "href": "/memory/install/"
+        },
+        {
           "label": "Overview",
           "href": "/memory/"
         },
@@ -364,6 +373,7 @@
           "label": "Start",
           "items": [
             "memory",
+            "memory/install",
             "memory/quickstart",
             "memory/data"
           ]
@@ -396,6 +406,10 @@
       "accent2": "green",
       "links": [
         {
+          "label": "Install",
+          "href": "/commerce/install/"
+        },
+        {
           "label": "Overview",
           "href": "/commerce/"
         },
@@ -420,6 +434,7 @@
           "label": "Start",
           "items": [
             "commerce",
+            "commerce/install",
             "commerce/quickstart",
             "commerce/setup-wizard"
           ]
@@ -442,6 +457,10 @@
       "accent": "orchid",
       "accent2": "violet",
       "links": [
+        {
+          "label": "Install",
+          "href": "/quantum/install/"
+        },
         {
           "label": "Overview",
           "href": "/quantum/"
@@ -467,6 +486,7 @@
           "label": "Start",
           "items": [
             "quantum",
+            "quantum/install",
             "quantum/quickstart",
             "quantum/enterprise-setup"
           ]

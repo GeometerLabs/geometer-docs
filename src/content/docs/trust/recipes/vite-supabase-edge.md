@@ -22,10 +22,10 @@ src/lib/ai.ts
 ## 1. Install
 
 ```bash
-npm install @geometer/trust @supabase/supabase-js openai
+npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz @supabase/supabase-js openai
 ```
 
-Until the package is published, your Geometer contact gives you the install command.
+The package is a release file that installs under the name `@geometer/trust`. See [Install Geometer Trust](/trust/install/).
 
 ## 2. `supabase/trust_keys.sql`
 
