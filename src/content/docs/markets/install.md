@@ -68,7 +68,7 @@ Use the folder name that matches the file you downloaded.
 
 ## Install the Python wheel {#wheel}
 
-If you write bots in Python, install the wheel for your computer. It puts the `geometer-markets` command on your `PATH` and adds the Python SDK (`geometer_markets.strategy`, `geometer_markets.guard`, `geometer_markets.backtest`), which uses only the Python standard library (Python 3.11 or newer). The wheels are release files, not packages on PyPI. Run the one line for your computer.
+If you write bots in Python, install the wheel for your computer. It puts the `geometer-markets` command on your `PATH` and adds the Python SDK (`geometer_markets.strategy`, `geometer_markets.guard`, `geometer_markets.backtest`), which uses only the Python standard library (Python 3.11 or newer). The wheels are release files, not packages on a public index. Run the one line for your computer.
 
 Mac with Apple silicon:
 

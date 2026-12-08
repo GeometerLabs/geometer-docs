@@ -56,7 +56,9 @@ const PRIVATE_LEAKS = [
   [/\bPhase\s+[0-6][a-z]?\b/, "internal build phase label"],
 ];
 
-const pageOf = (slug) => readFileSync(join(MARKETS, `${slug}.mdx`), "utf8");
+// Most Markets pages are .mdx; the Install page is plain .md (its heading ids do not parse as MDX).
+const fileOf = (slug) => (existsSync(join(MARKETS, `${slug}.mdx`)) ? join(MARKETS, `${slug}.mdx`) : join(MARKETS, `${slug}.md`));
+const pageOf = (slug) => readFileSync(fileOf(slug), "utf8");
 
 function stripCode(markdown) {
   return markdown
@@ -85,7 +87,7 @@ function leaksIn(text) {
 
 test("every Markets page exists, has a frontmatter title/description, and no duplicate h1", () => {
   for (const s of SLUGS) {
-    assert.ok(existsSync(join(MARKETS, `${s}.mdx`)), `missing ${s}.mdx`);
+    assert.ok(existsSync(fileOf(s)), `missing ${s}`);
     const t = pageOf(s);
     assert.match(t, /^---\ntitle: ".+"\ndescription: ".+"/m, `${s}: missing title or description frontmatter`);
     assert.ok(!/^# /m.test(t.replace(/```[\s\S]*?```/g, "")), `${s}: a second h1 (the frontmatter title is the h1)`);

@@ -17,6 +17,7 @@ const DIST_MEMORY = join(ROOT, "dist/memory");
 
 const SLUGS = [
   "index",
+  "install",
   "quickstart",
   "data",
   "taxonomy",
