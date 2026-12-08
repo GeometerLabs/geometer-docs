@@ -11,6 +11,8 @@ Geometer Markets connects directly from your machine or cloud VM to your own bro
 | --- | --- | --- | --- | --- |
 | **Zerodha (Kite Connect)** | Yes (plus Kite Ticker stream & history) | `/kite/...` | IPv6 endpoint (confirm with `address check`) | Register your static IP in the Kite developer console; read-only market data works from any IP. |
 | **Upstox** | Yes | Planned | IPv6 endpoint (confirm with `address check`) | Uses standard `/v1/...` Geometer Order API today. |
+| **Dhan (DhanHQ v2)** | Yes | `/v1/...` | IPv6 endpoint (confirm with `address check`) | `api.dhan.co/v2` adapter with `access-token` auth and `correlationId` compact order tags. |
+| **Angel One (SmartAPI)** | Yes | `/v1/...` | IPv6 endpoint (confirm with `address check`) | `apiconnect.angelone.in` SmartAPI REST adapter with `ordertag` reconciliation. |
 | **Composite Edge** | Yes | `/v1/...` | IPv6 per Symphony XTS gateway (confirm with `address check`) | Runs on Symphony XTS endpoints. |
 | **Symphony XTS** | Yes | `/v1/...` | Depends on member broker gateway (confirm with `address check`) | Configure your member broker's XTS base URL. |
 | **Noren** | Yes | `/v1/...` | Depends on member broker gateway (confirm with `address check`) | Multi-broker OMS (such as Shoonya and Flattrade), configured via `NOREN_BASE_URL`. |

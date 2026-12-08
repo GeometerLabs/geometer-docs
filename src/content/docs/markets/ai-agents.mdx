@@ -7,6 +7,17 @@ AI-written bots and autonomous AI agents fail in ways ordinary scripts do not: a
 
 `geometer-markets mcp` runs a local Model Context Protocol (MCP) server that sits in front of your [Order Guard](/markets/limits/). The AI agent never sees your broker credentials, cannot change `limits.json`, and can never re-arm a stop switch.
 
+## Coding agent playbook (`init --skill` and `skills.md`)
+
+If you use **Claude Code, Cursor, Codex, Windsurf, Cline, or Antigravity** to wire an existing trading script to Geometer Markets, generate a local playbook file or point your agent directly at `https://markets.geometer.dev/skills.md`:
+
+```bash
+# Write a tools-only coding agent playbook into your workspace
+geometer-markets init --skill --broker dhan
+```
+
+The playbook instructs your coding agent to test in `--mode paper` first, route order mutations through `127.0.0.1:7878` (or `address proxy`) while keeping market data direct, attach explicit `client_order_id` idempotency keys, never auto-retry `OUTCOME_UNKNOWN`, and keep all limits human-owned.
+
 ## How the MCP server connects
 
 Start the Order Guard first, issue a dedicated scoped local key for your agent (with tight limits and a narrow symbol allowlist), and point your MCP client at `geometer-markets mcp`:

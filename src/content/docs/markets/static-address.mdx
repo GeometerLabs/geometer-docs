@@ -45,6 +45,26 @@ geometer-markets address use 2400:1a00:b010::42
 
 `address use` verifies that the address is a valid global unicast IP present on a local network interface before saving it and recording an `address_change` entry in your signed chain.
 
+## Option 3: Domain-locked local HTTPS CONNECT tunnel (`address proxy`)
+
+If you already have Python, Node, or `curl` scripts talking to a broker SDK directly and want to route only order requests (`place`, `modify`, `cancel`) out of your registered static IP while keeping market data (quotes, historical candles, WebSockets) direct, run the built-in pure-Go HTTPS `CONNECT` tunnel:
+
+```bash
+# Preview the bound IP and allowlisted broker hosts (all 9 refdata brokers by default)
+geometer-markets address proxy --dry-run --ip 2400:1a00:b010::42
+
+# Start the loopback-only domain-locked CONNECT tunnel
+geometer-markets address proxy \
+  --listen 127.0.0.1:7879 \
+  --ip 2400:1a00:b010::42
+
+# Route ONLY your order client through the proxy
+HTTPS_PROXY=http://127.0.0.1:7879 python3 place_order.py
+```
+
+- **Strict allowlist:** only `CONNECT` tunnels to port `443` on verified broker API hostnames from `refdata/brokers/*.json` (or explicit `--allow-host`) are permitted; every other method, host, or port fails closed with `403` / `405`.
+- **Zero TLS inspection:** the proxy checks only the destination host before relaying encrypted bytes end-to-end. It never decrypts broker tokens, order payloads, or replies.
+
 ## Connect from your laptop via IAP / SSH tunnel
 
 Because the Order Guard listens only on `127.0.0.1:7878` on your Mumbai VM with no public port open, connect from your local workstation over an authenticated tunnel:
