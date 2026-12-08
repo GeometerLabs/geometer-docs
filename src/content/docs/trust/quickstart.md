@@ -14,16 +14,16 @@ npm install @geometer/trust
 
 Until the package is published, your Geometer contact gives you the install command. You also need `openai` (`npm install openai`) for the AI parts.
 
-### Fastest way: scaffold your project in one command
+### Fastest way: 5-step setup in one command
 
-Run `trust-init` inside a Next.js, Vite, or Express project to auto-detect your framework, database (Supabase or Firebase), and AI provider and generate your SQL/Firestore rules, authenticated server proxy route, `.env.example`, and starter client (with `--dry-run` previews and `.bak` backups):
+Run `trust-init` inside a Next.js, Vite, or Express project. It walks through five steps — **Welcome**, **Terms** (saving `.trust/accepted.json` with the terms version and SHA-256; pass `--accept-terms --accepted-by "Your Name"` in non-interactive CI), **Choose** (mode, framework, backend, AI provider), **Connect** (generating RLS SQL or `firestore.rules`, authenticated proxy routes, `.env.example`, and starter clients wired with dynamic `authToken` getters so authenticated calls succeed out of the box), and **Finish** (running a local smoke self-check and printing tailored Next Steps):
 
 ```bash
 npx trust-init --mode vault      # or: sealed-ai | masked-ai
-npx trust-init --mode sealed-ai --dry-run
+npx trust-init --mode sealed-ai --dry-run --accept-terms --accepted-by "Dev"
 ```
 
-On the server route, use the built-in auth and serverless rate-limit helpers (`supabaseAuth`, `firebaseAuth`, `bearerJwtAuth`, `upstashLimitStore`, `httpLimitStore`) instead of writing cookie or JWT verification by hand. In the browser, drop in `<VaultGate />` from `@geometer/trust/react` for passkey + passphrase fallback + Recovery Kit UI, and use `sealedOpenAIOptions()` or `maskedOpenAIOptions()` / `maskedAnthropicOptions()` / `maskedGeminiOptions()` so `baseURL`, `maxRetries: 0`, and browser flags are wired automatically.
+On the server route, use the built-in auth and serverless rate-limit helpers (`supabaseAuth`, `firebaseAuth`, `bearerJwtAuth`, `upstashLimitStore`, `httpLimitStore`) instead of writing cookie or JWT verification by hand. In the browser, drop in `<VaultGate />` from `@geometer/trust/react` for passkey + passphrase fallback + Recovery Kit UI, and use `sealedOpenAIOptions({ authToken })` or `maskedOpenAIOptions({ authToken })` / `maskedAnthropicOptions({ authToken })` / `maskedGeminiOptions({ authToken })` (passing a static token or an async getter like `() => supabase.auth.getSession()`) so `baseURL`, `maxRetries: 0`, and browser flags are wired automatically.
 
 ## 1. Vault: save one encrypted note (about 10 minutes)
 

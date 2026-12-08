@@ -11,14 +11,15 @@ Go from zero to a coloured cryptography Map, regulatory deadline ranking, verifi
 geometer-quantum start
 ```
 
-This initializes a local `.quantum` project if one does not exist, launches the embedded zero-CDN Console at `http://127.0.0.1:7443`, prints your one-time login code in the terminal, and opens the browser.
+This initializes a local `.quantum` project if one does not exist, launches the embedded localhost-only zero-CDN Console at `http://127.0.0.1:7443` (strictly refusing non-loopback `--listen` addresses; use `geometer-quantum serve` for multi-user OIDC TLS deployments), and opens your browser signed in automatically via a single-use `#launch=` fragment handshake (cleared immediately from browser history; manual login code remains printed for `--no-open` / SSH sessions).
 
-When your scope has no scans yet, the **4-step Setup Wizard** opens automatically (and you can switch between **Simple** plain-language labels and **Technical** cryptography labels anytime from the top bar):
+When your scope has no scans yet, the **5-step Setup Wizard** opens automatically (and you can switch between **Simple** plain-language labels and **Technical** cryptography labels anytime from the top bar):
 
-1. **Connectors (Step 1):** Save non-secret connector references for GitHub, GitLab, AWS (KMS/ACM), GCP (KMS/Cert Manager), Azure (Key Vault), or Kubernetes (TLS Secrets) using environment variable or IAM role references (raw secrets are never stored) and run a live read-only preflight test.
-2. **Deadlines & Lifetimes (Step 2):** Pick applicable regulatory frameworks (`india-dst`, `eu-roadmap`, `us-federal`, `nist-ir-8547`, `nsa-cnsa-2`, `g7-ceg`) and save your `data_lifetime_years` and `trust_lifetime_years` defaults (also editable anytime under **Settings**).
-3. **First Discovery (Step 3):** Scan a local folder, live TLS/SSH endpoint, container `.tar` image, existing CycloneDX CBOM, or configured Cloud/K8s connector. Check **Add target to scope allow-list & scan** to approve a new target cleanly in one step.
-4. **Build Plan & Export CI Gate (Step 4):** Click **Build Plan & Export CI Gate** to generate a verified upgrade plan and download ready-to-commit `quantum-policy.yaml`, `.quantum-baseline.json`, GitHub Actions, and GitLab CI workflows.
+1. **Welcome (Step 1):** Plain-language summary of what Geometer quantum does and never does (read-only discovery, honest evidence levels, never modifies systems automatically).
+2. **Terms (Step 2):** Review, save, or print the combined terms, type your name, and tick to accept — persisted and attested inside your generated dual-signed (`Ed25519` + `ML-DSA-65`) evidence packs.
+3. **Choose (Step 3):** Pick applicable regulatory frameworks (`india-dst`, `eu-roadmap`, `us-federal`, `nist-ir-8547`, `nsa-cnsa-2`, `g7-ceg`), save your `data_lifetime_years` and `trust_lifetime_years` defaults (also editable anytime under **Settings**), and pick Simple or Technical labels.
+4. **Connect (Step 4):** Save non-secret connector references for GitHub, GitLab, AWS (KMS/ACM), GCP (KMS/Cert Manager), Azure (Key Vault), or Kubernetes (TLS Secrets) using environment variable or IAM role references (raw secrets are rejected) and run your First Discovery scan with inline human-confirmed **Add target to scope allow-list & scan**.
+5. **Finish (Step 5):** Click **Build Plan, Export CI Gate & Sign First Evidence Pack** to generate your upgrade plan, download ready-to-commit `quantum-policy.yaml`, `.quantum-baseline.json`, GitHub Actions, and GitLab CI workflows, and produce your **First Dual-Signed Evidence Pack (`Ed25519` + `ML-DSA-65`)** with `.tar.gz` download and offline `quantum-verify` command.
 
 ## 2. Run read-only cloud & Kubernetes scans from the CLI
 

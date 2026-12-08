@@ -38,7 +38,7 @@ After the install, `geometer status`, `geometer logs`, `geometer invite builder`
 
 ## Connect AI tools, BYO agents and company APIs {#connect-and-byo}
 
-- **One-command MCP connect:** Run `node bundle/geometer.ts connect claude --server <folder>` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) to wire least-privilege MCP config without touching provider keys or admin secrets.
+- **One-command MCP connect (runs on your laptop):** Run `node bundle/geometer.ts connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to wire the public least-privilege shop MCP endpoint without exposing admin or provider secrets. When run on a server or over SSH (`--server <folder>`), `connect` refuses to edit the VPS's home directory by default and prints the exact copy-paste command for your laptop instead.
 - **Zero-dependency BYO Guard SDK (`@geometer/guard-client`):** Custom agents can wrap `fetch` with `createGuardClient()` (`sdk/guard-client/`), which reloads `credentials.env` across key rotations, automatically waits through HTTP `202` human approvals before `expires_at_ms`, and fails closed with typed errors on denials (`403`) and uncertain outcomes (`504`).
 - **Company OpenAPI YAML & Approvals Inbox (`companies/`):** Point `openapi-to-spec.ts draft` directly at `.yaml`/`.yml` or `.json` specs, build a validated `accept.json` via `accept-draft.ts`, and run the loopback-only `approvals-inbox.ts` web UI (plus signed Slack/Teams webhooks) so named approvers review exact SHA-256 call digests in a browser instead of running `curl`.
 

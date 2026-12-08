@@ -11,7 +11,7 @@ Both `deploy/compose/quantum-server.example.yaml` and the Helm chart's `configma
 
 ## 2. Automatic PostgreSQL RLS role & migration bootstrap
 
-Instead of manually provisioning the non-owner `trust_app` role and running migrations out of band, run `db bootstrap` (or enable the Helm `initContainer` with `database.bootstrap.enabled=true`):
+All SQL migrations are embedded directly inside the `geometer-quantum` binary (and copied into the container image), so `db bootstrap` works out of the box from any single binary or Helm `initContainer` (`database.bootstrap.enabled=true`) with `--migrations-dir` available as an optional override:
 
 ```bash
 geometer-quantum db bootstrap \

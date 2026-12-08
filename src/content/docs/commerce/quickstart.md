@@ -7,13 +7,19 @@ Go from zero to a running AI storefront sidecar, guided browser console, bounded
 
 ## 1. Start in one command
 
-Run `geometer-commerce start` to auto-initialize a safe local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) + embedded Admin Console (`127.0.0.1:8081/console`), and open the guided setup in your browser:
+Run `geometer-commerce start` to auto-initialize a safe local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) + embedded Admin Console (`127.0.0.1:8081/console`), and open your browser already signed in via a single-use 60-second `#launch=` fragment handshake (wiped immediately from browser history and exchanged for an `HttpOnly; SameSite=Strict` session cookie + CSRF token; `?token=` query strings are strictly rejected with `400 Bad Request`):
 
 ```bash
 geometer-commerce start
 ```
 
-The Console opens in **Simple mode** by default (switch between Simple and Technical anytime), so you edit spending caps, approval thresholds, stock pool caps, and minimum margins in everyday currency (`₹`/`$`) and percentages (`20%`). Every edit is converted with exact base-10 decimal math into integer minor units and basis points, saved atomically to `config.json`, hot-reloaded into the Guard, and signed in the audit ledger.
+The Console walks through a **5-step Setup Wizard** (**Welcome**, **Terms** recorded in the Ed25519 ledger via `RecordPolicyChange`, **Choose**, **Connect**, and **Finish** with a live First Simulated AI Sale + Signed Receipt) in **Simple mode** by default. Every edit is converted with exact base-10 decimal math into integer minor units and basis points, saved atomically to `config.json`, hot-reloaded into the Guard, and signed in the audit ledger.
+
+To build standalone cross-platform release binaries (`geometer-commerce`, `commerce-verify`, `commerce-lint`, `commerce-verify.wasm`, `LICENSE-TERMS.txt`, and `SHA256SUMS`) offline:
+
+```bash
+make release
+```
 
 ## 2. Connect Claude, Cursor, or VS Code
 
