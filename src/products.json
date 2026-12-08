@@ -384,6 +384,100 @@
           ]
         }
       ]
+    },
+    {
+      "id": "commerce",
+      "name": "Geometer commerce",
+      "short": "Commerce",
+      "path": "commerce",
+      "start": "/commerce/",
+      "tagline": "Self-hosted AI storefront sidecar with margin floors, Approvals Inbox, and signed sale receipts.",
+      "accent": "blue",
+      "accent2": "green",
+      "links": [
+        {
+          "label": "Overview",
+          "href": "/commerce/"
+        },
+        {
+          "label": "Quickstart",
+          "href": "/commerce/quickstart/"
+        },
+        {
+          "label": "Setup wizard & approvals",
+          "href": "/commerce/setup-wizard/"
+        },
+        {
+          "label": "Verify dispute packs",
+          "href": "/commerce/verify/"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "groups": [
+        {
+          "label": "Start",
+          "items": [
+            "commerce",
+            "commerce/quickstart",
+            "commerce/setup-wizard"
+          ]
+        },
+        {
+          "label": "Proof",
+          "items": [
+            "commerce/verify"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quantum",
+      "name": "Geometer quantum",
+      "short": "Quantum",
+      "path": "quantum",
+      "start": "/quantum/",
+      "tagline": "Find quantum-vulnerable encryption, plan a safe upgrade order, gate CI, and prove progress offline.",
+      "accent": "orchid",
+      "accent2": "violet",
+      "links": [
+        {
+          "label": "Overview",
+          "href": "/quantum/"
+        },
+        {
+          "label": "Quickstart",
+          "href": "/quantum/quickstart/"
+        },
+        {
+          "label": "Enterprise & air-gap setup",
+          "href": "/quantum/enterprise-setup/"
+        },
+        {
+          "label": "Verify dual-signed packs",
+          "href": "/quantum/verify/"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "groups": [
+        {
+          "label": "Start",
+          "items": [
+            "quantum",
+            "quantum/quickstart",
+            "quantum/enterprise-setup"
+          ]
+        },
+        {
+          "label": "Proof",
+          "items": [
+            "quantum/verify"
+          ]
+        }
+      ]
     }
   ]
 }

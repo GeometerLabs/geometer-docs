@@ -21,13 +21,13 @@ An Operator sees only the shops they serve. A builder sees every shop on their s
 
 Example: Glow Salon, a Bookings shop.
 
-1. **The business.** Shop name. Up to four services, each with a name, other names customers use, a price and minutes. Opening and closing time, and the days open. The price is also the lowest price the agent will agree to.
-2. **Deposit and cancellation.** The deposit, and how many hours before the start a customer can cancel and get it back.
-3. **Languages and your number.** The customers' main language and any others, the owner's language, and the owner's own WhatsApp number. The owner approves refunds from that number.
-4. **Connect the shop's accounts.** WhatsApp: the shop keeps its number. You type the phone number ID, the access token and the app secret. Calendar: share the shop's Google calendar with the address shown, choose "Make changes to events", and type the calendar ID. Razorpay: the shop's own account, live or practice, with the key ID, the key secret and a webhook secret.
+1. **The business (with Quick Import).** Shop name. Up to 12 services (or paste a price list like `Haircut - 300 - 30m` into **Quick Import** to prefill services for your review — nothing is saved until you click Save). Opening and closing time, days open, and optional equipment-rental slot/buffer pools. The price is also the lowest price the agent will agree to.
+2. **Deposit and cancellation.** The deposit, and how many hours before the start a customer can cancel and get it back. Orders shops can also set monthly subscription / tiffin plans right in the form (no JSON editing).
+3. **Languages and your number.** The customers' main language and any others, the owner's language, and up to 6 named approvers.
+4. **Connect the shop's accounts (Web + UPI first, WhatsApp optional Step 2).** Launch immediately with a web shop page, counter QR, built-in booking list, and UPI ID (checked for email addresses and common bank-handle typos before saving). Razorpay, Google Calendar, and WhatsApp Business sit right below as optional upgrades when the owner is ready.
 5. **Checks.** Save, then the panel runs the checks. [Check it before it goes live](/agents/check-before-live/) explains them.
 
-A Fees centre has its own first two steps: "The centre and its fees" (batches and students) and "Due dates, late fee and limits". Steps 3 to 5 are the same, and a Fees centre has no calendar. The panel form takes up to 6 batches and 300 students. For more, give `shop add` a settings file.
+A Fees centre has its own first two steps: "The centre and its fees" (up to 16 batches and 300 students, or paste a student CSV into **Quick Import**) and "Due dates, late fee and limits". Multi-part shops (`parts`) also configure Orders, Fees, and Stock parts using structured forms instead of raw JSON.
 
 Keys you type are written once to a private inbox and are never shown again. The agent itself never holds a key.
 

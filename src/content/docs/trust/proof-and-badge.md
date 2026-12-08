@@ -103,6 +103,12 @@ The ledger belongs to one `app` and `user`. Without `user`, people who share a b
 
 Use the receipt file, not the badge.
 
+### Zero-install browser checker (offline)
+
+Security reviewers can verify `trust-receipts.json` (plus optional `<receipt-id>.request` / `<receipt-id>.response` opening files) without installing a command-line binary: open the self-contained offline HTML verifier page in any browser and drop the exported receipt file onto it. The page runs the WebAssembly verifier locally with zero network requests and prints the verdict, each check, and the full **What Was NOT Checked** list.
+
+### Command-line checker
+
 ```bash
 trust-verify receipts trust-receipts.json
 trust-verify unpack trust-receipts.json --out ./check

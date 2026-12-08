@@ -20,7 +20,14 @@ The playbook instructs your coding agent to test in `--mode paper` first, route 
 
 ## How the MCP server connects
 
-Start the Order Guard first, issue a dedicated scoped local key for your agent (with tight limits and a narrow symbol allowlist), and point your MCP client at `geometer-markets mcp`:
+For Claude Desktop, Cursor, VS Code, or Codex, run one command to mint a least-privilege scoped `gm_paper_*` (or `--mode live` `gm_live_*`) key and merge the MCP entry with a `.bak` backup:
+
+```bash
+geometer-markets connect claude --dry-run
+geometer-markets connect claude    # or: cursor | vscode | codex | print
+```
+
+Or wire it manually: start the Order Guard first, issue a dedicated scoped local key for your agent (`geometer-markets key create` talks over `guard-admin.sock`), and point your MCP client at `geometer-markets mcp`:
 
 ```bash
 # Issue a dedicated key for the agent (paper first)

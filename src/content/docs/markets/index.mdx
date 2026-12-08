@@ -5,7 +5,7 @@ sidebar:
   label: Overview
 ---
 
-Geometer Markets is self-hosted trading infrastructure usable on any stock market worldwide — with deep built-in Indian broker (Zerodha Kite, Upstox, Dhan, Angel One, Fyers, Groww, Noren, XTS, and Composite) and NSE/BSE support. It ships as one static binary (`geometer-markets`) with an embedded local Guard Console (`http://127.0.0.1:7878/admin`) that runs on your own computer or your own cloud server, sitting between your trading bot (Python, Go, AI-written code, or an AI agent speaking MCP) and your broker.
+Geometer Markets is self-hosted trading infrastructure usable on any stock market worldwide — with deep built-in Indian broker (Zerodha Kite, Upstox, Dhan, Angel One, Fyers, Groww, Noren, XTS, and Composite) and NSE/BSE support. It ships as one static binary (`geometer-markets`) with an embedded local Guard Console (`http://127.0.0.1:7879/admin`) that runs on your own computer or your own cloud server, sitting between your trading bot (Python, Go, AI-written code, or an AI agent speaking MCP) and your broker.
 
 Every order passes through Geometer Markets before it leaves for the broker. It checks your limits, previews itemized charges, stays under the 10-orders-per-second exchange threshold per segment, locks new openings if a broker reply times out (`OUTCOME_UNKNOWN`), sends orders from your own reserved static IPv6 address, and appends each decision, order and fill to a signed hash chain. After market close, it exports an HTML, JSON, and pure-Go printable A4 PDF evening report (`geometer-markets report --pdf`). One stop switch halts new risk immediately.
 
@@ -19,7 +19,7 @@ Geometer Markets ships as a single executable (`geometer-markets`), a companion 
 | **Static Address** | `address`, `connect` | Provisions a Mumbai VM with a reserved static IPv6 address on your own cloud account, binds outgoing broker sockets to that address alone, enforces the weekly change rule, and falls back to IPv4 for brokers without IPv6. |
 | **Framework** | `backtest`, `paper`, `run`, `builder` | Deterministic Go engine that runs the same Python or Go strategy code in backtest, realistic `core/paperfill` paper mode (`--paper-tick`, `--paper-band-pct`, `--paper-slippage-bps`), and live mode over `gm-strategy/1`, plus the Blank-Canvas Multi-Leg Rule & Exit-Target Builder (`builder --demo`), global generic-venue support, and dated NSE/BSE reference data. |
 | **Proof and Report** | `report`, `verify` | Append-only hash chain with Ed25519 signed checkpoints, default-on OpenTimestamps anchoring for live runs, HTML/JSON and pure-Go printable A4 PDF evening reports (`report --pdf`), and an offline verifier anyone can run. |
-| **Opt-in Modules & Console** | `modules`, `gauntlet`, `monitor`, `scenarios`, `tca` | Compiled into the same single binary (zero per-module Docker): Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, and the embedded local Guard Console at `http://127.0.0.1:7878/admin`. |
+| **Opt-in Modules & Console** | `modules`, `gauntlet`, `monitor`, `scenarios`, `tca` | Compiled into the same single binary (zero per-module Docker): Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, and the embedded local Guard Console at `http://127.0.0.1:7879/admin`. |
 
 You do not need to adopt every part at once:
 
@@ -67,6 +67,6 @@ Typical monthly totals: **Solo live guard** ₹199/mo ($3/mo) · **Solo + Full S
 5. [Brokers and daily sessions](/markets/brokers/) — supported Indian brokers, daily login, `16:00 IST` logout, morning reminders, and IPv6 status.
 6. [Strategies in Python](/markets/strategies/) — `Strategy`, `View`, `gm-strategy/1`, backtest/paper/live parity, and white-box examples.
 7. [AI agents and MCP](/markets/ai-agents/) — MCP tools, tight limits, engage-only stop switch, and tools-only refusal policy.
-8. [Opt-in modules and Guard Console](/markets/modules/) — Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, embedded `127.0.0.1:7878/admin` console, and per-module `gl1` leases.
+8. [Opt-in modules and Guard Console](/markets/modules/) — Stress Gauntlet, Drift Monitor, Portfolio Shock Lab, Execution & Fee Audit, embedded `127.0.0.1:7879/admin` console, and per-module `gl1` leases.
 9. [Verify a signed record](/markets/verify/) — hash chain, Ed25519 checkpoints, OpenTimestamps anchoring, and offline verification.
 10. [What Geometer Markets does not do](/markets/what-it-does-not-do/) — regulatory boundary, outside orders, and security limits.

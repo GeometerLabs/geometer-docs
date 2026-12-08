@@ -36,6 +36,12 @@ The Guard image is not in a public registry yet, so Geometer gives it to you as 
 
 After the install, `geometer status`, `geometer logs`, `geometer invite builder`, `geometer stop <shop>` and `geometer start <shop>` work on the server. The sections after the appendix heading (backups, a model you host, every day) apply either way.
 
+## Connect AI tools, BYO agents and company APIs {#connect-and-byo}
+
+- **One-command MCP connect:** Run `node bundle/geometer.ts connect claude --server <folder>` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) to wire least-privilege MCP config without touching provider keys or admin secrets.
+- **Zero-dependency BYO Guard SDK (`@geometer/guard-client`):** Custom agents can wrap `fetch` with `createGuardClient()` (`sdk/guard-client/`), which reloads `credentials.env` across key rotations, automatically waits through HTTP `202` human approvals before `expires_at_ms`, and fails closed with typed errors on denials (`403`) and uncertain outcomes (`504`).
+- **Company OpenAPI YAML & Approvals Inbox (`companies/`):** Point `openapi-to-spec.ts draft` directly at `.yaml`/`.yml` or `.json` specs, build a validated `accept.json` via `accept-draft.ts`, and run the loopback-only `approvals-inbox.ts` web UI (plus signed Slack/Teams webhooks) so named approvers review exact SHA-256 call digests in a browser instead of running `curl`.
+
 ## Shops run on Go {#go}
 
 Bookings, Orders, Fees, Stock orders and Listings run as small Go programs, so one shop takes about 23 to 30 MB of memory and starts in about 55 ms. The earlier Node runtime took about 140 MB a shop. These were measured on a Mac, so treat them as a guide and watch your own server. A shop moves to Go when it takes version 0.2.0 (`geometer update`); a shop pinned to an older version keeps running as before.

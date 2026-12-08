@@ -1,6 +1,6 @@
 ---
 title: "Opt-in modules and Guard Console"
-description: "Single-binary opt-in modules (gauntlet, monitor, scenarios, tca), the embedded local Guard Console at 127.0.0.1:7878/admin, and safety-first per-module licensing."
+description: "Single-binary opt-in modules (gauntlet, monitor, scenarios, tca), the embedded local Guard Console at 127.0.0.1:7879/admin, and safety-first per-module licensing."
 ---
 
 Geometer Markets compiles every core tool, every opt-in analytical module, and the embedded local Guard Console into a single statically linked executable (`geometer-markets`).
@@ -131,15 +131,15 @@ What `tca` audits:
 - **Contract-note fee reconciliation:** compares every itemized fee calculated from the dated India rate card (brokerage, STT, exchange transaction fee, SEBI turnover fee, stamp duty, and GST) against your broker's contract-note JSON, flagging exact paisa discrepancies by order and fee line.
 - **Embedded in the daily signed report:** when `tca` is active, `geometer-markets report` automatically embeds the day's shortfall summary and fee reconciliation table directly inside your evening HTML and JSON report. See [Verify a signed record](/markets/verify/).
 
-## Embedded local Guard Console (`127.0.0.1:7878/admin`)
+## Embedded local Guard Console (`127.0.0.1:7879/admin`)
 
 When `geometer-markets guard` is running, the embedded local Guard Console is served straight out of the same binary on loopback:
 
 ```text
-http://127.0.0.1:7878/admin
+http://127.0.0.1:7879/admin
 ```
 
-If you host your Order Guard on a Mumbai cloud VM, open the authenticated loopback tunnel first (`geometer-markets connect`) and visit `http://127.0.0.1:7878/admin` in your local browser. See [Static IPv6 address](/markets/static-address/).
+If you host your Order Guard on a Mumbai cloud VM, open the authenticated loopback tunnel first (`geometer-markets connect`) and visit `http://127.0.0.1:7879/admin` in your local browser. See [Static IPv6 address](/markets/static-address/).
 
 Key properties of the Guard Console:
 

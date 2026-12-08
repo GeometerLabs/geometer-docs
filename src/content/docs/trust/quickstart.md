@@ -6,13 +6,24 @@ title: "Quickstart"
 
 The shortest path to a first result. Vault first, then each AI mode. Each part works alone.
 
-## 0. Install
+## 0. Install and one-command project setup
 
 ```bash
 npm install @geometer/trust
 ```
 
 Until the package is published, your Geometer contact gives you the install command. You also need `openai` (`npm install openai`) for the AI parts.
+
+### Fastest way: scaffold your project in one command
+
+Run `trust-init` inside a Next.js, Vite, or Express project to auto-detect your framework, database (Supabase or Firebase), and AI provider and generate your SQL/Firestore rules, authenticated server proxy route, `.env.example`, and starter client (with `--dry-run` previews and `.bak` backups):
+
+```bash
+npx trust-init --mode vault      # or: sealed-ai | masked-ai
+npx trust-init --mode sealed-ai --dry-run
+```
+
+On the server route, use the built-in auth and serverless rate-limit helpers (`supabaseAuth`, `firebaseAuth`, `bearerJwtAuth`, `upstashLimitStore`, `httpLimitStore`) instead of writing cookie or JWT verification by hand. In the browser, drop in `<VaultGate />` from `@geometer/trust/react` for passkey + passphrase fallback + Recovery Kit UI, and use `sealedOpenAIOptions()` or `maskedOpenAIOptions()` / `maskedAnthropicOptions()` / `maskedGeminiOptions()` so `baseURL`, `maxRetries: 0`, and browser flags are wired automatically.
 
 ## 1. Vault: save one encrypted note (about 10 minutes)
 

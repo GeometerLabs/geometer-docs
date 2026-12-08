@@ -5,6 +5,23 @@ description: "Go from installing Geometer Markets to running your first paper bo
 
 This walkthrough takes you from a fresh install to a running paper bot, a triggered limit refusal, a daily report, and an offline-verified signed record — with no broker account and no real money involved.
 
+## 0. Guided start (one command)
+
+If you want the fastest local start (or use the macOS `.dmg` / Windows installer in `deploy/desktop/`), run:
+
+```bash
+geometer-markets start
+```
+
+This initializes a paper workspace with generic fixed default limits (which you review and confirm yourself), starts the Order Guard on `http://127.0.0.1:7878`, launches the **isolated Admin Console** on `http://127.0.0.1:7879/admin`, and prints a single-use login code in your terminal. Inside the Admin Console you can switch between **Simple** and **Technical** labels, edit all 17 limits with instant hot-reload and a signed audit checkpoint, manage scoped bot keys, sign in to your broker each morning (credentials saved once in your local encrypted vault), and check your static IP.
+
+To connect Claude Desktop, Cursor, VS Code, or Codex in one step (minting a least-privilege paper or live bot key — never an admin key — with a `.bak` backup):
+
+```bash
+geometer-markets connect claude --dry-run
+geometer-markets connect claude     # or: cursor | vscode | codex | print
+```
+
 ## 1. Install and check the binary
 
 Install via pip (or unpack the [standalone Go binary](/markets/install/)):
