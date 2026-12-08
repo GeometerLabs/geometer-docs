@@ -1,9 +1,9 @@
 ---
-title: "Alpha limits"
-description: "What this alpha does not do, what has and has not been tested, and where to find release notes and downloads."
+title: "Limits of this release"
+description: "What Geometer 0.1.0 does not do, what has and has not been tested, and where to find release notes and downloads."
 ---
 
-Geometer 0.1.0-alpha.3 is unfinished. This page lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
+This page lists the limits of Geometer 0.1.0. It lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
 
 ## Platforms {#platforms}
 
@@ -13,7 +13,7 @@ Geometer 0.1.0-alpha.3 is unfinished. This page lists what it does not do, what 
 
 ## What has and has not been tested {#tested}
 
-Geometer has been used by its own team only. No outside person has installed it without help. Your reports decide what is fixed first.
+Geometer has so far been used mostly by its own team. Your reports decide what is fixed first.
 
 - On a Mac, earlier release candidates of the terminal build were installed, upgraded, rolled back and uninstalled, with real checks of the sample projects. Those runs were made before the changes since, so they show what held on that date.
 - The Linux builds (x86_64 and arm64) were installed, upgraded, rolled back and uninstalled in containers, and `geo status` and `geo ci` ran there. Those containers had no Docker, so no check was run in them. Live checks on Linux have so far been run from source builds and not from the released files. The x86_64 build was tested under emulation.
@@ -63,14 +63,16 @@ Geometer has been used by its own team only. No outside person has installed it 
 
 - Names you type, such as an approver's, are stored as typed. This computer has no accounts, so Geometer cannot verify who you are.
 - Certificates are signed with a key made on your computer, so they show integrity, not who issued them. Nobody else has checked them.
-- Geometer's hosted models are not available yet. Certificate links are built but not switched on (no service is set up yet). A hosted trust page, shared sign-offs, reviewer comments and questionnaire answers are not part of the alpha.
+- Geometer's hosted models are not available yet. Certificate links are built but not switched on (no service is set up yet). A hosted trust page, shared sign-offs, reviewer comments and questionnaire answers are not part of this release.
 - The browser verifier on this site checks the integrity of evidence packs. For certificates, use the open `geo-verify`. See [Verify records yourself](/agents/verify-records/).
 
 ## Terms {#terms}
 
-Geometer's binaries are free to use under the [alpha terms](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md). The software is unfinished: it may change, stop working, or lose or corrupt its own records between versions. Keep anything important elsewhere. A finding, a clean result or a certificate from Geometer is evidence about what was checked. It does not promise anything about your agent's behaviour.
+Geometer's binaries are free to use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md). Keep copies of anything important elsewhere, because records can be lost if a version changes or a computer fails. A finding, a clean result or a certificate from Geometer is evidence about what was checked. It does not promise anything about your agent's behaviour.
 
 ## Release notes and downloads {#notes}
+
+Earlier alpha releases stay on the releases page for reference.
 
 - [Release notes on GitHub](https://github.com/GeometerLabs/geometer/releases) (Every release, with its files and checksums.)
 - [The download page](https://geometer.dev/downloads) (Files, digests and install steps for the latest release.)

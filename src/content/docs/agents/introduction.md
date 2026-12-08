@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-description: "What Geometer does, who it is for, and what this alpha is and is not."
+description: "What Geometer does, who it is for, and what this release does and does not do."
 ---
 
 Geometer helps you give your AI agents the right to act. It finds where an agent breaks your business rules by running it while things go wrong on purpose, then helps you fix it, keep the check and see, one action at a time, how much authority the evidence supports.
@@ -15,7 +15,7 @@ Geometer runs your agent on your own computer, inside containers, with outside s
 - **Replay it.** Geometer repeats the problem exactly, from a clean start, so you can watch it and trust that it is real.
 - **Check your fix.** After you change your code, Geometer replays the problem on the new code and tries a few nearby cases.
 - **Keep the check.** A fixed problem can become a kept check, stored in your project, so `geo ci` runs it in your continuous integration from then on and the mistake cannot come back unnoticed.
-- **Earn authority.** The evidence feeds `geo status`, which shows what each action of your agent may do now and what would make it ready for more. A person, never the evidence, decides on each level.
+- **Grow authority.** The evidence feeds `geo status`, which shows what each action of your agent may do now and what would make it ready for more. A person, never the evidence, decides on each level.
 - **Guard.** Guard sits between your agent and its tools. It first only watches and records what it would have stopped. Later, if you decide, it stops calls that break your rules and holds large ones until a person approves them.
 - **Use it where you work.** Your coding assistant can run checks and read problems through `geo mcp serve`, and `geo mcp wrap` puts a small relay in front of your MCP servers so you can try your agent against a simulated service. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 - **Prove and certificates.** Prove keeps a record of what Geometer checked and found. A certificate is a signed report of what was checked, what held, what broke and what was not checked, which you can hand to a reviewer.
@@ -36,12 +36,12 @@ The wording in Geometer and in these docs is meant for both engineers and non-en
 
 The terminal and your coding assistant share the same records on your computer; the CI image keeps its own in the CI run. There is no account and no telemetry.
 
-## What the alpha is and is not {#alpha}
+## What this release is and is not {#alpha}
 
-This is `0.1.0-alpha.3`, the first public alpha for builders. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/agents/works-with/) and on its own open agents, and has so far been used only by its own team. Expect rough edges, and please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
+This is `0.1.0`, the current release for builders. Earlier alpha releases stay on GitHub for reference. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
 :::caution[Read the limits]
-The alpha supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Alpha limits](/agents/alpha-limits/).
+This release supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Limits of this release](/agents/alpha-limits/).
 :::
 
 ## Where to go next {#next}

@@ -25,7 +25,7 @@ Run `geo model status` to see the current choice for each use. Each use has thes
 | **No model (default)**, `none` | Nowhere | Nothing. Geometer finds rules from your code, tests and database schema without a model. |
 | **Free local model**, `local` | On your computer, through Ollama, with the model `qwen3:8b` | Nothing of your project. The model itself is a download of about 5 GB, through Ollama. |
 | **Your own API**, `api` | At the service you name, which can be any OpenAI-compatible service | Excerpts of your code and the agent's requests go to that service, under your agreement with its provider. Geometer asks once before any of your code is sent. |
-| **Geometer models (paid)**, `geometer` | Not available yet | Not applicable in the alpha. `geo model use geometer` does not work yet. |
+| **Geometer models (paid)**, `geometer` | Not available yet | Not applicable in this release. `geo model use geometer` does not work yet. |
 
 Models that Ollama runs in its own cloud (names ending in `:cloud`) are always refused.
 

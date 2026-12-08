@@ -93,8 +93,8 @@ If you build agents for a company, the companies kit in the open agents reposito
 
 Then give Guard its two credentials, put the printed digest into `guard.toml`, and raise `version` with every change you make. The kit's README has the full steps, including how to run Guard beside your agent.
 
-:::caution[Alpha]
-Guard is an alpha and has not been qualified for production traffic. Try a new spec on staging first, and read the limits it lists as not covered.
+:::caution[Not yet qualified]
+Guard has not been qualified for production traffic. Try a new spec on staging first, and read the limits it lists as not covered.
 :::
 
 ## Where to go next {#more}

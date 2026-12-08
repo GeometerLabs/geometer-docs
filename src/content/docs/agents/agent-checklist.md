@@ -117,7 +117,7 @@ The same ten items appear in the status your coding assistant reads, in the rule
 
 ### Lets people decide how much it may do alone {#people-decide}
 
-**Why it matters.** Trust is earned in steps: watching first, then asking, then acting within limits.
+**Why it matters.** Trust grows in steps: watching first, then asking, then acting within limits.
 
 **How builders do it.** Let a person set, per tool, whether the agent only watches, asks first or acts alone, and enforce it outside the prompt.
 

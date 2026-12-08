@@ -65,7 +65,7 @@ Certificate links are built in but are not switched on: until the service exists
 | `~/.geometer-host` (or `GEO_HOME`), `mcp/recordings/` and `mcp/twins/` | With `geo mcp record` only, after it asks and shows what it keeps: each tool list and call of one server (or each request and response of a REST service with `--http`) with the arguments, the result or error, and the time, for the minutes you chose. Keys, tokens, card numbers and email addresses are replaced before anything is written; headers and credentials are never kept. A twin learned from them is kept beside them. On this computer only; nothing goes to Geometer and nothing is written into your project. Delete a recording with `geo mcp record --delete <id>` (`--list` shows them) | When you run `geo mcp record`, and `geo mcp twin` |
 | The install folder (`~/.local` by default) | The program | When you install |
 
-Exports such as certificates and evidence go to the records folder, never to your project. Anything that looks like a password or key is withheld from an exported certificate, and Geometer never shows environment variables or secrets. A key for a hosted model is stored on your computer, never in a file with your settings and never taken from a command line argument. Keep important records elsewhere too: the alpha terms say Geometer may lose or corrupt its own records between versions.
+Exports such as certificates and evidence go to the records folder, never to your project. Anything that looks like a password or key is withheld from an exported certificate, and Geometer never shows environment variables or secrets. A key for a hosted model is stored on your computer, never in a file with your settings and never taken from a command line argument. Keep important records elsewhere too: the terms say Geometer may lose or corrupt its own records between versions.
 
 ## Your records {#records}
 
@@ -73,7 +73,7 @@ The details of each call recorded by Guard (its arguments) are stored locked on 
 
 ## Checking what you download {#binaries}
 
-Each release lists the SHA-256 digest of every file in `SHA256SUMS`. The one-line installer checks the digest before it installs anything, and you can check it yourself. Each download includes the licences and notices of the open-source components inside it. Use is under the [alpha terms](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md).
+Each release lists the SHA-256 digest of every file in `SHA256SUMS`. The one-line installer checks the digest before it installs anything, and you can check it yourself. Each download includes the licences and notices of the open-source components inside it. Use is under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md).
 
 ## Reporting a security problem {#report}
 

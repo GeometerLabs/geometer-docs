@@ -3,7 +3,7 @@ title: "Troubleshooting and FAQ"
 description: "Fixes for Docker, projects with no tasks, wrapped MCP servers, frameworks and disk space, plus common questions."
 ---
 
-Most problems in the alpha are Docker not being ready or a project Geometer cannot find an agent in. Start with `geo doctor`: it names what is wrong in plain words and repairs what it can.
+Most problems are Docker not being ready or a project Geometer cannot find an agent in. Start with `geo doctor`: it names what is wrong in plain words and repairs what it can.
 
 ## Start with geo doctor {#doctor}
 
@@ -113,15 +113,15 @@ If you went back to an older version and see "These Geometer records were made b
 - **Do I need an account, a model or an internet connection?**: You need no account and no model. You need a connection the first time, to download container images and your project's dependencies.
 - **Does Geometer change my files?**: Only when you keep a check: it writes a file under `.geometer/regressions/`. Opening a project and running checks do not change it.
 - **Is "No problems found within these limits" a pass?**: No. It means nothing broke in the runs that were tried. Read **What was not checked**.
-- **What agents does it work with?**: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [Works with](/agents/works-with/), each marked Supported, Partial or Not yet. The alpha has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
+- **What agents does it work with?**: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [Works with](/agents/works-with/), each marked Supported, Partial or Not yet. Geometer has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
 - **Can I try my agent against a simulated Stripe or Adyen?**: Yes, with `geo mcp try` or `geo check`. The simulated services are modelled on each provider's public documentation. They are not the real services, and nothing real is charged or sent. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
-- **Can I use Guard in front of live customers' money?**: Not yet. Guard is for development and staging in the alpha.
+- **Can I use Guard in front of live customers' money?**: Not yet. Guard is for development and staging in this release.
 - **Who signs a certificate?**: Your own computer, with a key it made. That shows nobody changed the file, not who issued it.
-- **Is it free?**: The alpha is free to download and use under the [alpha terms](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
-- **Does it work on Windows or an Intel Mac?**: Not in the alpha. See [Alpha limits](/agents/alpha-limits/).
+- **Is it free?**: Geometer is free to download and use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
+- **Does it work on Windows or an Intel Mac?**: Not in this release. See [Limits of this release](/agents/alpha-limits/).
 
 ## Report a problem {#report}
 
 Open an issue on GitHub: [the issue chooser](https://github.com/GeometerLabs/geometer/issues/new/choose). Say which version, which platform and what kind of project you used, what you did, what you expected and what happened. Do not paste secrets, customer data or private code you cannot share; describe it instead. For a security problem, use private reporting instead; see [Privacy and security](/agents/privacy/#report).
 
-- [Alpha limits](/agents/alpha-limits/) (What the alpha does not do yet.)
+- [Limits of this release](/agents/alpha-limits/) (What this release does not do yet.)

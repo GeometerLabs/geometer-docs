@@ -10,7 +10,7 @@ Guard sits between your agents and the tools they call, such as a payment servic
 Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is built to be tried in development and staging. It has not been qualified for production traffic.
 
 :::caution[Not for production traffic yet]
-Use Guard to watch and to try limits on test and staging systems. The alpha does not claim that Guard is ready to sit in front of live customers' money.
+Use Guard to watch and to try limits on test and staging systems. This release does not claim that Guard is ready to sit in front of live customers' money.
 :::
 
 ## Watching first, then stopping {#modes}
