@@ -7,7 +7,7 @@ This walkthrough covers both the **non-technical guided setup** (zero JSON editi
 
 ## 0. Guided browser setup (no coding needed)
 
-[Install Geometer memory](/memory/install/) first. On macOS or Linux it is one line:
+[Install Geometer Memory](/memory/install/) first. On macOS or Linux it is one line:
 
 ```bash
 curl -fsSL https://memory.geometer.dev/install.sh | sh
@@ -21,7 +21,7 @@ geometer-memory start
 
 `start` creates fresh private signing and API keys for your workspace (locked to owner-only permissions — demo keys are used only when you pass `--demo`), opens `http://127.0.0.1:7445/console` with a one-time sign-in link, and lands in your **Live Workspace** (never silently falling back to demo mode). The **5-step Setup Wizard** runs in **Simple mode** by default:
 
-1. **Welcome (Step 1):** What Geometer memory does and its honest limits.
+1. **Welcome (Step 1):** What Geometer Memory does and its honest limits.
 2. **Terms (Step 2):** Review, save, or print the combined terms, type your name, and tick to accept — saved as a signed record that you can verify offline with `memory-verify`.
 3. **Choose (Step 3):** Pick your privacy mode (`standard-vpc`, `trust-vault`, `trust-sealed`) and one of four starter templates (*Support & Operations*, *Sales & Pricing*, *HR & Policies*, *E-commerce Catalog*), upload a CSV tree, or describe your teams and limits in plain English under **Draft My Setup** — preview what each AI can see, then click **Confirm & Lock**.
 4. **Connect (Step 4):** Drag and drop PDFs, Word `.docx` files, Markdown, or CSV spreadsheets onto any branch, sync a local folder or import exports under **Connectors**, and connect Claude, Cursor, or VS Code in one command with a limited agent key (an automatic `.bak` backup of your config is saved first):

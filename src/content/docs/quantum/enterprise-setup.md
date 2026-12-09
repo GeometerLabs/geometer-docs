@@ -1,6 +1,6 @@
 ---
 title: "Enterprise & air-gap setup"
-description: "Deploy Geometer quantum with Docker Compose or Helm, automatic PostgreSQL RLS bootstrap, OIDC auto-discovery, CI policy gates, and offline air-gap bundles."
+description: "Deploy Geometer Quantum with Docker Compose or Helm, automatic PostgreSQL RLS bootstrap, OIDC auto-discovery, CI policy gates, and offline air-gap bundles."
 ---
 
 For multi-team and regulated deployments, `geometer-quantum serve` runs against PostgreSQL 16 with row-level access controls and company SSO sign-in.

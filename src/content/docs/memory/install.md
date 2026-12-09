@@ -1,9 +1,9 @@
 ---
-title: "Install Geometer memory"
-description: "Install Geometer memory 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
+title: "Install Geometer Memory"
+description: "Install Geometer Memory 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
 ---
 
-Geometer memory is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-memory` command. It works on macOS (Apple silicon and Intel) and Linux (x86_64 and arm64). On Windows, use WSL (Windows Subsystem for Linux) and follow the Linux steps inside it. There is no native Windows file in 0.1.0.
+Geometer Memory is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-memory` command. It works on macOS (Apple silicon and Intel) and Linux (x86_64 and arm64). On Windows, use WSL (Windows Subsystem for Linux) and follow the Linux steps inside it. There is no native Windows file in 0.1.0.
 
 Release 0.1.0 is the first production release. The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
 
@@ -86,7 +86,7 @@ This sets up a workspace and opens the private workspace in your browser. Carry 
 
 ## Free trial and licence {#licence}
 
-Geometer memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many tenants, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Geometer Memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many tenants, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
 
 ## Update {#update}
 

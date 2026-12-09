@@ -1,11 +1,11 @@
 ---
 title: "Epistemic planes, Access Control & Write/Read Guard"
-description: "How Geometer memory separates world truth, agent experience, observations, and opinions behind a 5-tier authority lattice, protected namespaces, Guarded Memory Blocks, Quarantine promotion, and agent ∩ user Access Control."
+description: "How Geometer Memory separates world truth, agent experience, observations, and opinions behind a 5-tier authority lattice, protected namespaces, Guarded Memory Blocks, Quarantine promotion, and agent ∩ user Access Control."
 ---
 
 Untrusted text enters enterprise agents constantly through customer chats, emails, support tickets, and uploaded PDFs. If an agent or extractor can write directly into shared memory, a single prompt-injected message can overwrite a pricing policy, alter a vendor payout rule, or poison future sessions.
 
-Geometer memory places a deterministic **Write & Read Guard** and **Access Control** engine outside the language model on every mutation, retrieval, and Visualiser query.
+Geometer Memory places a deterministic **Write & Read Guard** and **Access Control** engine outside the language model on every mutation, retrieval, and Visualiser query.
 
 ## Four epistemic planes
 
@@ -62,7 +62,7 @@ Quarantined contradictions and proposed taxonomy edges never affect live `world`
 
 ## Access Control and `agent ∩ user` intersection
 
-Geometer memory enforces multi-layer Access Control across humans (OIDC/SAML SSO roles: `viewer`, `curator`, `policy_admin`, `privacy_officer`, `security_admin`) and scoped machine keys (`gm_mem_sync_*`, `gm_mem_extract_*`, `gm_mem_agent_*`, `gm_mem_read_*`):
+Geometer Memory enforces multi-layer Access Control across humans (OIDC/SAML SSO roles: `viewer`, `curator`, `policy_admin`, `privacy_officer`, `security_admin`) and scoped machine keys (`gm_mem_sync_*`, `gm_mem_extract_*`, `gm_mem_agent_*`, `gm_mem_read_*`):
 
 - **Branch-inherited RBAC:** Grants attach to any ETC taxonomy node and inherit down descendants in $O(\text{depth})$ time under strict precedence: **Explicit `Deny` > Inherited `Allow` > Default `Deny`**.
 - **Sensitivity tiers:** Every record carries a label (`public`, `customer_visible`, `internal`, `confidential`, `restricted_pii`); principals cannot read above their granted sensitivity ceiling.
@@ -71,7 +71,7 @@ Geometer memory enforces multi-layer Access Control across humans (OIDC/SAML SSO
 
 ## Pre-walk Read Guard and subgraph-fenced PPR
 
-Multi-hop graph walks can leak confidential relationships through shared bridge nodes if filtering happens *after* ranking. Geometer memory enforces the Read Guard *before* SQL, BM25, vector, or Personalized PageRank traversal runs:
+Multi-hop graph walks can leak confidential relationships through shared bridge nodes if filtering happens *after* ranking. Geometer Memory enforces the Read Guard *before* SQL, BM25, vector, or Personalized PageRank traversal runs:
 
 1. Tenant isolation (`tenant_id` and PostgreSQL `FORCE ROW LEVEL SECURITY`).
 2. Caller's effective `agent ∩ user` ETC `within_branch` prefix bounds and sensitivity ceiling.

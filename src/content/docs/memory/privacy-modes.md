@@ -3,7 +3,7 @@ title: "Privacy modes"
 description: "Three non-mixing privacy modes — standard-vpc, trust-vault, and trust-sealed — with mode-downgrade refusal, gtv1./gts1. blind indexes, EHBP and SEV-SNP/TDX attestation, per-mode Visualiser rules, and signed receipt fields."
 ---
 
-Different teams face different threat models for who must be prevented from reading stored agent memories. Geometer memory solves this with **three distinct, non-mixing privacy modes** built on Geometer trust: `standard-vpc`, `trust-vault`, and `trust-sealed`.
+Different teams face different threat models for who must be prevented from reading stored agent memories. Geometer Memory solves this with **three distinct, non-mixing privacy modes** built on Geometer Trust: `standard-vpc`, `trust-vault`, and `trust-sealed`.
 
 Every tenant or memory namespace declares one immutable `privacy_mode` at creation time. Modes never mix within a namespace, never silently downgrade to a weaker level, and are stamped verbatim inside every signed `ContextReceipt` and `ErasureReceipt`.
 

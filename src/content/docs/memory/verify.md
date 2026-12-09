@@ -3,7 +3,7 @@ title: "Verify receipts offline"
 description: "Check ContextReceipts, SnapshotManifests, ErasureReceipts, and receipt hash chains completely offline using the standalone Apache-2.0 memory-verify CLI and WebAssembly verifier."
 ---
 
-Every `recall`, `get_memory_blocks`, snapshot export, and `forget` call in Geometer memory emits a cryptographically signed attestation following the `geometer-memory-attest/1` schema. Any auditor, security team, or downstream system can verify those files offline without running the Geometer memory server or talking to any network service.
+Every `recall`, `get_memory_blocks`, snapshot export, and `forget` call in Geometer Memory emits a cryptographically signed attestation following the `geometer-memory-attest/1` schema. Any auditor, security team, or downstream system can verify those files offline without running the Geometer Memory server or talking to any network service.
 
 ## Standalone Apache-2.0 verifier (`memory-verify`)
 

@@ -1,11 +1,11 @@
 ---
-title: "Geometer quantum"
+title: "Geometer Quantum"
 description: "Post-quantum cryptography discovery, prioritisation, safe migration planning, CI gating, and dual-signed proof packs inside your own network."
 sidebar:
   label: Overview
 ---
 
-Geometer quantum helps enterprises find where quantum-vulnerable cryptography lives across code, certificates, TLS/SSH endpoints, containers, and cloud key services — then plan the upgrade in a clear order, check new code in CI, and produce dual-signed progress packs that auditors and customers can verify offline.
+Geometer Quantum helps enterprises find where quantum-vulnerable cryptography lives across code, certificates, TLS/SSH endpoints, containers, and cloud key services — then plan the upgrade in a clear order, check new code in CI, and produce dual-signed progress packs that auditors and customers can verify offline.
 
 Everything runs inside your own network (including air-gapped environments) with **zero telemetry** and **zero private-key retention**.
 

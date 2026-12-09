@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Geometer docs",
-      description: "Documentation for Geometer Agents (build, run and check AI agents for shops), Geometer Trust (private data and AI chats for your app), Geometer Markets (order limits, static IPv6, strategy framework and signed records for trading bots) and Geometer memory (guarded, bitemporal enterprise memory with signed receipts).",
+      description: "Documentation for Geometer Agents (build, run and check AI agents for shops), Geometer Trust (private data and AI chats for your app), Geometer Markets (order limits, static IPv6, strategy framework and signed records for trading bots) and Geometer Memory (guarded, bitemporal enterprise memory with signed receipts).",
       logo: { src: "./src/assets/logo.svg", alt: "Geometer" },
       favicon: "/favicon.svg",
       defaultLocale: "root",
@@ -24,7 +24,7 @@ export default defineConfig({
         kn: { label: "ಕನ್ನಡ", lang: "kn" },
       },
       customCss: ["./src/styles/geometer.css"],
-      components: { SocialIcons: "./src/components/HeaderLinks.astro", PageTitle: "./src/components/PageTitle.astro", MarkdownContent: "./src/components/MarkdownContent.astro" },
+      components: { SiteTitle: "./src/components/SiteTitle.astro", SocialIcons: "./src/components/HeaderLinks.astro", PageTitle: "./src/components/PageTitle.astro", MarkdownContent: "./src/components/MarkdownContent.astro" },
       // Light is the default (geometer.dev is light); the header picker still offers dark. Runs before Starlight's own theme script.
       head: [{ tag: "script", content: "try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','light');document.documentElement.dataset.theme='light';}}catch(e){}" }],
       // One group per product (src/products.json), then the Notes, which belong to the whole site.

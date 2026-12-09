@@ -1,4 +1,4 @@
-// Guards the Geometer memory documentation section (src/content/docs/memory/):
+// Guards the Geometer Memory documentation section (src/content/docs/memory/):
 // - Every agreed slug exists as a page here, with valid title/description frontmatter and no duplicate h1.
 // - Forbidden hype words and unmeasured byte-compression claims are blocked across all Memory pages,
 //   product metadata, and built HTML.

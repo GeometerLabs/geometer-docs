@@ -1,0 +1,41 @@
+---
+// The header's title, split in two (owner, 9 Dec 2026): the Geometer logo goes to the main site, geometer.dev, like the logo on every
+// product site; the words "Geometer docs" go to the docs home page in the reader's language (Starlight's siteTitleHref).
+// Copied from Starlight's own SiteTitle (one light/dark logo file here), with the one link made into two.
+import { logos } from "virtual:starlight/user-images";
+import config from "virtual:starlight/user-config";
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<div class="title-pair sl-flex">
+  {config.logo && logos.dark && (
+    <a class="logo-link" href="https://geometer.dev" aria-label="Geometer, all products (geometer.dev)">
+      <img alt="" src={logos.dark.src} width={logos.dark.width} height={logos.dark.height} />
+    </a>
+  )}
+  <a href={siteTitleHref} class="site-title sl-flex">
+    <span translate="no">{siteTitle}</span>
+  </a>
+</div>
+
+<style>
+  @layer starlight.core {
+    .title-pair { align-items: center; gap: var(--sl-nav-gap); min-width: 0; }
+    .logo-link { display: flex; flex: none; }
+    .site-title {
+      align-items: center;
+      font-size: var(--sl-text-h4);
+      font-weight: 600;
+      color: var(--sl-color-text-accent);
+      text-decoration: none;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    span { overflow: hidden; }
+    img {
+      height: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
+      width: auto;
+      object-fit: contain;
+    }
+  }
+</style>

@@ -3,7 +3,7 @@ title: "Verify dual-signed packs"
 description: "Verify Ed25519 + ML-DSA-65 signed progress reports and evidence packs completely offline with quantum-verify."
 ---
 
-Geometer quantum signs every evidence pack twice — with a current signature (`Ed25519`) and a post-quantum signature (`ML-DSA-65`) — so audit and compliance records stay verifiable over multi-year upgrade timelines.
+Geometer Quantum signs every evidence pack twice — with a current signature (`Ed25519`) and a post-quantum signature (`ML-DSA-65`) — so audit and compliance records stay verifiable over multi-year upgrade timelines.
 
 ## Offline verification with `quantum-verify`
 

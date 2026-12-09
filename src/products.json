@@ -320,7 +320,7 @@
     },
     {
       "id": "memory",
-      "name": "Geometer memory",
+      "name": "Geometer Memory",
       "short": "Memory",
       "path": "memory",
       "start": "/memory/quickstart/",
@@ -393,7 +393,7 @@
     },
     {
       "id": "commerce",
-      "name": "Geometer commerce",
+      "name": "Geometer Commerce",
       "short": "Commerce",
       "path": "commerce",
       "start": "/commerce/",
@@ -445,7 +445,7 @@
     },
     {
       "id": "quantum",
-      "name": "Geometer quantum",
+      "name": "Geometer Quantum",
       "short": "Quantum",
       "path": "quantum",
       "start": "/quantum/",

@@ -1,20 +1,77 @@
 ---
 import { products } from "../products.mjs";
-// Replaces Starlight's social-icons slot in the header with plain text links to the rest of Geometer's web: the main site,
-// one link per product of these docs (src/products.json), the Notes, the Streetlist Journal and Streetlist. Text, not icons, so a first-time reader knows where each goes.
-const links = [
-  { href: "https://geometer.dev", label: "geometer.dev" },
-  ...products.map((p) => ({ href: p.start, label: p.short })),
-  { href: "/notes/", label: "Notes" },
+// Replaces Starlight's social-icons slot in the header with a short menu, matching the product sites' header (owner, 9 Dec 2026):
+// "Products" opens the main site and one link per product of these docs (src/products.json), then "Notes", then "Streetlist" opens
+// the Streetlist Journal and streetlist.in. Eleven loose links wrapped onto two lines; three items fit on one.
+// The dropdowns are <details> elements, so they open without JavaScript; the small script below only closes an open one when
+// the reader clicks elsewhere or presses Escape. The shared `name` lets only one stay open at a time.
+const productLinks = [
+  { href: "https://geometer.dev", label: "All products", note: "geometer.dev" },
+  ...products.map((p) => ({ href: p.start, label: p.name, accent: p.accent })),
+];
+const streetlistLinks = [
   { href: "https://journal.streetlist.in", label: "Streetlist Journal" },
   { href: "https://streetlist.in", label: "streetlist.in" },
 ];
 ---
 <nav class="header-links" aria-label="Geometer sites">
-  {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  <details class="hl-group" name="docs-header">
+    <summary>Products<svg class="hl-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ul class="hl-panel">
+      {productLinks.map((l) => (
+        <li>
+          <a href={l.href} style={l.accent ? `--dot: var(--c-${l.accent})` : undefined}>
+            <span class="hl-dot" aria-hidden="true"></span>
+            {l.label}
+            {l.note && <small>{l.note}</small>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+  <a class="hl-top" href="/notes/">Notes</a>
+  <details class="hl-group" name="docs-header">
+    <summary>Streetlist<svg class="hl-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <ul class="hl-panel">
+      {streetlistLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </details>
 </nav>
+<script>
+  // Close an open dropdown on a click outside it or on Escape (a <details> stays open by itself otherwise).
+  const groups = () => document.querySelectorAll<HTMLDetailsElement>(".header-links details[open]");
+  document.addEventListener("click", (e) => {
+    groups().forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") groups().forEach((d) => { d.open = false; d.querySelector("summary")?.focus(); });
+  });
+</script>
 <style>
-  .header-links { display: flex; gap: 1rem; flex-wrap: wrap; font-size: var(--sl-text-sm); }
-  .header-links a { color: var(--sl-color-gray-2); text-decoration: none; font-weight: 500; }
-  .header-links a:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+  .header-links { display: flex; align-items: center; gap: 1.25rem; font-size: var(--sl-text-sm); white-space: nowrap; }
+  .header-links a, .header-links summary { color: var(--sl-color-gray-2); text-decoration: none; font-weight: 500; }
+  .header-links a:hover, .header-links summary:hover { color: var(--sl-color-text-accent); }
+  .hl-group { position: relative; }
+  .hl-group summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.3rem; }
+  .hl-group summary::-webkit-details-marker { display: none; }
+  /* The caret: a small chevron that turns when the menu is open, like the product sites. */
+  .hl-caret { transition: transform 0.15s; }
+  .hl-group[open] .hl-caret { transform: rotate(180deg); }
+  .hl-panel {
+    position: absolute; top: calc(100% + 0.75rem); left: -0.75rem; z-index: 20; min-width: 15rem; margin: 0; padding: 0.4rem;
+    list-style: none; background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-hairline-shade); border-radius: 0.75rem;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+  }
+  .hl-panel li { margin: 0; }
+  .hl-panel a { display: flex; align-items: baseline; gap: 0.55rem; padding: 0.5rem 0.7rem; border-radius: 0.5rem; color: var(--sl-color-white); }
+  .hl-panel a:hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); }
+  .hl-panel small { color: var(--sl-color-gray-3); font-weight: 400; }
+  .hl-dot { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--dot, var(--sl-color-gray-3)); }
+  .hl-panel a:not([style]) .hl-dot { display: none; }
+  .hl-panel a[href="https://geometer.dev"] .hl-dot { display: inline-block; background: var(--sl-color-white); }
+  /* In the phone menu's footer the panel opens in place, so it never runs off the screen. */
+  @media (max-width: 50rem) {
+    .header-links { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+    .hl-panel { position: static; box-shadow: none; margin-top: 0.5rem; }
+  }
 </style>

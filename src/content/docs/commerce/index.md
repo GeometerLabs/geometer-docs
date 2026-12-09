@@ -1,11 +1,11 @@
 ---
-title: "Geometer commerce"
+title: "Geometer Commerce"
 description: "Self-hosted AI storefront sidecar speaking ACP, UCP with AP2 mandates, and MCP — with exact price and margin floors, Approvals Inbox, and offline-verifiable dispute packs."
 sidebar:
   label: Overview
 ---
 
-Geometer commerce gives your online store or B2B catalogue a second front door made for AI shopping agents (ChatGPT, Gemini, Claude, and custom buying agents). You stay Merchant of Record on your own Stripe or Razorpay account with **0% GMV commission** — your customer data, payment keys, and price floors stay on your server.
+Geometer Commerce gives your online store or B2B catalogue a second front door made for AI shopping agents (ChatGPT, Gemini, Claude, and custom buying agents). You stay Merchant of Record on your own Stripe or Razorpay account with **0% GMV commission** — your customer data, payment keys, and price floors stay on your server.
 
 ## Start here
 

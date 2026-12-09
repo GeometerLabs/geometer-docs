@@ -1,9 +1,9 @@
 ---
-title: "Install Geometer commerce"
-description: "Install Geometer commerce 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
+title: "Install Geometer Commerce"
+description: "Install Geometer Commerce 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
 ---
 
-Geometer commerce is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-commerce` command. It works on macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows (x86_64).
+Geometer Commerce is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-commerce` command. It works on macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows (x86_64).
 
 Release 0.1.0 is the first production release. The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
 
@@ -115,7 +115,7 @@ This sets up a workspace and opens the Setup Wizard in your browser. Carry on wi
 
 ## Free trial and licence {#licence}
 
-Geometer commerce runs as a free local trial without a licence, on one machine with one store. Server mode, many tenants, live checkout with live payment keys, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Geometer Commerce runs as a free local trial without a licence, on one machine with one store. Server mode, many tenants, live checkout with live payment keys, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
 
 ## Update {#update}
 

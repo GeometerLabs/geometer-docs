@@ -1,11 +1,11 @@
 ---
-title: "Geometer memory"
+title: "Geometer Memory"
 description: "Self-hosted, write-guarded long-term memory for AI agents: compiled enterprise taxonomies, four epistemic planes, subgraph-fenced Rust PPR, access control, verifiable erasure, and signed receipts."
 sidebar:
   label: Overview
 ---
 
-Geometer memory is self-hosted, write-guarded enterprise memory for AI systems and agents that act. Instead of letting a language model overwrite a flat graph on every turn, Geometer memory separates vertical business hierarchies from horizontal episodic links, keeps facts in four explicit epistemic planes behind a deterministic Write & Read Guard, and emits offline-verifiable receipts for every context read and user-erasure request.
+Geometer Memory is self-hosted, write-guarded enterprise memory for AI systems and agents that act. Instead of letting a language model overwrite a flat graph on every turn, Geometer Memory separates vertical business hierarchies from horizontal episodic links, keeps facts in four explicit epistemic planes behind a deterministic Write & Read Guard, and emits offline-verifiable receipts for every context read and user-erasure request.
 
 It ships as a single Rust binary (`geometer-memory`) that runs inside your own VPC, server, or air-gapped cluster beside your existing PostgreSQL or SQLite stack, requires no external Cypher graph database, and sends zero telemetry to Geometer.
 
@@ -37,7 +37,7 @@ Read [Privacy modes](/memory/privacy-modes/) for mode-downgrade refusal rules, `
 
 ## Know the boundaries before loading data
 
-Geometer memory is built for hierarchies, dated business facts, document and ticket provenance, past agent outcomes, and bounded working notes — not to replace your OLTP database, data warehouse, time-series store, object storage, or secret manager. Read [What Memory keeps, and what it does not](/memory/data/) for all eight data boundaries and the two pre-load governance rules.
+Geometer Memory is built for hierarchies, dated business facts, document and ticket provenance, past agent outcomes, and bounded working notes — not to replace your OLTP database, data warehouse, time-series store, object storage, or secret manager. Read [What Memory keeps, and what it does not](/memory/data/) for all eight data boundaries and the two pre-load governance rules.
 
 ## Start here
 

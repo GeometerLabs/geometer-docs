@@ -1,13 +1,13 @@
 ---
 title: "Quickstart"
-description: "Start Geometer commerce in one command, open the Simple Mode Console, connect Claude/Cursor/VS Code, and run all 15 deterministic AI shopper crash tests."
+description: "Start Geometer Commerce in one command, open the Simple Mode Console, connect Claude/Cursor/VS Code, and run all 15 deterministic AI shopper crash tests."
 ---
 
 Go from zero to a running AI storefront sidecar, guided browser console, bounded MCP connection, and offline-verified receipt in a few minutes.
 
 ## 1. Install and start
 
-[Install Geometer commerce](/commerce/install/) first. On macOS or Linux it is one line:
+[Install Geometer Commerce](/commerce/install/) first. On macOS or Linux it is one line:
 
 ```bash
 curl -fsSL https://commerce.geometer.dev/install.sh | sh

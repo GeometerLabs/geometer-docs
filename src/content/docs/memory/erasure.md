@@ -5,7 +5,7 @@ description: "Two-stage per-subject AES-256-GCM crypto-shredding, atomic tombsto
 
 Deleting a customer row in a primary SQL database rarely erases what an AI memory layer remembers: derived triples, passage chunks, BM25 postings, graph edges, and vector embeddings often linger across separate indexes with no evidence that they were removed.
 
-Geometer memory ties personal records across all four epistemic planes (`world`, `experience`, `observation`, `opinion`) to per-subject `AES-256-GCM` encryption keys and runs a deterministic two-stage erasure pipeline (`geometer-memory forget <subject-id>` or `POST /v1/forget`) that ends with an offline-verifiable `ErasureReceipt`.
+Geometer Memory ties personal records across all four epistemic planes (`world`, `experience`, `observation`, `opinion`) to per-subject `AES-256-GCM` encryption keys and runs a deterministic two-stage erasure pipeline (`geometer-memory forget <subject-id>` or `POST /v1/forget`) that ends with an offline-verifiable `ErasureReceipt`.
 
 ## Two-stage per-subject crypto-shredding
 
@@ -76,9 +76,9 @@ Once compaction and the 4-path probe finish, the server signs an `ErasureReceipt
 
 ## Technical support for DPDP Act 2023 and GDPR
 
-Geometer memory provides technical controls and verifiable evidence to support a Data Fiduciary's or Data Controller's compliance obligations — including India's **DPDP Act 2023 (§12 right to erasure)** and the EU **GDPR (Art. 17 right to erasure, Art. 5 purpose limitation and accuracy)**:
+Geometer Memory provides technical controls and verifiable evidence to support a Data Fiduciary's or Data Controller's compliance obligations — including India's **DPDP Act 2023 (§12 right to erasure)** and the EU **GDPR (Art. 17 right to erasure, Art. 5 purpose limitation and accuracy)**:
 
-| Obligation | Technical control in Geometer memory |
+| Obligation | Technical control in Geometer Memory |
 | --- | --- |
 | **Data residency** | Self-hosted single binary running inside your chosen regional VPC or on-premises cluster with zero egress to Geometer. |
 | **Access and purpose limitation** | Scoped keys, ETC branch ACLs, mandatory `agent ∩ user` delegation, and pre-walk Read Guard `min_authority`. |

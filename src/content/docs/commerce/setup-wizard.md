@@ -8,7 +8,7 @@ The embedded Admin Console runs locally (`http://127.0.0.1:8081/console`) inside
 ## Five-step merchant setup wizard
 
 ### Step 1: Welcome
-Plain-language overview of what Geometer commerce does (second front door for AI shopping agents, 0% GMV commission, non-custodial) and what it never does.
+Plain-language overview of what Geometer Commerce does (second front door for AI shopping agents, 0% GMV commission, non-custodial) and what it never does.
 
 ### Step 2: Terms
 Review, save, or print the combined terms, type your name, and tick to accept. Acceptance is saved in `config.json` and recorded as a signed record with the terms version and fingerprint; future terms updates never block refunds or dispute pack exports.
