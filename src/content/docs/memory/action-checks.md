@@ -1,34 +1,37 @@
 ---
 title: "Pre-Action Checks and Proposed Writes"
-description: "Check active policies, balances, and approvals at action time over HTTP or MCP, sign offline-verifiable ActionReceipts with honest non-CAS warnings, and route agent edits through task-scoped proposed writes."
+description: "Bind prepared actions with fail-closed required evidence, canonical argument digests, commit-time expiry checks, honest AwaitingReconciliation reporting, idempotent atomic commits, and task-scoped proposed writes."
 ---
 
-Reading the right policy is only half the job when an AI agent takes a real-world action. Between the second an agent checks a rule and the second its tool executes — for example, issuing a **₹5,000 support credit for Customer #418** — Finance can change the policy, the remaining credit cap can be spent by another ticket, or a manager's approval can be revoked.
+Reading the right policy is only half the job when an AI agent takes a real-world action. Between the second an agent checks a rule and the second its tool executes — for example, issuing a **₹5,000 support credit for Customer #418** — Finance can change the policy, the remaining credit cap can be spent by another ticket, a time-boxed approval can expire (`valid_to`), or a manager's authorization can be revoked.
 
 **Pre-Action Checks** and **Proposed Changes** close that gap on top of the [Write & Read Guard](/memory/write-guard/) and [GeometerDB](/memory/geometerdb/):
 
-- **Before acting**, the engine returns the authorized facts for that agent and customer alongside explicit preconditions that must still hold when the downstream tool commits, then signs an offline-verifiable **`ActionReceipt`**.
-- **When writing back**, the agent does not overwrite official `world` records. It attaches cited proposals to an open task, and the engine re-validates live permissions and snapshots at merge time — sending any `world` change or conflict to the human review inbox.
+- **Before acting**, `prepare_action` persists a durable `prepared_action_id` binding principal, delegation, target entities, canonical `args_digest`, ACL revision, required evidence preconditions (`ValidityScope`), and a signed `ContextReceipt`. If any required policy or approval is missing or unauthorized, preparation fails closed.
+- **At commit time**, `commit_action_atomic` runs inside a single database transaction for idempotent retries and concurrent double-commit safety, distinguishes historical `CaseTime` facts from `ExecutionTime` approvals, and records `awaiting_reconciliation` whenever an external system already committed after a local check expired or went stale — instead of falsely claiming the action was blocked.
+- **When writing back**, the agent does not overwrite official `world` records. It attaches cited proposals to an open task, and `merge_task_atomic` re-validates live permissions and snapshots in a single transaction with deterministic proposal fact IDs — sending any `world` change or conflict to the human review inbox.
 
 ## Plain-English terms and API mapping
 
-In the embedded Console's Simple mode, non-technical teams see everyday labels mapped directly to the underlying API operations and outcomes:
+In the embedded Console's Simple mode, non-technical teams see everyday labels mapped directly to the underlying engine operations and outcomes:
 
 | Simple mode label | Engine operation or status | What it means |
 | --- | --- | --- |
-| **Pre-Action Check** | `POST /v1/actions/prepare` · MCP `geometer_prepare_action` | Fetches authorized facts plus the exact policy, balance, and approval preconditions that must still hold when the tool runs. |
-| **Action Commit & Receipt** | `POST /v1/actions/commit` · MCP `geometer_commit_action` | Re-checks TTL, ACL revision, preconditions, and downstream conditional-write status, then signs an `ActionReceipt`. |
-| **Action Timeline** | `GET /v1/actions/{receipt_id}/explain` | Reconstructs what rule applied, what balance was seen, who approved it, whether anything changed mid-flight, and the linked receipts. |
-| **Stopped — policy or balance changed** | `aborted_stale_precondition` | One or more required facts or downstream CAS/ETag checks changed between prepare and commit. |
-| **Stopped — approval was revoked** | `aborted_revoked_acl` | Tenant ACL or delegated user authorization changed between prepare and commit. |
-| **Completed (target app could not double-check rules)** | `committed_unconditional_warning` | Engine checks passed, but the downstream tool lacked enforced CAS/ETag support. |
-| **Pending Agent Proposals** | `POST /v1/tasks` · `propose` · `merge` | Source-cited candidate updates held outside `world` truth until re-validated and approved by a person. |
+| **Pre-Action Check** | `prepare_action` · `POST /v1/actions/prepare` · MCP `geometer_prepare_action` · CLI `geometerdb check-action` | Persists a durable `prepared_action_id` binding principal, delegation, targets, canonical `args_digest`, required evidence (`ValidityScope`), and a signed `ContextReceipt`. Fails closed if required evidence is missing or unauthorized. |
+| **Action Commit & Receipt** | `commit_action` · `POST /v1/actions/commit` · MCP `geometer_commit_action` · CLI `geometerdb commit-action` | Re-checks TTL, ACL revision, `args_digest`, `ValidityScope` preconditions, and downstream outcome inside a single atomic transaction, then signs an idempotent `ActionReceipt`. |
+| **Action Timeline** | `GET /v1/actions/{receipt_id}/explain` · CLI `geometerdb explain-action` | Reconstructs what rule applied, what balance was seen, who approved it, whether anything changed mid-flight, and the linked receipts. |
+| **Stopped — policy or balance changed** | `aborted_stale_precondition` | The external tool did not commit because one or more required facts expired, changed, or failed downstream CAS/ETag checks between prepare and commit. |
+| **Stopped — approval was revoked** | `aborted_revoked_acl` | The external tool did not commit because tenant ACL or delegated user authorization changed between prepare and commit. |
+| **Stopped — authorization window expired** | `aborted_expired` | The external tool did not commit because the short-lived `valid_until_ms` authorization deadline elapsed before commit. |
+| **Completed (target app could not double-check rules)** | `committed_unconditional_warning` | Engine checks passed, but the downstream tool lacked enforced CAS/ETag support (`advisory_only` or `unknown`). |
+| **Needs manual reconciliation** | `awaiting_reconciliation` | The external system already committed (or timed out ambiguously) after a local precondition expired, ACL changed, or `args_digest` mismatched. Recorded honestly instead of falsely reporting the action as blocked. |
+| **Pending Agent Proposals** | `POST /v1/tasks` · `propose` · `merge` · CLI `geometerdb task` | Source-cited candidate updates held outside `world` truth until atomically re-validated and approved by a person. |
 
-## Step-by-step Pre-Action Checks (HTTP API)
+## Bound prepared actions & commit-time safety
 
-### 1. Prepare the action (`POST /v1/actions/prepare`)
+### 1. Prepare and bind the action (`prepare_action` / `POST /v1/actions/prepare`)
 
-Call `POST /v1/actions/prepare` before invoking a consequential downstream tool. Pass the delegated customer or employee token in `X-Geometer-Act-As` so the engine applies mandatory `agent ∩ user` scoping:
+Call `prepare_action` (or `POST /v1/actions/prepare`, MCP `geometer_prepare_action`, or `geometerdb check-action`) before invoking a consequential downstream tool. Pass the delegated customer or employee token in `X-Geometer-Act-As` so the engine applies mandatory `agent ∩ user` scoping:
 
 ```http
 POST /v1/actions/prepare HTTP/1.1
@@ -38,20 +41,42 @@ Content-Type: application/json
 
 {
   "action_kind": "billing.issue_credit",
-  "target_entity_ids": ["customer_418"],
+  "target_entity_ids": ["customer_418", "policy_india_credit_v1"],
   "branch_id": "india_retail",
-  "query": "Issue ₹5,000 support credit under India Retail policy",
+  "query": "Can I issue a 5000 INR credit?",
   "ttl_ms": 60000,
-  "source_enforcement_mode": "enforced_cas"
+  "source_enforcement_mode": "enforced_cas",
+  "required_evidence": [
+    {
+      "entity_id": "policy_india_credit_v1",
+      "predicate": "policy.max_credit_inr",
+      "validity_scope": "case_time"
+    },
+    {
+      "entity_id": "customer_418",
+      "predicate": "billing.remaining_credit_inr",
+      "validity_scope": "execution_time"
+    }
+  ],
+  "args_json": { "amount_inr": 5000 }
 }
 ```
 
-The response includes:
+The persisted prepared bundle binds and returns:
 
+- **`prepared_action_id`** — durable database handle (`prep_...`) referenced at commit time so callers do not pass mutable precondition blobs back and forth.
 - **`context_receipt`** — a signed `ContextReceipt` covering the exact authorized facts returned for that principal, branch, and customer.
+- **`args_digest`** — canonical RFC 8785 JCS SHA-256 digest of `args_json`, verified at commit time so parameters cannot drift between prepare and execute.
 - **`acl_revision_prepared`** — the tenant ACL and delegation revision active at prepare time.
 - **`valid_until_ms`** — short-lived authorization deadline (`prepared_at_ms + ttl_ms`).
-- **`preconditions[]`** — an explicit list of `ActionPrecondition` entries (`fact_id`, `fact_digest`, `entity_id`, `predicate`, `expected_valid_from`, `expected_recorded_at`, and optional `external_version_token` / ETag) that must still hold when the tool commits.
+- **`preconditions[]`** — explicit `ActionPrecondition` entries (`fact_id`, `fact_digest`, `entity_id`, `predicate`, `expected_valid_from`, `expected_valid_to`, `expected_recorded_at`, `validity_scope`, and optional `external_version_token` / ETag).
+
+**Fail-closed required evidence:** Every entry in `required_evidence` must resolve to an authorized fact meeting any optional `min_authority` threshold. If a required policy, cap, or approval is missing, expired, or outside the caller's `agent ∩ user` scope, `prepare_action` refuses preparation rather than issuing an incomplete bundle.
+
+**`ValidityScope` (`case_time` vs. `execution_time`):**
+
+- `case_time` checks that a historical fact (for example, the policy in force when an order or dispute occurred) has not been retracted or superseded for that historical timestamp.
+- `execution_time` (default) checks that a live balance, limit, or approval is still active and within its `valid_to` window at `committed_at_ms`, catching natural expiry before the tool executes.
 
 ### 2. Run the downstream tool conditionally
 
@@ -59,9 +84,9 @@ When your billing service, ERP, or ledger supports conditional writes (`enforced
 
 If the downstream system does not support conditional writes, declare `source_enforcement_mode` honestly as `advisory_only` or `unknown` (see [Legacy tools without conditional writes](#legacy-tools-without-conditional-writes)).
 
-### 3. Record the commit and sign an `ActionReceipt` (`POST /v1/actions/commit`)
+### 3. Record the commit atomically by `prepared_action_id` (`commit_action` / `POST /v1/actions/commit`)
 
-Immediately after the tool runs (or aborts), call `POST /v1/actions/commit` with the prepared bundle reference, downstream conditional-write result, `source_enforcement_mode`, and optional `external_commit_ref` or `abort_reason`:
+Immediately after the tool runs (or aborts), commit by `prepared_action_id` along with the honest `external_outcome` (`confirmed_committed`, `confirmed_aborted`, or `awaiting_reconciliation`) and optional `args_digest`:
 
 ```http
 POST /v1/actions/commit HTTP/1.1
@@ -70,35 +95,36 @@ X-Geometer-Act-As: user_token_cust_418
 Content-Type: application/json
 
 {
-  "context_receipt_id": "rcpt_ctx_0194...",
-  "action_kind": "billing.issue_credit",
-  "target_entity_ids": ["customer_418"],
-  "acl_revision_prepared": 14,
-  "valid_until_ms": 1796891520000,
-  "preconditions": [
-    {
-      "fact_id": "fact_credit_cap_418",
-      "fact_digest": "8f2a...",
-      "entity_id": "customer_418",
-      "predicate": "billing.remaining_credit_inr",
-      "expected_valid_from": 1796800000000,
-      "expected_recorded_at": 1796800000000,
-      "external_version_token": "etag-v7"
-    }
-  ],
-  "downstream_cas_ok": true,
-  "source_enforcement_mode": "enforced_cas",
-  "external_commit_ref": "billing_tx_9021"
+  "prepared_action_id": "prep_0194...",
+  "external_outcome": {
+    "status": "confirmed_committed",
+    "commit_ref": "ledger_tx_1001"
+  },
+  "args_digest": "e3b0c442..."
 }
 ```
 
-The commit evaluator runs deterministically in fixed order before signing the `ActionReceipt`:
+Or from the GeometerDB CLI without managing intermediate JSON files (see [GeometerDB quickstart](/memory/geometerdb/#5-minute-local-quickstart-billing-credit-demo)):
 
-1. **Expiry check:** If `committed_at_ms > valid_until_ms` → `aborted_expired`.
-2. **Permission / delegation check:** If `acl_revision_committed != acl_revision_prepared` → `aborted_revoked_acl`.
-3. **Precondition & downstream CAS check:** If any precondition fact changed in memory or `downstream_cas_ok` is `false` → `aborted_stale_precondition`.
-4. **Enforced CAS commit:** If `source_enforcement_mode == "enforced_cas"` → `committed`.
-5. **Unconditional warning commit:** If `source_enforcement_mode` is `"advisory_only"` or `"unknown"` → `committed_unconditional_warning`.
+```bash
+geometerdb commit-action \
+  --db ./demo.sqlite \
+  --id <PREPARED_ACTION_ID> \
+  --outcome committed \
+  --ref ledger_tx_1001 \
+  --args-json '{"amount_inr":5000}' \
+  --out ./action_receipt.json
+```
+
+`commit_action_atomic` runs inside a single database transaction so concurrent callers cannot double-commit and retries with the same `prepared_action_id` idempotently return the exact same signed `ActionReceipt`. Evaluation proceeds deterministically:
+
+1. **Idempotent replay check:** If `prepared_action_id` was already finalized, return the persisted `ActionReceipt` unchanged.
+2. **Local validation checks:** Verify `committed_at_ms <= valid_until_ms`, `acl_revision_committed == acl_revision_prepared`, matching `args_digest` (when bound), and every `ActionPrecondition` under its `ValidityScope` (`case_time` vs. `execution_time`, including natural `valid_to` expiry).
+3. **Honest external-outcome reconciliation:**
+   - If the external system reported `awaiting_reconciliation` (timeout or ambiguous result), record **`awaiting_reconciliation`**.
+   - If the external system reported `confirmed_committed` **after** any local check failed (expired TTL, revoked ACL, expired/stale precondition, or `args_digest` mismatch), record **`awaiting_reconciliation`** rather than falsely reporting the action as aborted or blocked.
+   - If the external system reported `confirmed_aborted`, record **`aborted_expired`**, **`aborted_revoked_acl`**, or **`aborted_stale_precondition`** according to the failing check.
+4. **Clean commit outcomes:** When all local checks pass and `external_outcome` is `confirmed_committed`, record **`committed`** for `enforced_cas`, or **`committed_unconditional_warning`** for `advisory_only` / `unknown`.
 
 ### 4. Reconstruct any disputed action (`GET /v1/actions/{receipt_id}/explain`)
 
@@ -115,8 +141,8 @@ The response returns the signed `ActionReceipt`, the linked `ContextReceipt`, th
 
 Agents connected over local stdio (`geometer-memory mcp`) or Remote OAuth MCP (`/mcp`) use the same two-step flow through scoped MCP tools:
 
-- **`geometer_prepare_action`** — runs the Pre-Action Check under the caller's `agent ∩ user` scope, returning authorized facts, preconditions, `valid_until_ms`, and the signed `ContextReceipt`.
-- **`geometer_commit_action`** — records whether the downstream tool succeeded or aborted, evaluates TTL, ACL revision, and preconditions, and returns the signed `ActionReceipt`.
+- **`geometer_prepare_action`** — runs the Pre-Action Check under the caller's `agent ∩ user` scope, persisting `prepared_action_id` and returning authorized facts, preconditions, `valid_until_ms`, and the signed `ContextReceipt`.
+- **`geometer_commit_action`** — records whether the downstream tool committed, aborted, or timed out, evaluates TTL, ACL revision, `args_digest`, and `ValidityScope` preconditions atomically, and returns the signed `ActionReceipt`.
 
 Every MCP call carries the active OAuth or API-key principal identity; users outside an allowed group are refused before any facts or preconditions are returned.
 
@@ -140,7 +166,8 @@ Verify an `ActionReceipt` offline — optionally cross-checking it against its p
 # Using the Geometer Memory verifier
 memory-verify auto --pubkey "$GEOMETER_MEMORY_PUBKEY" --json ./action_receipt.json
 
-# Using the GeometerDB CLI with paired ContextReceipt cross-check
+# Using the GeometerDB CLI (standalone or paired with a ContextReceipt)
+geometerdb verify ./action_receipt.json
 geometerdb verify ./action_receipt.json --context ./context_receipt.json --pubkey "$GEOMETER_MEMORY_PUBKEY"
 ```
 
@@ -163,23 +190,25 @@ A signed `ContextReceipt` or `ActionReceipt` proves **what Geometer Memory / Geo
 
 ## Task-scoped Proposed Agent Writes (`POST /v1/tasks` and `merge`)
 
-When an agent learns something new during a workflow — such as a support promise in a customer ticket or a suspected policy update — it should never silently mutate official `world` facts. Instead, it writes inside an isolated task that is re-validated before merge:
+When an agent learns something new during a workflow — such as a support promise in a customer ticket or a suspected policy update — it should never silently mutate official `world` facts. Instead, it writes inside an isolated task that is re-validated atomically before merge:
 
 1. **Open a task (`POST /v1/tasks`):** Pins the task to the tenant's live `base_snapshot_id` and `base_acl_revision` under the acting `agent ∩ user` scope.
 2. **Attach cited proposals (`POST /v1/tasks/{task_id}/propose`):** Each `ProposedDelta` names the target `entity_id`, `predicate`, `value_json`, target epistemic `plane`, `sensitivity`, referenced fact IDs, and mandatory source provenance (`episode_sha256`, `span_start`, `span_end`, `extractor_id`).
-3. **Re-validate and merge (`POST /v1/tasks/{task_id}/merge`):** The engine re-checks live principal authorization, delegation validity, tenant ACL revision, snapshot freshness for referenced facts, and `world`-plane conflicts in strict precedence order:
+3. **Re-validate and merge atomically (`merge_task_atomic` / `POST /v1/tasks/{task_id}/merge`):** Runs inside a single database transaction with idempotent retries and deterministic proposal fact IDs. The engine re-checks live principal authorization, delegation validity, tenant ACL revision, snapshot freshness for referenced facts, and `world`-plane conflicts in strict precedence order:
 
 | Merge disposition | Trigger condition | Resulting state |
 | --- | --- | --- |
 | **`rejected_revoked`** | Principal access was revoked, delegated authorization ended, or `current_acl_revision != base_acl_revision`. | Proposal rejected; no memory state changed. |
 | **`rejected_stale`** | One or more referenced policy or subject facts changed between `base_snapshot_id` and `current_snapshot_id`. | Proposal rejected; agent must re-read current truth before proposing again. |
 | **`quarantined`** | Proposal targets the `world` plane, conflicts with an active `world` fact, touches a guarded predicate, or lacks `episode_sha256` provenance. | Routed to the human review inbox (`world` remains untouched until a human curator promotes or rejects it). |
-| **`accepted`** | Fresh, authorized, source-cited `observation` or `opinion` delta with no `world` conflict. | Committed to the target non-`world` plane with full lineage. |
+| **`accepted`** | Fresh, authorized, source-cited `observation` or `opinion` delta with no `world` conflict. | Committed atomically to the target non-`world` plane with deterministic fact IDs and full lineage. |
+
+When a customer requests erasure (`forget_subject`), GeometerDB atomically purges both pending and merged task proposals, quarantine copies, and prepared actions alongside facts, persisted `search_text`, edges, experience logs, and episodes across all 7 subject-bearing tables.
 
 Human reviewers inspect quarantined task proposals side by side with the highlighted source ticket or document quote in the Console's review inbox, then approve, reject, or keep as a working note.
 
 ## Related docs
 
-- [GeometerDB](/memory/geometerdb/) — the embeddable engine underneath Pre-Action Checks and Proposed Writes, CLI quickstart, and measured benchmarks.
+- [GeometerDB](/memory/geometerdb/) — the embeddable engine underneath Pre-Action Checks and Proposed Writes, CLI quickstart, Rust API, and measured benchmarks.
 - [Write & Read Guard](/memory/write-guard/) — the four epistemic planes, 5-tier authority lattice, protected namespaces, and `agent ∩ user` Access Control.
 - [Verify receipts offline](/memory/verify/) — CLI and WebAssembly verification for `ContextReceipt`, `ActionReceipt`, `SnapshotManifest`, `ErasureReceipt`, and hash chains.
