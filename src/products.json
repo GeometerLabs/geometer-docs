@@ -378,7 +378,9 @@
           "label": "Core architecture",
           "items": [
             "memory/taxonomy",
-            "memory/write-guard"
+            "memory/write-guard",
+            "memory/action-checks",
+            "memory/geometerdb"
           ]
         },
         {

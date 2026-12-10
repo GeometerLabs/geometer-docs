@@ -22,6 +22,8 @@ const SLUGS = [
   "data",
   "taxonomy",
   "write-guard",
+  "action-checks",
+  "geometerdb",
   "privacy-modes",
   "erasure",
   "verify",
@@ -51,7 +53,7 @@ const FORBIDDEN_WORDS = [
 // Internal/private patterns that must never leak onto public docs pages.
 const PRIVATE_LEAKS = [
   [
-    /GeometerLabs\/(?!(?:geometer-verify|geometer-docs|geometer-releases|geometer|agents)(?:\.git)?(?![\w.-]))[\w.-]+/i,
+    /GeometerLabs\/(?!(?:geometer-verify|geometer-docs|geometer-releases|geometer|geometerdb|agents)(?:\.git)?(?![\w.-]))[\w.-]+/i,
     "a non-public repo",
   ],
   [/docs\/adr|\bADRs?\b|\badr\//i, "an ADR reference"],

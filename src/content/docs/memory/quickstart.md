@@ -77,11 +77,12 @@ Run the scoped Model Context Protocol server over stdio (`geometer-memory mcp`) 
 geometer-memory mcp --data-dir . --api-key "$GEOMETER_MEMORY_KEY"
 ```
 
-The MCP server exposes eight scoped tools (also reachable via JSON-RPC 2.0 at `POST /mcp`):
+The MCP server exposes scoped tools over stdio or Remote OAuth MCP (`POST /mcp`), including:
 
 - `get_memory_blocks` — fetches token-bounded, read-only and opinion Memory Blocks with a signed `ContextReceipt`.
 - `recall_facts` — runs subgraph-fenced hybrid BM25, vector, and Rust PPR recall at a given `as_of` timestamp.
 - `lookup_taxonomy` — inspects compiled branch prefixes, ancestors, and inherited rules.
+- `geometer_prepare_action` and `geometer_commit_action` — run [Pre-Action Checks](/memory/action-checks/) before consequential tool calls and record signed `ActionReceipt`s afterward.
 - `propose_memory` — submits lower-authority claims through the Write Guard (quarantining contradictions instead of mutating `world` truth).
 - `update_block` — writes only to designated `agent_opinion_only` blocks after injection and secret screening.
 - `record_experience` — appends an immutable outcome record to the `experience` plane.
@@ -188,5 +189,7 @@ A valid receipt exits `0` with `"status": "proved_for_model"` and lists every ch
 - Review [What Memory keeps, and what it does not](/memory/data/) before wiring production datasets.
 - Compile your own org, RBAC, or SKU hierarchy in [Enterprise Taxonomy Compiler](/memory/taxonomy/).
 - Configure protected namespaces, quarantine rules, and `agent ∩ user` ACLs in [Write & Read Guard](/memory/write-guard/).
+- Add action-time policy, balance, and approval checks plus proposed agent writes in [Pre-Action Checks and Proposed Writes](/memory/action-checks/).
+- Explore the underlying engine, `billing-credit` CLI demo, and measured scoped-read benchmarks in [GeometerDB](/memory/geometerdb/).
 - Wire per-subject right-to-erasure in [Verifiable right to erasure](/memory/erasure/).
 - Integrate CLI and WebAssembly auditing in [Verify receipts offline](/memory/verify/).
