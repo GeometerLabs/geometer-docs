@@ -24,9 +24,12 @@ export default defineConfig({
         kn: { label: "ಕನ್ನಡ", lang: "kn" },
       },
       customCss: ["./src/styles/geometer.css"],
-      components: { SiteTitle: "./src/components/SiteTitle.astro", SocialIcons: "./src/components/HeaderLinks.astro", PageTitle: "./src/components/PageTitle.astro", MarkdownContent: "./src/components/MarkdownContent.astro" },
-      // Light is the default (geometer.dev is light); the header picker still offers dark. Runs before Starlight's own theme script.
-      head: [{ tag: "script", content: "try{if(!localStorage.getItem('starlight-theme')){localStorage.setItem('starlight-theme','light');document.documentElement.dataset.theme='light';}}catch(e){}" }],
+      components: { SiteTitle: "./src/components/SiteTitle.astro", SocialIcons: "./src/components/HeaderLinks.astro", PageTitle: "./src/components/PageTitle.astro", MarkdownContent: "./src/components/MarkdownContent.astro", ThemeSelect: "./src/components/ThemeSelect.astro" },
+      // The theme (owner, 11 Dec 2026): the system setting on a first visit, then the reader's light/dark choice, shared with every
+      // geometer.dev site through the "geometer-theme" cookie (src/components/ThemeSelect.astro). This runs before Starlight's own
+      // theme script and puts the cookie's value in Starlight's key, or clears the key so Starlight follows the system. Clearing
+      // also drops the "light" this script stored for everyone before 11 Dec, which was never the reader's choice.
+      head: [{ tag: "script", content: "try{var m=document.cookie.match(/(?:^|;\\s*)geometer-theme=(light|dark)(?:;|$)/);m?localStorage.setItem('starlight-theme',m[1]):localStorage.removeItem('starlight-theme')}catch(e){}" }],
       // One group per product (src/products.json), then the Notes, which belong to the whole site.
       sidebar: [
         ...productSidebar(),

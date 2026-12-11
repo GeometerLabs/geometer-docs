@@ -1,0 +1,45 @@
+---
+// Replaces Starlight's theme picker (Dark, Light, Auto) with one light/dark button, like the product sites' (owner, 11 Dec 2026:
+// "keep only light/dark mode"). A reader's first view follows their system setting (Starlight's own provider does that when
+// nothing is stored); a choice made here is a cookie on geometer.dev, so the product sites and these docs show the same theme.
+// The head script in astro.config.mjs copies that cookie into Starlight's key before Starlight sets the theme. public-web's
+// public/theme.js is the other half and uses the same cookie name and values ("light" or "dark").
+import { Icon } from "@astrojs/starlight/components";
+---
+<starlight-theme-select>
+  <button type="button" class="geo-theme-toggle" aria-pressed="false" aria-label={Astro.locals.t("themeSelect.dark")}>
+    <Icon name="moon" class="tt-moon" />
+    <Icon name="sun" class="tt-sun" />
+  </button>
+</starlight-theme-select>
+
+<script>
+  const root = document.documentElement;
+  const host = location.hostname;
+  const shared = host === "geometer.dev" || host.endsWith(".geometer.dev");
+  const chosen = () => document.cookie.match(/(?:^|;\s*)geometer-theme=(light|dark)(?:;|$)/)?.[1] ?? null;
+  const show = () => {
+    const dark = root.dataset.theme === "dark";
+    document.querySelectorAll(".geo-theme-toggle").forEach((b) => b.setAttribute("aria-pressed", String(dark)));
+  };
+  function save(theme: "light" | "dark") {
+    document.cookie = `geometer-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${shared ? "; Domain=geometer.dev" : ""}${location.protocol === "https:" ? "; Secure" : ""}`;
+    try { localStorage.setItem("starlight-theme", theme); } catch {}
+    root.dataset.theme = theme;
+    show();
+  }
+  show();
+  document.querySelectorAll(".geo-theme-toggle").forEach((b) => b.addEventListener("click", () => save(root.dataset.theme === "dark" ? "light" : "dark")));
+  // Until the reader chooses, follow the system when it changes.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!chosen()) { root.dataset.theme = e.matches ? "dark" : "light"; show(); }
+  });
+</script>
+
+<style>
+  .geo-theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--sl-color-gray-2); cursor: pointer; font-size: 1.15rem; }
+  .geo-theme-toggle:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
+  .geo-theme-toggle .tt-sun { display: none; }
+  :global(:root[data-theme="dark"]) .geo-theme-toggle .tt-sun { display: block; }
+  :global(:root[data-theme="dark"]) .geo-theme-toggle .tt-moon { display: none; }
+</style>
