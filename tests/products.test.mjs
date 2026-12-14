@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { products, productSidebar } from "../src/products.mjs";
+import { products, homeProducts, productSidebar } from "../src/products.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "src/content/docs");
@@ -24,6 +24,10 @@ test("the list has Agents, Trust, Markets, Memory, Commerce and Quantum, each we
       assert.ok(css.includes(`.product-band[data-accent="${a}"]`) && css.includes(`--c-${a}:`), `${a} not defined in geometer.css`);
     }
   }
+});
+
+test("landing cards follow the main site without reordering the header or sidebar", () => {
+  assert.deepEqual(homeProducts.map((p) => p.id), ["agents", "memory", "trust", "commerce", "markets", "quantum"]);
 });
 
 test("every product's quick links on the home are pages of its own folder", () => {
@@ -79,7 +83,13 @@ test("the sidebar has one top-level group per product, then the shared content",
 
 test("the built landing page links every product", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {
   const html = readFileSync(join(ROOT, "dist/index.html"), "utf8");
-  for (const p of products) assert.ok(html.includes(`href="${p.start}"`) && html.includes(p.name), `${p.id} missing on the landing page`);
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  assert.ok(main?.includes('href="https://geometer.dev/blog/"'));
+  assert.deepEqual([...main.matchAll(/id="band-([a-z]+)"/g)].map((m) => m[1]), homeProducts.map((p) => p.id));
+  for (const p of products) {
+    assert.ok(main.includes(`href="${p.start}"`) && main.includes(`>${p.short}</h2>`), `${p.id} missing on the landing page`);
+    for (const link of p.links) assert.ok(main.includes(`href="${link.href}"`), link.href);
+  }
 });
 
 test("the Trust, Markets, Memory, Commerce and Quantum pages are reachable in every language (Starlight's fallback), so the language switch never 404s", { skip: !existsSync(join(ROOT, "dist/index.html")) && "needs `npm run build`" }, () => {

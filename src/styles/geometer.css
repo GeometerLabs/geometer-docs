@@ -64,66 +64,67 @@
 :root[data-theme="light"] {
   --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8; --c-ochre: #7f5b00; --c-copper: #a93900;
 }
-/* The docs home's product banners (owner, 28 Nov 2026): the one place on the docs that takes geometer.dev's banner look, with the
-   same gradients as its product banners (public-web src/sites/apex/apex.css). Banners are dark in both themes. Each accent of the
-   palette has a set, so a new product only names its accent in src/products.json:
-   --on-dark: the subscript (the accent's dark-theme value); --fill: the button's hover fill (the light-theme value, white text 4.5:1
-   or more); --glow, --from, --mid, --to: the band. */
-.product-bands { display: grid; gap: 1rem; margin: 0 0 2.5rem; }
-.product-band[data-accent="violet"] { --on-dark: #a898ff; --fill: #5b3fd6; --glow: rgb(124 97 255 / 0.38); --from: #0f0b27; --mid: #1d1250; --to: #2c1766; }
-.product-band[data-accent="teal"] { --on-dark: #5fdbe3; --fill: #0b6e78; --glow: rgb(20 169 181 / 0.32); --from: #001418; --mid: #003740; --to: #00535b; }
-.product-band[data-accent="blue"] { --on-dark: #6ab0ff; --fill: #0f62c6; --glow: rgb(47 134 246 / 0.32); --from: #050f22; --mid: #0b2350; --to: #12336e; }
-.product-band[data-accent="gold"] { --on-dark: #f2c14e; --fill: #8a5a00; --glow: rgb(233 174 11 / 0.26); --from: #160f02; --mid: #33240a; --to: #4a330c; }
-.product-band[data-accent="green"] { --on-dark: #5ce3a5; --fill: #0f7a52; --glow: rgb(22 180 122 / 0.3); --from: #03140d; --mid: #0a2e20; --to: #0f4430; }
-.product-band[data-accent="rose"] { --on-dark: #ff7d8e; --fill: #b3263f; --glow: rgb(255 95 119 / 0.28); --from: #1a0509; --mid: #3a0d17; --to: #521422; }
-.product-band[data-accent="orchid"] { --on-dark: #e38bf0; --fill: #9333a8; --glow: rgb(198 91 219 / 0.3); --from: #150719; --mid: #2e1036; --to: #43174e; }
-.product-band[data-accent="ochre"] { --on-dark: #e6be56; --fill: #7f5b00; --glow: rgb(207 155 18 / 0.30); --from: #161001; --mid: #3d2c02; --to: #5a4206; }
-.product-band[data-accent="copper"] { --on-dark: #fc9b70; --fill: #a93900; --glow: rgb(225 94 18 / 0.30); --from: #170802; --mid: #491c06; --to: #6e2c08; }
+/* Scope the display weight and warm canvas to the docs landing page. */
+@font-face {
+  font-family: "Docs Display";
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root[data-theme="light"] .main-frame:has(.product-bands) { background: #faf9f6; }
+main:has(.product-bands) .hero { padding-block: 2.5rem 1.5rem; }
+main:has(.product-bands) .hero :is(.stack, .copy) { align-items: flex-start; text-align: left; }
+main:has(.product-bands) .hero h1, .band-name, .band-go {
+  font-family: "Docs Display", var(--sl-font);
+  font-weight: 600;
+}
+main:has(.product-bands) .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.08; letter-spacing: -0.045em; }
+main:has(.product-bands) .hero .tagline { max-width: none; font-size: clamp(1.0625rem, 1.65vw, 1.25rem); }
+
+/* Homepage cards use the same muted gradients as public-web/src/sites/apex/apex.css. */
+.product-bands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.375rem; margin: 0 0 2.5rem; }
+.product-band[data-accent="violet"] { --from: #28243e; --to: #49416f; }
+.product-band[data-accent="copper"] { --from: #382821; --to: #724832; }
+.product-band[data-accent="teal"] { --from: #162f32; --to: #295255; }
+.product-band[data-accent="blue"] { --from: #1e2a41; --to: #344f78; }
+.product-band[data-accent="ochre"] { --from: #312b1e; --to: #645330; }
+.product-band[data-accent="orchid"] { --from: #362236; --to: #644160; }
+.product-band[data-accent="gold"] { --from: #312b1e; --to: #645330; }
+.product-band[data-accent="green"] { --from: #162f26; --to: #295544; }
+.product-band[data-accent="rose"] { --from: #362227; --to: #643d47; }
 .product-band {
-  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1.5rem 3rem;
-  padding: 2.25rem 2.5rem; border-radius: 1.25rem; color: #f4f6fc; overflow: hidden;
-  background: radial-gradient(60% 90% at 85% 30%, var(--glow), transparent 70%), linear-gradient(115deg, var(--from) 0%, var(--mid) 55%, var(--to) 100%);
+  display: grid; align-content: start; gap: 1rem;
+  padding: 2rem; border-radius: 1rem; color: #f6f5ff;
+  background: linear-gradient(112deg, var(--from), var(--to));
+  box-shadow: 0 3px 6px -4px rgb(13 19 33 / 0.25);
 }
-.band-copy { display: grid; gap: 0.75rem; justify-items: start; }
-.band-name { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; color: #fff; }
-.band-wordmark { white-space: nowrap; }
-.band-dot { color: var(--on-dark); }
-.band-name sub { font-size: max(1rem, 0.42em); font-weight: 600; letter-spacing: 0; margin-left: 3px; vertical-align: baseline; position: relative; bottom: -0.35em; line-height: 0; color: var(--on-dark); }
-.band-line { margin: 0; max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; color: rgb(244 246 252 / 0.9); }
-/* The way in: fills with the product's colour from the left on hover, and the arrow passes through (as on geometer.dev). */
-.band-go {
-  display: inline-flex; align-items: center; gap: 10px; margin-top: 0.25rem; min-height: 44px; padding: 0 20px; border-radius: 999px;
-  background: linear-gradient(var(--fill), var(--fill)) left center / 0% 100% no-repeat, #fff; color: #0d1321; font-weight: 600; text-decoration: none;
-  transition: background-size 360ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+.band-copy { display: grid; gap: 0.625rem; justify-items: start; }
+.band-name { margin: 0; font-size: clamp(1.9375rem, 3vw, 2.25rem); letter-spacing: -0.034em; line-height: 1.1; color: white; }
+.band-line { margin: 0; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+.band-go { display: inline-flex; gap: 0.625rem; align-items: center; min-height: 44px; color: white; text-decoration: none; }
+.band-go:hover { text-decoration: underline; text-underline-offset: 4px; }
+.product-band a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.band-links ul {
+  margin: 0; padding: 0; list-style: none; display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;
 }
-.band-go:hover, .band-go:focus-visible { background-size: 100% 100%; color: #fff; }
-.band-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.band-arrow { display: inline-flex; overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .band-go:hover .band-arrow svg, .band-go:focus-visible .band-arrow svg { animation: band-arrow-through 560ms cubic-bezier(0.22, 1, 0.36, 1); }
-}
-@media (prefers-reduced-motion: reduce) { .band-go { transition-duration: 0s; } }
-@keyframes band-arrow-through { 45% { transform: translateX(130%); } 46% { transform: translateX(-130%); } 100% { transform: translateX(0); } }
-/* The most-used pages, as quiet tiles on the band. */
-.band-links ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .band-links a {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.875rem; border-radius: 0.75rem;
-  background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.12); color: #f4f6fc; font-weight: 500; text-decoration: none;
-  transition: background 200ms ease, border-color 200ms ease;
+  display: flex; align-items: center; min-height: 44px; height: 100%;
+  font-size: 0.9375rem; font-weight: 500; line-height: 1.35; text-decoration: none;
+  padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: white;
+  background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.15);
 }
-.band-links a::after { content: "\2192"; color: var(--on-dark); transition: transform 200ms ease; }
-.band-links a:hover { background: rgb(255 255 255 / 0.14); border-color: var(--on-dark); }
-.band-links a:hover::after { transform: translateX(3px); }
-.band-links a:focus-visible { outline: 3px solid var(--on-dark); outline-offset: 2px; }
-.band-more { margin: 0.5rem 0 0; color: var(--sl-color-gray-2); }
-.band-more a { color: var(--sl-color-accent); text-underline-offset: 3px; }
-/* The title area above the banners: shorter than Starlight's splash default, so the banners are on the first screen. */
-.hero { padding-block: 2.5rem 1.5rem; }
-@media (max-width: 50rem) {
-  .product-band { grid-template-columns: minmax(0, 1fr); padding: 1.75rem 1.25rem; }
-  .band-links ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .band-links a { font-size: 0.9375rem; padding-inline: 0.75rem; }
-  .hero { padding-block: 1.5rem 1rem; }
+.band-links a:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.55); }
+.band-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.band-more a { color: var(--c-violet); text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 58rem) {
+  .product-bands { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .product-band { padding: 1.5rem 1.375rem; }
+  .band-line { font-size: 1rem; }
+  main:has(.product-bands) .hero { padding-block: 1.5rem 1rem; }
+}
+@media (max-width: 23rem) {
+  .band-links a { padding-inline: 0.5rem; overflow-wrap: anywhere; }
 }
 .product-card[data-accent="orchid"] { --a: var(--c-orchid); }
 .product-card[data-accent2="orchid"] { --a2: var(--c-orchid); }

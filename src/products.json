@@ -7,7 +7,8 @@
       "short": "Agents",
       "path": "agents",
       "start": "/agents/introduction/",
-      "tagline": "Build, run and check AI agents for shops, with selling guides for local Operators.",
+      "homeOrder": 1,
+      "tagline": "Build a shop agent, set approval limits and check completed bookings and payments.",
       "accent": "violet",
       "accent2": "blue",
       "links": [
@@ -147,7 +148,8 @@
       "short": "Trust",
       "path": "trust",
       "start": "/trust/",
-      "tagline": "Keep your users' data and AI chats private, even from you, with a few lines of code.",
+      "homeOrder": 3,
+      "tagline": "Compare privacy modes for saved data and AI chats, then check what each protects.",
       "accent": "teal",
       "accent2": "gold",
       "links": [
@@ -248,7 +250,8 @@
       "short": "Markets",
       "path": "markets",
       "start": "/markets/",
-      "tagline": "Fintech order guard and trading engine for any stock market worldwide. Keep your limits. Prove every order.",
+      "homeOrder": 5,
+      "tagline": "Test order limits in simulation, connect your broker and check the trading record.",
       "accent": "ochre",
       "accent2": "green",
       "links": [
@@ -324,7 +327,8 @@
       "short": "Memory",
       "path": "memory",
       "start": "/memory/quickstart/",
-      "tagline": "Long-term agent memory where every fact carries its source, expiry, write rules, and a signed receipt.",
+      "homeOrder": 2,
+      "tagline": "Trace the facts and policies available to an agent when it answered a customer.",
       "accent": "copper",
       "accent2": "teal",
       "links": [
@@ -399,17 +403,14 @@
       "short": "Commerce",
       "path": "commerce",
       "start": "/commerce/",
-      "tagline": "Self-hosted AI storefront sidecar with margin floors, Approvals Inbox, and signed sale receipts.",
+      "homeOrder": 4,
+      "tagline": "Set refund and discount rules, review exceptions and verify a sale.",
       "accent": "blue",
       "accent2": "green",
       "links": [
         {
           "label": "Install",
           "href": "/commerce/install/"
-        },
-        {
-          "label": "Overview",
-          "href": "/commerce/"
         },
         {
           "label": "Quickstart",
@@ -451,17 +452,14 @@
       "short": "Quantum",
       "path": "quantum",
       "start": "/quantum/",
-      "tagline": "Find quantum-vulnerable encryption, plan a safe upgrade order, gate CI, and prove progress offline.",
+      "homeOrder": 6,
+      "tagline": "Find vulnerable cryptography, plan upgrades and verify your migration report.",
       "accent": "orchid",
       "accent2": "violet",
       "links": [
         {
           "label": "Install",
           "href": "/quantum/install/"
-        },
-        {
-          "label": "Overview",
-          "href": "/quantum/"
         },
         {
           "label": "Quickstart",

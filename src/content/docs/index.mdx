@@ -1,31 +1,20 @@
 ---
 title: Geometer docs
-description: Documentation for Geometer Agents, Geometer Trust, Geometer Markets, Geometer Memory, Geometer Commerce and Geometer Quantum. Pick a product.
+description: Installation guides, examples and reference documentation for Geometer Agents, Memory, Trust, Commerce, Markets and Quantum.
 template: splash
 hero:
-  tagline: Pick the product you are working with, or search every page with the box at the top.
+  tagline: Choose a product or search the documentation.
 ---
 
-import { products } from "../../products.mjs";
+import { homeProducts } from "../../products.mjs";
 
-{/* The docs home (owner, 28 Nov 2026: "update the docs home"). One banner per entry of src/products.json, in the same colours as the
-    product banners on geometer.dev: the Geometer wordmark with the product's subscript, its one line, the way into its docs and its
-    most-used pages. Add a product there (and a folder under src/content/docs/) and it shows up here and in the sidebar.
-    `not-content` keeps Starlight's Markdown spacing and link styles off the banners (src/styles/geometer.css styles them). */}
 <div class="not-content product-bands">
-  {products.map((p) => (
+  {homeProducts.map((p) => (
     <section class="product-band" data-accent={p.accent} aria-labelledby={`band-${p.id}`}>
       <div class="band-copy">
-        <h2 id={`band-${p.id}`} class="band-name" aria-label={p.name}>
-          <span class="band-wordmark">geometer<span class="band-dot">.</span><sub>{p.id}</sub></span>
-        </h2>
+        <h2 id={`band-${p.id}`} class="band-name">{p.short}</h2>
         <p class="band-line">{p.tagline}</p>
-        <a class="band-go" href={p.start}>
-          Open the {p.short} docs
-          <span class="band-arrow" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-          </span>
-        </a>
+        <a class="band-go" href={p.start}>Open the {p.short} docs <span aria-hidden="true">→</span></a>
       </div>
       <nav class="band-links" aria-label={`Most-used ${p.short} pages`}>
         <ul>
@@ -36,7 +25,9 @@ import { products } from "../../products.mjs";
       </nav>
     </section>
   ))}
-  {/* On one line: MDX would wrap a multi-line paragraph's text in a second <p>, and the links would fall outside .band-more. The
-      address is a string: as plain text MDX would autolink it inside the link, and the nested link would leave an empty one. */}
-  <p class="band-more"><a href="/notes/">Notes</a> on how Geometer works, written for anyone. Questions: <a href="mailto:hello@geometer.dev">{"hello@geometer.dev"}</a></p>
+  <nav class="band-more" aria-label="More from Geometer">
+    <a href="/notes/">Technical notes</a>
+    <a href="https://geometer.dev/blog/">Geometer blog</a>
+    <a href="mailto:hello@geometer.dev">Contact support</a>
+  </nav>
 </div>
