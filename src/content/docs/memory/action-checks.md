@@ -107,7 +107,7 @@ Content-Type: application/json
 }
 ```
 
-Or from the GeometerDB CLI without managing intermediate JSON files (see [GeometerDB quickstart](/memory/geometerdb/#5-minute-local-quickstart-billing-credit-demo)):
+Or from the GeometerDB CLI without managing intermediate JSON files (see [GeometerDB quickstart](/memory/geometerdb/#install-locally)):
 
 ```bash
 geometerdb commit-action \
