@@ -21,6 +21,26 @@ Open [the standalone playground](https://github.com/GeometerLabs/geometerdb/blob
 
 ## Install locally
 
+### Prebuilt `v0.1.0` releases & container image
+
+Prebuilt `v0.1.0` artifacts are published on [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0) and GitHub Container Registry (GHCR):
+
+- **Prebuilt binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with a SHA-256 checksum file.
+- **Python wheels:** CLI-equipped wheels installable with `python3 -m pip install path/to/geometerdb-*.whl` (zero third-party Python runtime dependencies).
+- **npm tarballs:** Main package and platform-specific `@geometer/geometerdb-cli-*` native tarballs (including `.d.mts` TypeScript declarations), installable together in one `npm install` command.
+- **Container image (GHCR):** Non-root image published at `ghcr.io/geometerlabs/geometerdb:v0.1.0`:
+
+```sh
+docker run --rm ghcr.io/geometerlabs/geometerdb:v0.1.0 demo
+export GEOMETERDB_TOKEN="$(openssl rand -hex 32)"
+docker run --rm -e GEOMETERDB_TOKEN -p 127.0.0.1:7432:7432 \
+  ghcr.io/geometerlabs/geometerdb:v0.1.0 serve --demo --host 0.0.0.0
+```
+
+> Packages are distributed directly via GitHub Releases and GHCR for `v0.1.0` (not yet published to crates.io, PyPI, npm, or a Homebrew tap).
+
+### Build from source
+
 From a checkout with Rust 1.89 or newer, run the following. The first build can take a few minutes.
 
 ```sh
@@ -166,19 +186,23 @@ Key findings:
 - **Cold-cache disk eviction:** Both recorded trials used warm page cache / PostgreSQL shared buffers; forced cold-cache eviction trials have not yet been run.
 - **Multi-host WAN write contention:** The PostgreSQL TLS benchmark ran over localhost loopback TLS; measure live latency on your target network with `geometerdb bench scoped-read --postgres-url <url>`.
 
-## Open-core boundary and receipt discipline
+## Compatibility and `v0.1.x` operational scope
 
-GeometerDB `v0.1.0-alpha` is published under the **Apache-2.0** license at [GeometerLabs/geometerdb](https://github.com/GeometerLabs/geometerdb) with a clear boundary between the open engine and the Geometer Memory enterprise product:
+GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLabs/geometerdb](https://github.com/GeometerLabs/geometerdb) with clear stability commitments and operational boundaries for the `v0.1.x` line:
 
-1. **Permissive-only Apache-2.0 engine:** All standalone GeometerDB crates, the `geometerdb` CLI (including local REST/Studio and stdio MCP), the zero-dependency Python and TypeScript clients, and the `geometerdb-verify` offline receipt checker are Apache-2.0 with strictly permissive dependencies (zero AGPL, GPL, LGPL, MPL, SSPL, or BSL/BUSL dependencies, enforced via `deny.toml`).
-2. **Enterprise layer in Geometer Memory:** Geometer Memory builds directly on GeometerDB to add the 5-step Guided Setup Wizard, full 5-mode Memory Visualiser and Quarantine Console, Remote OAuth 2.1 MCP server, SSO/OIDC + SCIM, SaaS and folder connectors, curated enterprise screening rulepacks, desktop packaging, and `trust-vault` / `trust-sealed` confidential privacy modes.
-3. **Open benchmark reproducibility:** Anyone can reproduce the SQLite WAL benchmark or measure live PostgreSQL 17 `FORCE ROW LEVEL SECURITY` latency on their own host via `geometerdb bench scoped-read --postgres-url <url>`, with open tracking in `bench/scoped-read/RESULTS.md`.
-4. **Receipt honesty on every release:** Every receipt proves what GeometerDB / Geometer Memory signed as returned or recorded. It does *not* prove what else entered the agent's system prompt, online ledger completeness, signer-key revocation, or erasure of cold offline backups, and any downstream tool without conditional write checks records an explicit `committed_unconditional_warning` (or `awaiting_reconciliation` when an external commit raced past a stale local precondition).
+- **Non-breaking SQL migrations (`v0.1.0` forward):** Ordered SQL migrations (`v1` through `v4` and forward `v0.1.x` updates) are additive and non-breaking across both SQLite WAL and PostgreSQL 17 (`FORCE ROW LEVEL SECURITY`).
+- **Stable `geometer-memory-attest/1` receipts:** The Ed25519 receipt schema (`geometer-memory-attest/1`) and canonical digest rules are stable across `v0.1.x`, so historical and live receipts verify cleanly offline via `geometerdb verify --keyring` or the standalone `geometerdb-verify` library.
+- **Deployment topology:** `geometerdb serve` speaks plain HTTP and binds to loopback by default. Keep it local or run it as a private sidecar behind your own TLS-terminating reverse proxy and network policy, or embed the Rust `geometerdb` crate directly in your application process.
+- **Open-core boundary:**
+  1. **Permissive-only Apache-2.0 engine:** All standalone GeometerDB crates, the `geometerdb` CLI (including local REST/Studio and stdio MCP), the zero-dependency Python and TypeScript clients, and the `geometerdb-verify` offline receipt checker are Apache-2.0 with strictly permissive dependencies (zero AGPL, GPL, LGPL, MPL, SSPL, or BSL/BUSL dependencies, enforced via `deny.toml`).
+  2. **Enterprise layer in Geometer Memory:** Geometer Memory builds directly on GeometerDB to add the 5-step Guided Setup Wizard, full 5-mode Memory Visualiser and Quarantine Console, Remote OAuth 2.1 MCP server, SSO/OIDC + SCIM, SaaS and folder connectors, curated enterprise screening rulepacks, desktop packaging, and `trust-vault` / `trust-sealed` confidential privacy modes.
+  3. **Open benchmark reproducibility:** Anyone can reproduce the SQLite WAL benchmark or measure live PostgreSQL 17 `FORCE ROW LEVEL SECURITY` latency on their own host via `geometerdb bench scoped-read --postgres-url <url>`, with open tracking in `bench/scoped-read/RESULTS.md`.
+  4. **Receipt honesty on every release:** Every receipt proves what GeometerDB / Geometer Memory signed as returned or recorded. It does *not* prove what else entered the agent's system prompt, online ledger completeness, signer-key revocation, or erasure of cold offline backups, and any downstream tool without conditional write checks records an explicit `committed_unconditional_warning` (or `awaiting_reconciliation` when an external commit raced past a stale local precondition).
 
 ## Related docs
 
 - [GeometerDB Product Overview (memory.geometer.dev/db)](https://memory.geometer.dev/db) — Plain-English overview, comparison cards, and open-core boundary.
-- [GeometerDB on GitHub](https://github.com/GeometerLabs/geometerdb) — Apache-2.0 source code (`v0.1.0-alpha`), CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
+- [GeometerDB on GitHub](https://github.com/GeometerLabs/geometerdb) — Apache-2.0 source code (`v0.1.0`), prebuilt release artifacts, CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
 - [Pre-Action Checks and Proposed Writes](/memory/action-checks/) — HTTP API, MCP tools, `ActionReceipt` verification, and task-scoped proposed writes.
 - [Geometer Memory Overview](/memory/) — How the enterprise product layers SSO, Remote OAuth MCP, connectors, setup wizard, Visualiser, and privacy modes on top of GeometerDB.
 - [Verify receipts offline](/memory/verify/) — Standalone Apache-2.0 verification CLI and WebAssembly library.
