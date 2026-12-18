@@ -127,33 +127,44 @@ Keep your application database and search stack. Use GeometerDB alongside them w
 
 GeometerDB includes the engine, local Studio, SDKs, CLI, local MCP, templates and safety checks. [Geometer Memory](https://memory.geometer.dev/) adds team identity, enterprise connectors, guided onboarding, operational administration and confidential deployment options.
 
-## Measured scoped-read benchmark (SQLite WAL)
+## PostgreSQL TLS, pooling, multi-replica sync and key rotation
 
-Every storage architecture choice in GeometerDB is settled by measurement rather than assumption. Below are the verified results from the local SQLite WAL scoped-read benchmark:
+For shared or multi-replica deployments on PostgreSQL (including managed services requiring TLS):
 
-- **Backend:** SQLite WAL (local disk tempfile, Apple Silicon macOS)
-- **Cache state:** warm page cache (3 warmup runs + 25 timed iterations per arm)
-- **Workload:** 1 target customer (3 customer facts + 2 India Retail branch policy facts = **5 authorized facts**) held constant while scaling unrelated tenant customers/facts from 1,000 to 100,000.
+- **Pure-Rust TLS (`rustls`):** Pass standard `sslmode` (`disable`, `prefer` [default], `require`, `verify-ca`, `verify-full`) and `sslrootcert` in the PostgreSQL URL, or set `GEOMETERDB_POSTGRES_SSLMODE` and `GEOMETERDB_POSTGRES_CA_CERT`. Modes `require`, `verify-ca`, and `verify-full` fail closed and never silently downgrade.
+- **Bounded async pooling & reconnect:** Configure pool size with `GEOMETERDB_POSTGRES_MAX_CONNS` (default 16, range 1–128). Every transaction binds `memory.tenant_id` locally under `FORCE ROW LEVEL SECURITY`, broken connections reconnect automatically, and per-tenant advisory locks serialize snapshot and audit-chain increments across pooled connections and replicas.
+- **Multi-replica BM25 & erasure freshness:** Ordered v4 migrations add freshness watermarks and partial indexes so peer replicas detect and incrementally apply remote inserts, supersedes, and subject erasures on the next read without full-tenant re-hydration.
+- **Fail-closed signing keys & key rotation:** Generate a persistent 32-byte key with `geometerdb keygen` and set `GEOMETERDB_SIGNING_KEY_HEX`. PostgreSQL connections fail closed if `GEOMETERDB_SIGNING_KEY_HEX` is unset. Rotate keys cleanly by verifying historical and live receipts against a JSON keyring (`geometerdb verify --keyring keyring.json <receipt.json>` or `keyring` in `POST /v1/verify`), accepting `active` and `retired` keys while rejecting `revoked` or unlisted keys.
 
-| Scale | Unrelated Facts | Legacy Full-Scan p95 (ms) | GeometerDB Scoped p95 (ms) | Speedup (p95) | Parity |
-| --- | ---: | ---: | ---: | ---: | --- |
-| 1x | 1,000 | 2.12 | 0.28 | 7.7x | PASS (5/5) |
-| 10x | 10,000 | 28.25 | 0.24 | 118.8x | PASS (5/5) |
-| 100x | 100,000 | 343.91 | 0.24 | 1,418.7x | PASS (5/5) |
+## Measured scoped-read benchmarks (SQLite WAL & PostgreSQL TLS)
 
-Key findings from this run:
+Every storage architecture choice in GeometerDB is settled by measurement rather than assumption. Both backends were measured holding 1 target customer (3 customer facts + 2 India Retail branch policy facts = **5 authorized facts**) constant while scaling unrelated tenant facts from 1,000 to 100,000 (warm cache / shared buffers, 3 warmup runs + 25 timed iterations per arm, Apple Silicon macOS, live multi-replica freshness enabled):
 
-- **`0.87x` scoped p95 scaling from 1x to 100x:** Scoped reads held at **`0.24 ms` p95** at 100,000 unrelated tenant facts compared with **`343.91 ms` p95** for a legacy full scan (**`161.91x`** full-scan growth, **`1,418.7x`** speedup at 100x).
-- **Exact parity across all scales:** All 5 authorized facts matched (`PASS (5/5)`) on fact ID, fact digest, and `memory_snapshot_id` across 1x, 10x, and 100x.
-- **Why no custom storage format was needed on SQLite:** Splitting scoped retrieval into two $O(\log N)$ composite indexed seeks (tenant + subject + time, plus a partial index for tenant global policies) paired with $O(1)$ incremental 256-bucket snapshot roots keeps full ACL evaluation, bitemporal filtering, BM25, bounded k-hop PPR, Ed25519 signing, and audit-chain persistence flat as unrelated tenant data scales 100x.
+### SQLite WAL (local disk)
+
+| Scale | Unrelated Facts | Legacy Full-Scan p95 (ms) | GeometerDB Scoped p95 (ms) | Speedup (p95) | Write-to-Visible p50 (ms) | Parity |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1x | 1,000 | 2.47 | 0.33 | 7.4x | 0.57 | PASS (5/5) |
+| 10x | 10,000 | 31.34 | 0.34 | 92.3x | 0.57 | PASS (5/5) |
+| 100x | 100,000 | 458.75 | 0.26 | 1,746.8x | 2.33 | PASS (5/5) |
+
+### PostgreSQL TLS (`sslmode=verify-full`, `FORCE ROW LEVEL SECURITY`, pooled)
+
+| Scale | Unrelated Facts | Legacy Full-Scan p95 (ms) | GeometerDB Scoped p95 (ms) | Speedup (p95) | Write-to-Visible p50 (ms) | Parity |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1x | 1,000 | 7.20 | 3.16 | 2.3x | 4.92 | PASS (5/5) |
+| 10x | 10,000 | 64.23 | 4.51 | 14.2x | 5.26 | PASS (5/5) |
+| 100x | 100,000 | 528.64 | 3.18 | 166.0x | 6.12 | PASS (5/5) |
+
+Key findings:
+
+- **Flat scaling on both backends:** **`0.79x`** p95 growth from 1x to 100x on SQLite WAL (`0.33 ms` -> `0.26 ms`, **`1,746.8x`** faster at 100k facts) and **`1.01x`** p95 growth on PostgreSQL TLS with `FORCE ROW LEVEL SECURITY` (`3.16 ms` -> `3.18 ms`, **`166.0x`** faster at 100k facts).
+- **Exact parity across all scales:** All 5 authorized facts matched (`PASS (5/5)`) on fact ID, fact digest, and `memory_snapshot_id` across 1x, 10x, and 100x on both SQLite and PostgreSQL.
 
 ### Honest untested boundaries
 
-The table above measures **local SQLite WAL with a warm page cache** only:
-
-- **Live PostgreSQL 17 with `FORCE ROW LEVEL SECURITY`:** Ordered migrations (`v1 -> v3`), populated previous-release (`efdcebc`) upgrade checks, tenant isolation, and full SQLite/PostgreSQL public-API parity run end-to-end in CI (`postgres:17`). Live PostgreSQL latency on your own hardware and network can be measured directly using `geometerdb bench scoped-read --postgres-url <url>`.
-- **Cold-cache disk eviction:** The recorded SQLite WAL trial used a warm page cache; forced cold-cache eviction trials have not yet been run.
-- **Multi-host network contention:** The recorded trial ran single-process interleaved writes on local disk, not multi-host network contention.
+- **Cold-cache disk eviction:** Both recorded trials used warm page cache / PostgreSQL shared buffers; forced cold-cache eviction trials have not yet been run.
+- **Multi-host WAN write contention:** The PostgreSQL TLS benchmark ran over localhost loopback TLS; measure live latency on your target network with `geometerdb bench scoped-read --postgres-url <url>`.
 
 ## Open-core boundary and receipt discipline
 
