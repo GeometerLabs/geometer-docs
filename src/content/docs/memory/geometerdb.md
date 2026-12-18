@@ -21,13 +21,26 @@ Open [the standalone playground](https://github.com/GeometerLabs/geometerdb/blob
 
 ## Install locally
 
-### Prebuilt `v0.1.0` releases & container image
+### PyPI, npm, GitHub Releases & container image (`v0.1.0`)
 
-Prebuilt `v0.1.0` artifacts are published on [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0) and GitHub Container Registry (GHCR):
+Prebuilt `v0.1.0` packages are live on [PyPI](https://pypi.org/project/geometerdb/), [npm](https://www.npmjs.com/package/geometerdb), [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0), and GitHub Container Registry (GHCR):
 
-- **Prebuilt binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with a SHA-256 checksum file.
-- **Python wheels:** CLI-equipped wheels installable with `python3 -m pip install path/to/geometerdb-*.whl` (zero third-party Python runtime dependencies).
-- **npm tarballs:** Main package and platform-specific `@geometer/geometerdb-cli-*` native tarballs (including `.d.mts` TypeScript declarations), installable together in one `npm install` command.
+```sh
+# Python (bundles the native geometerdb binary, zero third-party Python dependencies)
+pip install geometerdb
+
+# Node.js / TypeScript (bundles the native geometerdb binary and .d.mts types)
+npm install geometerdb
+
+# Run the demo, safety test suite, and local Studio
+geometerdb demo
+geometerdb test --template support
+geometerdb serve --demo
+```
+
+- **PyPI (`geometerdb`):** Prebuilt platform wheels for macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) published via OIDC Trusted Publishing.
+- **npm (`geometerdb` + `@geometer/geometerdb-cli-*`):** Zero-dependency ESM client with `.d.mts` TypeScript declarations and platform-specific native CLI packages.
+- **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` and `geometerdb.rb` on [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0).
 - **Container image (GHCR):** Non-root image published at `ghcr.io/geometerlabs/geometerdb:v0.1.0`:
 
 ```sh
@@ -37,7 +50,7 @@ docker run --rm -e GEOMETERDB_TOKEN -p 127.0.0.1:7432:7432 \
   ghcr.io/geometerlabs/geometerdb:v0.1.0 serve --demo --host 0.0.0.0
 ```
 
-> Packages are distributed directly via GitHub Releases and GHCR for `v0.1.0` (not yet published to crates.io, PyPI, npm, or a Homebrew tap).
+> PyPI, npm, GitHub Releases, and GHCR are live for `v0.1.0`. Crates.io publication and a Homebrew tap remain deferred.
 
 ### Build from source
 
@@ -62,7 +75,7 @@ With the CLI installed, run `python3 examples/python_agent.py` or `node --experi
 
 ### Python
 
-From a source checkout use `PYTHONPATH=sdk/python` or install the client with `python3 -m pip install ./sdk/python`.
+Install with `pip install geometerdb` (or from a source checkout use `PYTHONPATH=sdk/python`).
 
 ```python
 from geometerdb import GeometerDB, GeometerDBError
@@ -84,8 +97,10 @@ with GeometerDB.local() as db:
 
 ### JavaScript and TypeScript
 
+Install with `npm install geometerdb` (or import `./sdk/typescript/geometerdb.mjs` from a source checkout).
+
 ```js
-import { GeometerDB } from "./sdk/typescript/geometerdb.mjs";
+import { GeometerDB } from "geometerdb";
 
 const db = await GeometerDB.local();
 try {
@@ -203,6 +218,7 @@ GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLa
 
 - [GeometerDB Product Overview (memory.geometer.dev/db)](https://memory.geometer.dev/db) — Plain-English overview, comparison cards, and open-core boundary.
 - [GeometerDB on GitHub](https://github.com/GeometerLabs/geometerdb) — Apache-2.0 source code (`v0.1.0`), prebuilt release artifacts, CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
+- [PyPI (`geometerdb`)](https://pypi.org/project/geometerdb/) and [npm (`geometerdb`)](https://www.npmjs.com/package/geometerdb) — Prebuilt `v0.1.0` Python and Node.js/TypeScript packages.
 - [Pre-Action Checks and Proposed Writes](/memory/action-checks/) — HTTP API, MCP tools, `ActionReceipt` verification, and task-scoped proposed writes.
 - [Geometer Memory Overview](/memory/) — How the enterprise product layers SSO, Remote OAuth MCP, connectors, setup wizard, Visualiser, and privacy modes on top of GeometerDB.
 - [Verify receipts offline](/memory/verify/) — Standalone Apache-2.0 verification CLI and WebAssembly library.
