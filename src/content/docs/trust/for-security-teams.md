@@ -66,6 +66,10 @@ The Trust badge in an app is not proof. Anyone can draw a badge. Always check th
 
 The source is private. Enterprise customers can ask for a review. Write to your Geometer contact and say which mode, which version of `@geometer/trust` and what you need to see. The terms of a review are not set yet.
 
+## Regulated AI & SOC middleware
+
+For banks, broker-dealers, and BFSI analytics teams running AI agents over internal logs, audit replicas, and SOAR queues, see the self-hosted [Financial Assurance Sidecar](/trust/financial-assurance-sidecar/) (U.S. BFSI and India RBI/DPDP/CERT-In profiles, multi-upstream MCP guards, zero-LLM citation verification, regulatory escalation clocks, and offline-verifiable WORM evidence packs). U.S. Bank and U.S. Brokerage Infosec AI reference architectures are available on request for enterprise teams.
+
 ## Open points
 
 - How the package is delivered to customers, and under which licence, are open questions.

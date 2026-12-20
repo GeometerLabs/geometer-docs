@@ -29,6 +29,8 @@ title: "Masked AI"
 | IBAN | `[IBAN_1]` | checked with the IBAN checksum |
 | Names you list | `[NAME_1]` | only the words in `alsoMask` |
 
+For server-side regulated AI and SOC deployments, the [Financial Assurance Sidecar](/trust/financial-assurance-sidecar/) adds U.S. SSN, U.S. ABA routing (mod-10), India GSTIN (mod-36) and NPCI UPI detectors, 90-day Cross-Epoch HMAC correlation tokens, and per-case `AES-256-GCM` crypto-shredding envelopes.
+
 The same value gets the same placeholder for as long as you keep using one `maskedFetch()` result. The table lives in memory only.
 
 Add your own words with `alsoMask` (customer names, company names; whole words, any case). Protect a word from masking with `neverMask`.

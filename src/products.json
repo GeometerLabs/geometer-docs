@@ -180,6 +180,10 @@
         {
           "label": "For security teams",
           "href": "/trust/for-security-teams/"
+        },
+        {
+          "label": "Financial Assurance Sidecar",
+          "href": "/trust/financial-assurance-sidecar/"
         }
       ],
       "languages": [
@@ -233,7 +237,8 @@
         {
           "label": "For security teams",
           "items": [
-            "trust/for-security-teams"
+            "trust/for-security-teams",
+            "trust/financial-assurance-sidecar"
           ]
         },
         {
