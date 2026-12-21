@@ -18,8 +18,8 @@ sources:
     url: "https://geometer.dev/terms"
   - title: "Cancellation and refunds"
     url: "https://geometer.dev/refunds"
-  - title: "The agent templates, in the public agents repository"
-    url: "https://github.com/GeometerLabs/agents"
+  - title: "The agent templates, in the public geometer-packs repository"
+    url: "https://github.com/GeometerLabs/geometer-packs/tree/main/templates"
 corrections:
   - "Updated 9 November 2026: the paragraph on what you pay now points to the pricing page, which has one price list for partners and one for builders, with no discounts"
 ending:

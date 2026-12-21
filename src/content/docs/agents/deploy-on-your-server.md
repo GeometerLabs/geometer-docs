@@ -16,12 +16,12 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 3. **Get a pairing code.** On [geometer.dev/account](https://geometer.dev/account) choose **Add a server**. The code works once and runs out after two hours.
 4. **Run the install**, one of two ways:
 
-   - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/agents/blob/main/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
+   - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
    - **Anywhere else**, log in as a normal user with `sudo` and run:
 
      ```sh
-     git clone --branch <release tag> https://github.com/GeometerLabs/agents.git ~/geometer/agents
-     bash ~/geometer/agents/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
+     git clone --branch <release tag> https://github.com/GeometerLabs/geometer-packs.git ~/geometer/geometer-packs
+     bash ~/geometer/geometer-packs/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
      ```
 
      The account page shows these two lines with your code already in them. It asks for your domain, says what it will do, and asks before it changes anything.
@@ -72,7 +72,7 @@ The same thing step by step, for a server you set up yourself or when you want t
 ### One example: from an empty server to the first shop {#first-shop}
 
 ```sh
-git clone https://github.com/GeometerLabs/agents.git && cd agents
+git clone https://github.com/GeometerLabs/geometer-packs.git && cd geometer-packs/templates
 docker pull ghcr.io/geometerlabs/geo-guard:0.1.0 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0 geo-guard:0.1.0
 
 geometer init ~/geometer-server \

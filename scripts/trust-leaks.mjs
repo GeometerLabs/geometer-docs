@@ -2,7 +2,7 @@
 // vocabulary. Shared by scripts/pull-trust.mjs (fails the sync) and tests/trust.test.mjs (guards the committed pages).
 export const LEAKS = [
   // Any GeometerLabs repo outside the public ones. An allow-list, so this public file names no private repo.
-  [/GeometerLabs\/(?!(?:geometer-verify|geometer-docs|geometer|agents)(?:\.git)?(?![\w.-]))[\w.-]+/i, "a repo that is not public"],
+  [/GeometerLabs\/(?!(?:geometer-core|geometer-spec|geometer-sdk|geometer-packs|geometer-memory|geometer-privacy|geometer-docs|geometer)(?:\.git)?(?![\w.-]))[\w.-]+/i, "a repo that is not public"],
   [/docs\/adr|\bADRs?\b|\badr\//i, "an ADR reference"],
   [/Deferred(\.md)?\b/, "a Deferred.md reference"],
   [/\/Users\//, "a local path"],

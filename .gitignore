@@ -9,7 +9,8 @@ src/content/docs/hi/
 src/content/docs/ml/
 src/content/docs/kn/
 public/agents/guides/
-# The CI checkout of the agents repository.
+# The CI checkout of the templates repository.
 agents-src/
+packs-src/
 .DS_Store
 .env*

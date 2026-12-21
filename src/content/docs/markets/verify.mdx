@@ -92,9 +92,9 @@ Useful flags and exit codes:
 - **`--expect-initial-key` / `--expect-active-key` / `--expect-key`:** requires a full 256-bit (64-hex) public key (truncated key IDs are rejected).
 - **Exit codes:** `0` = verified clean; `1` = integrity or tamper failure (prints exact failing `seq` or `checkpoint_seq` and code); `2` = usage, I/O, or unsupported format error.
 
-## Independent public verifier (`geometer-verify/markets/`)
+## Independent public verifier (`geo-verify` & `packs/markets/core/attest`)
 
-The exact same dependency-free Go verifier module is published open source under Apache-2.0 at [GeometerLabs/geometer-verify (`markets/`)](https://github.com/GeometerLabs/geometer-verify/tree/main/markets).
+The unified offline verifier (`geo-verify`, supporting the `markets` profile) is published open source under Apache-2.0 at [GeometerLabs/geometer-core (`crates/geo-verify`)](https://github.com/GeometerLabs/geometer-core/tree/main/crates/geo-verify), alongside the dependency-free Go attestation package at [GeometerLabs/geometer-packs (`packs/markets/core/attest`)](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/markets/core/attest).
 
 Anyone — a tax adviser, partner, or external auditor — can build the public verifier directly from source and verify your exported bundle with zero reliance on Geometer's binary or servers.
 

@@ -33,15 +33,15 @@ const USING_PACKS =
   (!HAS_NESTED_TEMPLATES && existsSync(resolve(AGENTS, "../packs")));
 const REPO_ROOT = USING_PACKS ? resolve(AGENTS, "..") : AGENTS;
 const DOCS = join(ROOT, "src/content/docs");
-const GH = USING_PACKS ? "https://github.com/GeometerLabs/geometer-packs" : "https://github.com/GeometerLabs/agents";
-const GH_AGENTS = "https://github.com/GeometerLabs/agents";
+const GH_PACKS = "https://github.com/GeometerLabs/geometer-packs";
+const GH_SDK = "https://github.com/GeometerLabs/geometer-sdk";
 const NON_TEMPLATE_DIRS = new Set(["modules", "prices", "bundle", "go", "scripts", "docs", "tests", ".git", "node_modules"]);
 const LANGS = ["en", "hi", "ml", "kn"];
 const LANG_NAME = { en: "English", hi: "हिन्दी", ml: "മലയാളം", kn: "ಕನ್ನಡ" };
 const prefix = (l) => (l === "en" ? "" : `/${l}`);
 
 if (!existsSync(join(TEMPLATES_ROOT, "README.md"))) {
-  console.error(`No templates repository at ${AGENTS} (checked ../geometer-packs/templates, ../../geometer-packs/templates, ../agents, ../../agents). Set AGENTS_DIR to a checkout of geometer-packs/templates or GeometerLabs/agents.`);
+  console.error(`No templates repository at ${AGENTS} (checked ../geometer-packs/templates, ../../geometer-packs/templates, ../agents, ../../agents). Set AGENTS_DIR to a checkout of GeometerLabs/geometer-packs (templates/).`);
   process.exit(1);
 }
 
@@ -84,6 +84,23 @@ function pageFor(targetPath, lang) {
   return null;
 }
 
+/** Maps legacy GeometerLabs/agents paths that moved to GeometerLabs/geometer-sdk. */
+function sdkTargetFor(repoRel) {
+  const clean = repoRel.replace(/\/+$/, "");
+  const trailingSlash = repoRel.endsWith("/");
+  let mapped = null;
+  if (clean === "companies" || clean.startsWith("companies/")) mapped = clean.replace(/^companies/, "openapi-guard");
+  else if (clean === "plugin" || clean.startsWith("plugin/")) mapped = clean.replace(/^plugin/, "ide-plugin");
+  else if (clean === "sdk" || clean.startsWith("sdk/")) mapped = clean.replace(/^sdk/, "agent-sdk");
+  else if (clean === "examples" || clean.startsWith("examples/")) mapped = clean;
+  else if (clean === "specs" || clean.startsWith("specs/")) mapped = clean;
+  else if (clean === "LIMITS.md") mapped = "docs/LIMITS.md";
+  else if (clean === "install.sh") mapped = "scripts/install.sh";
+  if (!mapped) return null;
+  const kind = trailingSlash || !mapped.includes(".") ? "tree" : "blob";
+  return `${GH_SDK}/${kind}/main/${mapped}`;
+}
+
 /** Rewrite the relative links of a file at source-path `from` (a repo-relative path) and normalize CLI examples to the installed `geometer` command. */
 function fixLinks(text, from, lang) {
   return text
@@ -96,13 +113,19 @@ function fixLinks(text, from, lang) {
     if (page) return `](${page}${anchor})`;
     const repoRel = relFromRepo(target);
     if (repoRel.startsWith("..")) return whole;
-    if (existsSync(target)) return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${repoRel}${anchor})`;
     if (USING_PACKS) {
+      if (existsSync(target)) return `](${GH_PACKS}/${isDir(target) ? "tree" : "blob"}/main/${repoRel}${anchor})`;
       const inTemplates = join(AGENTS, repoRel);
-      if (existsSync(inTemplates)) return `](${GH}/${isDir(inTemplates) ? "tree" : "blob"}/main/templates/${repoRel}${anchor})`;
-      return `](${GH_AGENTS}/blob/main/${repoRel}${anchor})`;
+      if (existsSync(inTemplates)) return `](${GH_PACKS}/${isDir(inTemplates) ? "tree" : "blob"}/main/templates/${repoRel}${anchor})`;
+      const sdkUrl = sdkTargetFor(repoRel);
+      if (sdkUrl) return `](${sdkUrl}${anchor})`;
+      return `](${GH_PACKS}/blob/main/${repoRel}${anchor})`;
     }
-    return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${repoRel}${anchor})`;
+    const sdkUrl = sdkTargetFor(repoRel);
+    if (sdkUrl) return `](${sdkUrl}${anchor})`;
+    const kind = isDir(target) ? "tree" : "blob";
+    const packsRel = /^(?:bundle|modules|prices|go)(?:\/|$)/.test(repoRel) ? `templates/${repoRel}` : repoRel;
+    return `](${GH_PACKS}/${kind}/main/${packsRel}${anchor})`;
   });
 }
 
@@ -119,7 +142,7 @@ for (const t of templates) {
   const readme = join(t.dir, "README.md");
   const src = titled(read(readme));
   write(join(DOCS, "agents/templates", t.name, "index.md"), page(src.title, fixLinks(src.body, rel(readme), "en"),
-    `description: ${JSON.stringify(`The ${t.name} agent template: what it does and how it is built. Read from the public agents repository.`)}\n`));
+    `description: ${JSON.stringify(`The ${t.name} agent template: what it does and how it is built. Read from the public geometer-packs repository.`)}\n`));
   readmes++;
   const sell = join(t.dir, "sell");
   if (!isDir(sell)) { listing.push({ ...t, title: src.title, langs: [] }); continue; }

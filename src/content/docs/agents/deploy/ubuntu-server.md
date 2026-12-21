@@ -23,8 +23,8 @@ Any host works if it gives you an Ubuntu 22.04 or 24.04 server (Intel or AMD, or
 Log in over SSH as a normal user with `sudo` (not root), and run the two lines the account page shows after you choose **Add a server** (the second one already carries your pairing code), with the release tag Geometer gave you in place of `<release tag>`:
 
 ```sh
-git clone --branch <release tag> https://github.com/GeometerLabs/agents.git ~/geometer/agents
-bash ~/geometer/agents/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
+git clone --branch <release tag> https://github.com/GeometerLabs/geometer-packs.git ~/geometer/geometer-packs
+bash ~/geometer/geometer-packs/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
 ```
 
 It asks for your domain, says what it will do and asks before it changes anything. It takes about ten minutes. (The account page's lines already carry your pairing code, so it is not asked for again.)
@@ -34,11 +34,11 @@ It asks for your domain, says what it will do and asks before it changes anythin
 The Guard image is not in a public registry yet, so Geometer gives it to you as a file. Without it the install still finishes and the panel starts, but no shop can start. Copy the file to the server (`scp`) and run the install again with `--guard-image-file <the file>`: it finds what is there, checks the file against the pinned checksum for your server's CPU and carries on, and the pairing already kept on the server is reused (no new code). Also, until Geometer names a release, the install stops (a copy with no release named is refused); `--use-this-checkout` is for a trial only.
 :::
 
-Preview it first with `bash ~/geometer/agents/install.sh --dry-run`, which prints each step and changes nothing.
+Preview it first with `bash ~/geometer/geometer-packs/install.sh --dry-run`, which prints each step and changes nothing.
 
 ## Or let cloud-init do it {#cloud-init}
 
-If your host has a user data or cloud-init field, paste [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/agents/blob/main/bundle/cloud-init.yaml) there with its four `FILL IN` values filled. The per-host guides show where: [DigitalOcean](/agents/deploy/digitalocean/), [Hetzner](/agents/deploy/hetzner/).
+If your host has a user data or cloud-init field, paste [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml) there with its four `FILL IN` values filled. The per-host guides show where: [DigitalOcean](/agents/deploy/digitalocean/), [Hetzner](/agents/deploy/hetzner/).
 
 ## Check that it works {#check}
 

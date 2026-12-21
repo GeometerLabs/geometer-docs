@@ -7,7 +7,7 @@ Geometer's verifier and record formats are open source under Apache-2.0, so anyo
 
 ## What the open verifier is {#what}
 
-[geometer-verify](https://github.com/GeometerLabs/geometer-verify) holds two things:
+[geometer-core](https://github.com/GeometerLabs/geometer-core) holds two things:
 
 - **`geo-verify`**, a command-line program and Rust library that checks an exported **evidence pack** and an **assessment certificate** using only files you give it. It uses no network, no database and no Geometer installation.
 - **The contract schemas** that the records follow, with generated Rust, TypeScript and Python code and shared test vectors.
@@ -34,11 +34,11 @@ A pass is a check of integrity relative to the anchors and keys you supplied. It
 
 ## Build it {#build}
 
-geometer-verify keeps one folder per Geometer product; the verifier is in the `agents/` folder. You need Rust. That folder pins the toolchain in `rust-toolchain.toml`, and rustup installs it on first use.
+The verifier lives in `crates/geo-verify` inside `geometer-core`. You need Rust. The repository pins the toolchain in `rust-toolchain.toml`, and rustup installs it on first use.
 
 ```text
-git clone https://github.com/GeometerLabs/geometer-verify
-cd geometer-verify/agents
+git clone https://github.com/GeometerLabs/geometer-core
+cd geometer-core
 cargo build --locked --release -p geo-verify
 # the program is at target/release/geo-verify
 ```
@@ -90,7 +90,7 @@ Run `geo-verify assessment --help` for the full list. Get the key file from the 
 
 ## Formats and versions {#formats}
 
-The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [evidence pack](https://github.com/GeometerLabs/geometer-verify/blob/main/agents/docs/evidence-pack.md) and the [contracts](https://github.com/GeometerLabs/geometer-verify/blob/main/agents/docs/contracts.md). To report a vulnerability in the verifier, see its security policy in the repository.
+The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [verification profiles and evidence pack](https://github.com/GeometerLabs/geometer-core/blob/main/docs/VERIFY_PROFILES.md) and the [contracts](https://github.com/GeometerLabs/geometer-core/blob/main/contracts/README.md). To report a vulnerability in the verifier, see its security policy in the repository.
 
 - [Verify in your browser](https://geometer.dev/verify) (Check a supported evidence pack against anchors, locally.)
 - [Prove and certificates](/agents/evidence/) (How the records are made.)

@@ -7,7 +7,7 @@ description: "Run a guarded credit locally, compare permissions, test your own a
 
 Keep business rules separate from chat. Check what an agent can see and whether an action fits those rules. Get a signed record of what happened.
 
-[Try a credit in your browser](https://memory.geometer.dev/db/#playground) · [Install locally](#install-locally) · [Examples](https://github.com/GeometerLabs/geometerdb/blob/main/examples/README.md) · [Apache-2.0](https://github.com/GeometerLabs/geometerdb/blob/main/LICENSE)
+[Try a credit in your browser](https://memory.geometer.dev/db/#playground) · [Install locally](#install-locally) · [Examples](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/README.md) · [Apache-2.0](https://github.com/GeometerLabs/geometer-memory/blob/main/LICENSE)
 
 ```text
 A support agent requests a $5,000 credit.
@@ -17,13 +17,13 @@ A support agent requests a $5,000 credit.
   ✓ GeometerDB records the refusal and signs a receipt.
 ```
 
-Open [the standalone playground](https://github.com/GeometerLabs/geometerdb/blob/main/crates/geometerdb-cli/src/playground.html) from a checkout for a browser simulation. Studio runs the real engine with a simulated billing ledger. Neither requires an LLM, a payment account or a cloud API key.
+Open [the standalone playground](https://github.com/GeometerLabs/geometer-memory/blob/main/crates/geometerdb-cli/src/playground.html) from a checkout for a browser simulation. Studio runs the real engine with a simulated billing ledger. Neither requires an LLM, a payment account or a cloud API key.
 
 ## Install locally
 
 ### PyPI, npm, GitHub Releases & container image (`v0.1.0`)
 
-Prebuilt `v0.1.0` packages are live on [PyPI](https://pypi.org/project/geometerdb/), [npm](https://www.npmjs.com/package/geometerdb), [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0), and GitHub Container Registry (GHCR):
+Prebuilt `v0.1.0` packages are live on [PyPI](https://pypi.org/project/geometerdb/), [npm](https://www.npmjs.com/package/geometerdb), [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases), and GitHub Container Registry (GHCR):
 
 ```sh
 # Python (bundles the native geometerdb binary, zero third-party Python dependencies)
@@ -40,7 +40,7 @@ geometerdb serve --demo
 
 - **PyPI (`geometerdb`):** Prebuilt platform wheels for macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) published via OIDC Trusted Publishing.
 - **npm (`geometerdb` + `@geometer/geometerdb-cli-*`):** Zero-dependency ESM client with `.d.mts` TypeScript declarations and platform-specific native CLI packages.
-- **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` and `geometerdb.rb` on [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases/tag/v0.1.0).
+- **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` and `geometerdb.rb` on [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases).
 - **Container image (GHCR):** Non-root image published at `ghcr.io/geometerlabs/geometerdb:v0.1.0`:
 
 ```sh
@@ -57,8 +57,8 @@ docker run --rm -e GEOMETERDB_TOKEN -p 127.0.0.1:7432:7432 \
 From a checkout with Rust 1.89 or newer, run the following. The first build can take a few minutes.
 
 ```sh
-git clone https://github.com/GeometerLabs/geometerdb
-cd geometerdb
+git clone https://github.com/GeometerLabs/geometer-memory
+cd geometer-memory
 cargo install --locked --path crates/geometerdb-cli
 geometerdb demo
 geometerdb test --template support
@@ -67,7 +67,7 @@ geometerdb serve --demo
 
 Open the private Studio link printed in your terminal. Choose **Lower the cap**, run the check and verify the signed receipt. Then try **Skip the recheck**. The older tool posts the credit, so the record needs review. Stop the server with Ctrl+C. Demo data disappears on exit.
 
-[Distribution and Docker](https://github.com/GeometerLabs/geometerdb/blob/main/docs/distribution.md) · [Write your own safety tests](https://github.com/GeometerLabs/geometerdb/blob/main/examples/safety.md) · [Documentation](https://docs.geometer.dev/memory/geometerdb/)
+[Distribution and Docker](https://github.com/GeometerLabs/geometer-memory/blob/main/docs/distribution.md) · [Write your own safety tests](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/safety.md) · [Documentation](https://docs.geometer.dev/memory/geometerdb/)
 
 ## Guard a tool
 
@@ -123,9 +123,9 @@ cargo run -p geometerdb --example quickstart
 cargo run -p geometerdb --example stale_policy_guard
 ```
 
-Use the [Rust facade](https://github.com/GeometerLabs/geometerdb/blob/main/crates/geometerdb/examples/quickstart.rs) for SQLite or PostgreSQL 17. Python and TypeScript use the HTTP service. Keep the trusted wrapper in your application and expose only its narrow tool to the agent.
+Use the [Rust facade](https://github.com/GeometerLabs/geometer-memory/blob/main/crates/geometerdb/examples/quickstart.rs) for SQLite or PostgreSQL 17. Python and TypeScript use the HTTP service. Keep the trusted wrapper in your application and expose only its narrow tool to the agent.
 
-**What the check covers.** A required fact pins a version. A comparison rule checks a value. The wrappers compare typed arguments, then recheck freshness before dispatch. The simple examples use advisory mode, so success carries a warning. Only the external tool can check the relevant versions atomically as it writes. Use [a conditional adapter](https://github.com/GeometerLabs/geometerdb/blob/main/examples/agent_tool_guard_recipes.md) for real side effects. Never retry a payment just because the response timed out.
+**What the check covers.** A required fact pins a version. A comparison rule checks a value. The wrappers compare typed arguments, then recheck freshness before dispatch. The simple examples use advisory mode, so success carries a warning. Only the external tool can check the relevant versions atomically as it writes. Use [a conditional adapter](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/agent_tool_guard_recipes.md) for real side effects. Never retry a payment just because the response timed out.
 
 ## Use your own facts
 
@@ -152,9 +152,9 @@ Use **View as agent** to compare access, **History & links** to explore earlier 
 
 ## Connect an agent
 
-Copy [the MCP configuration](https://github.com/GeometerLabs/geometerdb/blob/main/examples/mcp-config.json) to try the disposable dataset. For your own data, use `geometerdb mcp --db support.db --agent support_bot`. The default profile binds one identity and exposes scoped search, advisory checks and proposals. The optional `--admin` profile can grant access, directly change official records and erase data. Reserve it for trusted operators.
+Copy [the MCP configuration](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/mcp-config.json) to try the disposable dataset. For your own data, use `geometerdb mcp --db support.db --agent support_bot`. The default profile binds one identity and exposes scoped search, advisory checks and proposals. The optional `--admin` profile can grant access, directly change official records and erase data. Reserve it for trusted operators.
 
-The HTTP server binds to loopback. Treat its private Studio URL like a password. For scripted access set `GEOMETERDB_TOKEN` to a random admin secret with at least 32 characters and pass the same value as the client’s `token`. Set a distinct `GEOMETERDB_AGENT_TOKEN` and `--agent` for restricted access. Keep the server on a trusted interface. See [key migration and authentication](https://github.com/GeometerLabs/geometerdb/blob/main/docs/distribution.md).
+The HTTP server binds to loopback. Treat its private Studio URL like a password. For scripted access set `GEOMETERDB_TOKEN` to a random admin secret with at least 32 characters and pass the same value as the client’s `token`. Set a distinct `GEOMETERDB_AGENT_TOKEN` and `--agent` for restricted access. Keep the server on a trusted interface. See [key migration and authentication](https://github.com/GeometerLabs/geometer-memory/blob/main/docs/distribution.md).
 
 ## Where it fits
 
@@ -203,7 +203,7 @@ Key findings:
 
 ## Compatibility and `v0.1.x` operational scope
 
-GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLabs/geometerdb](https://github.com/GeometerLabs/geometerdb) with clear stability commitments and operational boundaries for the `v0.1.x` line:
+GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLabs/geometer-memory](https://github.com/GeometerLabs/geometer-memory) with clear stability commitments and operational boundaries for the `v0.1.x` line:
 
 - **Non-breaking SQL migrations (`v0.1.0` forward):** Ordered SQL migrations (`v1` through `v4` and forward `v0.1.x` updates) are additive and non-breaking across both SQLite WAL and PostgreSQL 17 (`FORCE ROW LEVEL SECURITY`).
 - **Stable `geometer-memory-attest/1` receipts:** The Ed25519 receipt schema (`geometer-memory-attest/1`) and canonical digest rules are stable across `v0.1.x`, so historical and live receipts verify cleanly offline via `geometerdb verify --keyring` or the standalone `geometerdb-verify` library.
@@ -217,7 +217,7 @@ GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLa
 ## Related docs
 
 - [GeometerDB Product Overview (memory.geometer.dev/db)](https://memory.geometer.dev/db) — Plain-English overview, comparison cards, and open-core boundary.
-- [GeometerDB on GitHub](https://github.com/GeometerLabs/geometerdb) — Apache-2.0 source code (`v0.1.0`), prebuilt release artifacts, CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
+- [GeometerDB on GitHub](https://github.com/GeometerLabs/geometer-memory) — Apache-2.0 source code (`v0.1.0`), prebuilt release artifacts, CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
 - [PyPI (`geometerdb`)](https://pypi.org/project/geometerdb/) and [npm (`geometerdb`)](https://www.npmjs.com/package/geometerdb) — Prebuilt `v0.1.0` Python and Node.js/TypeScript packages.
 - [Pre-Action Checks and Proposed Writes](/memory/action-checks/) — HTTP API, MCP tools, `ActionReceipt` verification, and task-scoped proposed writes.
 - [Geometer Memory Overview](/memory/) — How the enterprise product layers SSO, Remote OAuth MCP, connectors, setup wizard, Visualiser, and privacy modes on top of GeometerDB.

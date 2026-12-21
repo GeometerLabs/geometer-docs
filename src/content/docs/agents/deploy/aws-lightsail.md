@@ -44,8 +44,8 @@ Create an `A` record for your domain (for example `shops.example.com`) with the 
 Log in over SSH as a normal user with `sudo` (not root), and run the two lines the account page shows after you choose **Add a server** (the second one already carries your pairing code), with the release tag Geometer gave you in place of `<release tag>`:
 
 ```sh
-git clone --branch <release tag> https://github.com/GeometerLabs/agents.git ~/geometer/agents
-bash ~/geometer/agents/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
+git clone --branch <release tag> https://github.com/GeometerLabs/geometer-packs.git ~/geometer/geometer-packs
+bash ~/geometer/geometer-packs/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
 ```
 
 It asks for your domain, says what it will do and asks before it changes anything. It takes about ten minutes. (The account page's lines already carry your pairing code, so it is not asked for again.)

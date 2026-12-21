@@ -22,7 +22,7 @@ Sign in at [geometer.dev/account](https://geometer.dev/account), choose **Add a 
 
 ## 2. Fill in the cloud-init file {#cloud-init}
 
-Download the cloud-init file, [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/agents/blob/main/bundle/cloud-init.yaml), and fill in the four values marked `FILL IN`: your SSH public key, the release tag Geometer gave you, your domain, and the pairing code. It makes a user `builder` who logs in with your SSH key and runs the install with no questions.
+Download the cloud-init file, [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml), and fill in the four values marked `FILL IN`: your SSH public key, the release tag Geometer gave you, your domain, and the pairing code. It makes a user `builder` who logs in with your SSH key and runs the install with no questions.
 
 ## 3. Make the server {#create}
 

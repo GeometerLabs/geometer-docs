@@ -45,7 +45,7 @@ const PROHIBITED_WORDS = [
 
 // Internal/private patterns that must never leak onto public docs pages.
 const PRIVATE_LEAKS = [
-  [/GeometerLabs\/(?!(?:geometer-verify|geometer-docs|geometer-releases|geometer|agents)(?:\.git)?(?![\w.-]))[\w.-]+/i, "a non-public repo"],
+  [/GeometerLabs\/(?!(?:geometer-core|geometer-spec|geometer-sdk|geometer-packs|geometer-memory|geometer-privacy|geometer-docs|geometer-releases|geometer)(?:\.git)?(?![\w.-]))[\w.-]+/i, "a non-public repo"],
   [/docs\/adr|\bADRs?\b|\badr\//i, "an ADR reference"],
   [/Deferred(\.md)?\b/, "a Deferred.md reference"],
   [/\/Users\//, "a local filesystem path"],
