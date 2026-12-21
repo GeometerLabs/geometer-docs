@@ -80,7 +80,11 @@ The standard stays small and independent; tooling layers around it in three ring
 | :--- | :--- | :--- |
 | **Ring 1 — Standard & Open Core** | Vendor-neutral specification, core CLI/engine, SDKs, and offline verifiers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Guard](/agents/guard/), [Verify records](/agents/verify-records/) |
 | **Ring 2 — Assurance Modules** | Optional state and privacy boundaries that plug into a Charter | [Geometer Memory](/memory/quickstart/) (bitemporal facts & erasure receipts), [Geometer Trust](/trust/) (Vault, Masked AI, Sealed AI) |
-| **Ring 3 — Domain Packs** | Pre-built rule sets, fault fixtures, and ledgers for high-stakes verticals | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers) |
+| **Ring 3 — Domain Packs & Templates** | Pre-built rule sets, fault fixtures, and 16 open-source Apache-2.0 Agent Templates (`geometer-packs/templates/`) | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers), [Open-Source Agent Templates](/agents/templates/) |
 | **Standalone** | Independent specialist tool with its own buyer journey | [Geometer Quantum](/quantum/) (post-quantum cryptography inventory & migration reports) |
+
+### Open-Source Agent Templates (`geometer-packs/templates/`) {#templates}
+
+Builders and local Operators can start immediately with **16 open-source Apache-2.0 Agent Templates** maintained in `geometer-packs/templates/` (covering bookings, invoices, credit books, fees, orders, stock orders, refunds, and village/public desks, along with Go runtimes, shared `modules/`, dated `prices/`, deploy `bundle/`, and multilingual selling guides). Browse the rendered reference at [Agent templates](/agents/templates/) or read the localized [Selling guides](/agents/guides/).
 
 Questions or feedback on the specification? Email [hello@geometer.dev](mailto:hello@geometer.dev).

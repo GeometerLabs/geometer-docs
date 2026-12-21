@@ -1,28 +1,39 @@
-// Pulls the selling guides and the template READMEs out of the public agents repository and writes them as Starlight pages.
-// Why: those texts have one owner, the agents repo (its sell guides are rendered from the price list there). This site must never hold a
-// hand-copied version that can drift, so every build re-reads them: locally from AGENTS_DIR (default ../agents), in CI from the checkout
-// the workflow makes. The output folders are git-ignored; nothing generated is ever committed.
+// Pulls the selling guides and the template READMEs out of the open-source Apache-2.0 templates directory
+// (`../geometer-packs/templates`, falling back to `../agents`) and writes them as Starlight pages.
+// Why: those texts have one owner (its sell guides are rendered from the price list there). This site must never hold a
+// hand-copied version that can drift, so every build re-reads them: locally from AGENTS_DIR (default ../geometer-packs/templates
+// if present, else ../agents), in CI from the checkout the workflow makes. The output folders are git-ignored; nothing generated is ever committed.
 //
 // Reads   templates/<domain>/<name>/sell/guide.<lang>.md (en, hi, ml, kn), sell/variants/<variant>.<lang>.md, sell/ask-card.<lang>.md,
-//         sell/one-pager.<lang>.html, and templates/<domain>/<name>/README.md and templates/README.md
+//         sell/one-pager.<lang>.html, and templates/<domain>/<name>/README.md and templates/README.md (also supports flat <domain>/<name>/ inside geometer-packs/templates)
 // Writes  src/content/docs/agents/guides/<name>/index.md (+ /hi /ml /kn copies under src/content/docs/<lang>/agents/guides/...), agents/guides/<name>-<variant>/,
 //         agents/guides/<name>/ask-card/, public/agents/guides/<name>/one-pager.<lang>.html, src/content/docs/agents/templates/<name>/index.md.
 // Everything of the Agents product lives under /agents/ (see src/products.json); old un-prefixed addresses are redirected by scripts/make-stubs.mjs.
-// Links inside those files are relative to the agents repo; they are rewritten to the matching page here, or to GitHub for anything else.
+// Links inside those files are relative to the source templates repo; they are rewritten to the matching page here, or to GitHub for anything else.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const AGENTS = resolve(process.env.AGENTS_DIR ?? join(ROOT, "../agents"));
+const DEFAULT_PACKS_TEMPLATES = resolve(ROOT, "../geometer-packs/templates");
+const DEFAULT_AGENTS = resolve(ROOT, "../agents");
+const AGENTS = resolve(
+  process.env.AGENTS_DIR ??
+    (existsSync(DEFAULT_PACKS_TEMPLATES) ? DEFAULT_PACKS_TEMPLATES : DEFAULT_AGENTS),
+);
+const HAS_NESTED_TEMPLATES = existsSync(join(AGENTS, "templates"));
+const TEMPLATES_ROOT = HAS_NESTED_TEMPLATES ? join(AGENTS, "templates") : AGENTS;
+const USING_PACKS = AGENTS.replace(/\\/g, "/").endsWith("/geometer-packs/templates");
 const DOCS = join(ROOT, "src/content/docs");
-const GH = "https://github.com/GeometerLabs/agents";
+const GH = USING_PACKS ? "https://github.com/GeometerLabs/geometer-packs" : "https://github.com/GeometerLabs/agents";
+const GH_PREFIX = USING_PACKS ? "templates/" : "";
+const NON_TEMPLATE_DIRS = new Set(["modules", "prices", "bundle", "go", "scripts", "docs", "tests", ".git", "node_modules"]);
 const LANGS = ["en", "hi", "ml", "kn"];
 const LANG_NAME = { en: "English", hi: "हिन्दी", ml: "മലയാളം", kn: "ಕನ್ನಡ" };
 const prefix = (l) => (l === "en" ? "" : `/${l}`);
 
-if (!existsSync(join(AGENTS, "templates"))) {
-  console.error(`No agents repository at ${AGENTS}. Set AGENTS_DIR to a checkout of GeometerLabs/agents.`);
+if (!existsSync(join(TEMPLATES_ROOT, "README.md"))) {
+  console.error(`No templates repository at ${AGENTS} (checked ../geometer-packs/templates and ../agents). Set AGENTS_DIR to a checkout of geometer-packs/templates or GeometerLabs/agents.`);
   process.exit(1);
 }
 
@@ -34,22 +45,27 @@ const read = (p) => readFileSync(p, "utf8");
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const write = (p, text) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
 const rel = (p) => relative(AGENTS, p).split("\\").join("/");
+const relFromTemplates = (p) => relative(TEMPLATES_ROOT, p).split("\\").join("/");
 
 /** The page slug a template goes by: its folder name (bookings, orders, fees, self-help-group...). */
 const templates = [];
-for (const d of readdirSync(join(AGENTS, "templates"), { withFileTypes: true }).filter((e) => e.isDirectory())) {
-  for (const n of readdirSync(join(AGENTS, "templates", d.name), { withFileTypes: true }).filter((e) => e.isDirectory())) {
-    const dir = join(AGENTS, "templates", d.name, n.name);
+for (const d of readdirSync(TEMPLATES_ROOT, { withFileTypes: true }).filter((e) => e.isDirectory())) {
+  if (!HAS_NESTED_TEMPLATES && NON_TEMPLATE_DIRS.has(d.name)) continue;
+  for (const n of readdirSync(join(TEMPLATES_ROOT, d.name), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+    const dir = join(TEMPLATES_ROOT, d.name, n.name);
     if (existsSync(join(dir, "README.md"))) templates.push({ domain: d.name, name: n.name, dir });
   }
 }
 
-/** Where a file of the agents repo is shown here (a URL path), or null when it is not a page of this site. */
-function pageFor(path, lang) {
-  const m = path.match(/^templates\/[^/]+\/([^/]+)\/(README\.md|sell\/(.+))$/);
-  if (path === "templates/README.md") return `${prefix(lang)}/agents/templates/`;
+/** Where a file of the templates repo is shown here (a URL path), or null when it is not a page of this site. */
+function pageFor(targetPath, lang) {
+  const path = relFromTemplates(targetPath);
+  if (path.startsWith("..")) return null;
+  if (path === "README.md") return `${prefix(lang)}/agents/templates/`;
+  const m = path.match(/^([^/]+)\/([^/]+)\/(README\.md|sell\/(.+))$/);
   if (!m) return null;
-  const [, name, , sell] = m;
+  const [, domain, name, , sell] = m;
+  if (!HAS_NESTED_TEMPLATES && NON_TEMPLATE_DIRS.has(domain)) return null;
   if (!sell) return `${prefix(lang)}/agents/templates/${name}/`;
   let s;
   if ((s = sell.match(/^guide\.(\w+)\.md$/))) return `${prefix(s[1])}/agents/guides/${name}/`;
@@ -59,7 +75,7 @@ function pageFor(path, lang) {
   return null;
 }
 
-/** Rewrite the relative links of a file at agents-path `from` (a repo-relative path) and normalize CLI examples to the installed `geometer` command. */
+/** Rewrite the relative links of a file at source-path `from` (a repo-relative path) and normalize CLI examples to the installed `geometer` command. */
 function fixLinks(text, from, lang) {
   return text
     .replace(/\bnode bundle\/geometer\.ts\b/g, "geometer")
@@ -69,9 +85,9 @@ function fixLinks(text, from, lang) {
     const target = resolve(AGENTS, dirname(from), file);
     const r = rel(target);
     if (r.startsWith("..")) return whole;
-    const page = pageFor(r, lang);
+    const page = pageFor(target, lang);
     if (page) return `](${page}${anchor})`;
-    return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${r}${anchor})`;
+    return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${GH_PREFIX}${r}${anchor})`;
   });
 }
 
@@ -124,7 +140,8 @@ const rows = listing.filter((x) => x.langs.length).map((x) =>
 write(join(DOCS, "agents/guides/index.md"), page("Selling guides",
   `One guide for each agent template, for local Operators and builders who pitch it to a shop. Each exists in English, Hindi, Malayalam and Kannada: use the language the shop owner speaks. Use the language switch in the header, or pick one below. Print a guide from your browser: the print view drops the menus.\n\n${rows.join("\n")}\n`,
   `description: "How to pitch and sell each agent template to a local shop, in English, Hindi, Malayalam and Kannada."\n`));
-const tIndex = titled(read(join(AGENTS, "templates/README.md")));
-write(join(DOCS, "agents/templates/index.md"), page("Agent templates", fixLinks(tIndex.body, "templates/README.md", "en"),
-  `description: "The agent templates in the public agents repository, read from it at build time."\n`));
+const tIndexPath = join(TEMPLATES_ROOT, "README.md");
+const tIndex = titled(read(tIndexPath));
+write(join(DOCS, "agents/templates/index.md"), page("Agent templates", fixLinks(tIndex.body, rel(tIndexPath), "en"),
+  `description: "The 16 open-source Apache-2.0 agent templates in geometer-packs/templates, read at build time."\n`));
 console.log(`Pulled ${guides} guides and ${readmes} template READMEs from ${AGENTS}`);
