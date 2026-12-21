@@ -37,7 +37,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          AGENTS_DIR: ${{ github.workspace }}/packs-src/templates
+          AGENTS_DIR: ${{ github.workspace }}/packs-src
       # Fail the deploy on a broken internal link, an old docs path with no page here, a lost /agents/ redirect or a leak on a Trust page.
       - run: npm run check
       - uses: actions/upload-pages-artifact@v5.0.0

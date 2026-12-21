@@ -16,10 +16,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_CANDIDATES = [
+  resolve(ROOT, "../geometer-packs"),
+  resolve(ROOT, "../../geometer-packs"),
   resolve(ROOT, "../geometer-packs/templates"),
-  resolve(ROOT, "../../geometer-packs/templates"),
   resolve(ROOT, "../agents"),
-  resolve(ROOT, "../../agents"),
+  resolve(ROOT, "../archived/agents"),
 ];
 const AGENTS = resolve(
   process.env.AGENTS_DIR ??
@@ -29,9 +30,10 @@ const AGENTS = resolve(
 const HAS_NESTED_TEMPLATES = existsSync(join(AGENTS, "templates"));
 const TEMPLATES_ROOT = HAS_NESTED_TEMPLATES ? join(AGENTS, "templates") : AGENTS;
 const USING_PACKS =
+  existsSync(join(AGENTS, "packs")) ||
   AGENTS.replace(/\\/g, "/").endsWith("/geometer-packs/templates") ||
   (!HAS_NESTED_TEMPLATES && existsSync(resolve(AGENTS, "../packs")));
-const REPO_ROOT = USING_PACKS ? resolve(AGENTS, "..") : AGENTS;
+const REPO_ROOT = !HAS_NESTED_TEMPLATES && USING_PACKS ? resolve(AGENTS, "..") : AGENTS;
 const DOCS = join(ROOT, "src/content/docs");
 const GH_PACKS = "https://github.com/GeometerLabs/geometer-packs";
 const GH_SDK = "https://github.com/GeometerLabs/geometer-sdk";
@@ -124,8 +126,7 @@ function fixLinks(text, from, lang) {
     const sdkUrl = sdkTargetFor(repoRel);
     if (sdkUrl) return `](${sdkUrl}${anchor})`;
     const kind = isDir(target) ? "tree" : "blob";
-    const packsRel = /^(?:bundle|modules|prices|go)(?:\/|$)/.test(repoRel) ? `templates/${repoRel}` : repoRel;
-    return `](${GH_PACKS}/${kind}/main/${packsRel}${anchor})`;
+    return `](${GH_PACKS}/${kind}/main/${repoRel}${anchor})`;
   });
 }
 
