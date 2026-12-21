@@ -1,12 +1,46 @@
 ---
 title: Geometer docs
-description: Installation guides, examples and reference documentation for Geometer Agents, Memory, Trust, Commerce, Markets and Quantum.
+description: Task-first guides for the Geometer Open Standard (Charter, Explore, Guard, Verify, Levels G1–G4) and reference documentation for Agents, Memory, Trust, Commerce, Markets and Quantum.
 template: splash
 hero:
-  tagline: Choose a product or search the documentation.
+  tagline: Start with the task you need, or jump straight to a product reference.
 ---
 
 import { homeProducts } from "../../products.mjs";
+
+<section class="not-content task-strip" aria-labelledby="start-by-task">
+  <div class="task-head">
+    <h2 id="start-by-task">Start by task</h2>
+    <p>Follow the four composable stages of the <a href="/standard/">Geometer Open Standard</a> from G1 Declared to G4 Reconciled.</p>
+  </div>
+  <ol class="task-grid">
+    <li class="task-card">
+      <span class="task-step">1 · G1 Declared</span>
+      <h3><a href="/standard/#charter">Declare a Charter (<code>geometer.yaml</code>)</a></h3>
+      <p>Name the accountable owner, allowed actions, stopping rules, unknown-outcome policy, and exclusions.</p>
+    </li>
+    <li class="task-card">
+      <span class="task-step">2 · G2 Crash-Tested</span>
+      <h3><a href="/agents/check-your-agent/">Crash-Test (<code>geo test</code>)</a></h3>
+      <p>Run bounded fault injection and concurrency trials against controlled doubles to produce reproducible witnesses.</p>
+    </li>
+    <li class="task-card">
+      <span class="task-step">3 · G3 Guarded</span>
+      <h3><a href="/agents/guard/">Guard Actions (<code>geo guard</code>)</a></h3>
+      <p>Enforce pinned rule digests fail-closed before irreversible side effects execute.</p>
+    </li>
+    <li class="task-card">
+      <span class="task-step">4 · G4 Reconciled</span>
+      <h3><a href="/agents/verify-records/">Verify Proof (<code>geo verify</code>)</a></h3>
+      <p>Check signed proof envelopes offline and reconcile dispatches against your system of record.</p>
+    </li>
+    <li class="task-card task-card-wide">
+      <span class="task-step">Standard &amp; Procurement</span>
+      <h3><a href="/standard/#assurance-levels">Assurance Levels G1–G4 &amp; Honesty Invariants</a></h3>
+      <p>Compare G1 Declared, G2 Crash-Tested, G3 Guarded, and G4 Reconciled, plus the vendor-neutral RFP clause.</p>
+    </li>
+  </ol>
+</section>
 
 <div class="not-content product-bands">
   {homeProducts.map((p) => (
@@ -26,6 +60,7 @@ import { homeProducts } from "../../products.mjs";
     </section>
   ))}
   <nav class="band-more" aria-label="More from Geometer">
+    <a href="/standard/">Geometer Standard (G1–G4)</a>
     <a href="/notes/">Technical notes</a>
     <a href="https://geometer.dev/blog/">Geometer blog</a>
     <a href="mailto:hello@geometer.dev">Contact support</a>
