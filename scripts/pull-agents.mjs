@@ -15,25 +15,33 @@ import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_PACKS_TEMPLATES = resolve(ROOT, "../geometer-packs/templates");
-const DEFAULT_AGENTS = resolve(ROOT, "../agents");
+const DEFAULT_CANDIDATES = [
+  resolve(ROOT, "../geometer-packs/templates"),
+  resolve(ROOT, "../../geometer-packs/templates"),
+  resolve(ROOT, "../agents"),
+  resolve(ROOT, "../../agents"),
+];
 const AGENTS = resolve(
   process.env.AGENTS_DIR ??
-    (existsSync(DEFAULT_PACKS_TEMPLATES) ? DEFAULT_PACKS_TEMPLATES : DEFAULT_AGENTS),
+    DEFAULT_CANDIDATES.find((p) => existsSync(join(p, "templates/README.md")) || existsSync(join(p, "README.md"))) ??
+    DEFAULT_CANDIDATES[0],
 );
 const HAS_NESTED_TEMPLATES = existsSync(join(AGENTS, "templates"));
 const TEMPLATES_ROOT = HAS_NESTED_TEMPLATES ? join(AGENTS, "templates") : AGENTS;
-const USING_PACKS = AGENTS.replace(/\\/g, "/").endsWith("/geometer-packs/templates");
+const USING_PACKS =
+  AGENTS.replace(/\\/g, "/").endsWith("/geometer-packs/templates") ||
+  (!HAS_NESTED_TEMPLATES && existsSync(resolve(AGENTS, "../packs")));
+const REPO_ROOT = USING_PACKS ? resolve(AGENTS, "..") : AGENTS;
 const DOCS = join(ROOT, "src/content/docs");
 const GH = USING_PACKS ? "https://github.com/GeometerLabs/geometer-packs" : "https://github.com/GeometerLabs/agents";
-const GH_PREFIX = USING_PACKS ? "templates/" : "";
+const GH_AGENTS = "https://github.com/GeometerLabs/agents";
 const NON_TEMPLATE_DIRS = new Set(["modules", "prices", "bundle", "go", "scripts", "docs", "tests", ".git", "node_modules"]);
 const LANGS = ["en", "hi", "ml", "kn"];
 const LANG_NAME = { en: "English", hi: "हिन्दी", ml: "മലയാളം", kn: "ಕನ್ನಡ" };
 const prefix = (l) => (l === "en" ? "" : `/${l}`);
 
 if (!existsSync(join(TEMPLATES_ROOT, "README.md"))) {
-  console.error(`No templates repository at ${AGENTS} (checked ../geometer-packs/templates and ../agents). Set AGENTS_DIR to a checkout of geometer-packs/templates or GeometerLabs/agents.`);
+  console.error(`No templates repository at ${AGENTS} (checked ../geometer-packs/templates, ../../geometer-packs/templates, ../agents, ../../agents). Set AGENTS_DIR to a checkout of geometer-packs/templates or GeometerLabs/agents.`);
   process.exit(1);
 }
 
@@ -45,6 +53,7 @@ const read = (p) => readFileSync(p, "utf8");
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const write = (p, text) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
 const rel = (p) => relative(AGENTS, p).split("\\").join("/");
+const relFromRepo = (p) => relative(REPO_ROOT, p).split("\\").join("/");
 const relFromTemplates = (p) => relative(TEMPLATES_ROOT, p).split("\\").join("/");
 
 /** The page slug a template goes by: its folder name (bookings, orders, fees, self-help-group...). */
@@ -83,11 +92,17 @@ function fixLinks(text, from, lang) {
     if (/^(https?:|mailto:|#|\/)/.test(href)) return whole;
     const [file, anchor = ""] = href.split(/(?=#)/);
     const target = resolve(AGENTS, dirname(from), file);
-    const r = rel(target);
-    if (r.startsWith("..")) return whole;
     const page = pageFor(target, lang);
     if (page) return `](${page}${anchor})`;
-    return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${GH_PREFIX}${r}${anchor})`;
+    const repoRel = relFromRepo(target);
+    if (repoRel.startsWith("..")) return whole;
+    if (existsSync(target)) return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${repoRel}${anchor})`;
+    if (USING_PACKS) {
+      const inTemplates = join(AGENTS, repoRel);
+      if (existsSync(inTemplates)) return `](${GH}/${isDir(inTemplates) ? "tree" : "blob"}/main/templates/${repoRel}${anchor})`;
+      return `](${GH_AGENTS}/blob/main/${repoRel}${anchor})`;
+    }
+    return `](${GH}/${isDir(target) ? "tree" : "blob"}/main/${repoRel}${anchor})`;
   });
 }
 

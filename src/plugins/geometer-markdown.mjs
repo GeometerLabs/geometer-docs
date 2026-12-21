@@ -7,11 +7,22 @@
 //    only in the agents repository's prices/*.json (the newest file that is not a proposal). The build fills them and fails, naming
 //    the page, on an id the list does not have, so a docs page cannot show a stale or empty number. A "${{ ... }}" is GitHub
 //    Actions syntax in a code block, not a placeholder, and is left alone.
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const AGENTS = resolve(process.env.AGENTS_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "../../../agents"));
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const DEFAULT_CANDIDATES = [
+  resolve(ROOT, "../geometer-packs/templates"),
+  resolve(ROOT, "../../geometer-packs/templates"),
+  resolve(ROOT, "../agents"),
+  resolve(ROOT, "../../agents"),
+];
+const AGENTS = resolve(
+  process.env.AGENTS_DIR ??
+    DEFAULT_CANDIDATES.find((p) => existsSync(join(p, "prices"))) ??
+    DEFAULT_CANDIDATES[0],
+);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 let list;
