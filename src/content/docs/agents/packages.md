@@ -1,14 +1,15 @@
 ---
 title: "v0.2.0 packages & install reference"
-description: "The six public @geometer/* v0.2.0 npm packages, migration guide from unscoped geometerdb to @geometer/memory, companion Go and Python SDKs, and multi-arch geo-guard container details."
+description: "The seven public @geometer/* v0.2.0 npm packages (including zero-install @geometer/cli), migration guide from unscoped geometerdb to @geometer/memory, companion Go and Python SDKs, and multi-arch geo-guard container details."
 ---
 
-Starting in `v0.2.0`, Geometer's public JavaScript and TypeScript ecosystem is consolidated into **six scoped `@geometer/*` packages** published on npm under Apache-2.0, free of third-party runtime dependencies in their core modules. Legacy unscoped `geometerdb` (`0.1.0`) and `@geometer/geometerdb-cli-*` (`0.1.0`) packages are deprecated on npm and redirect users to `@geometer/memory`.
+Starting in `v0.2.0`, Geometer's public JavaScript and TypeScript ecosystem is consolidated into **seven scoped `@geometer/*` packages** published on npm under Apache-2.0, free of third-party runtime dependencies in their core modules. Legacy unscoped `geometerdb` (`0.1.0`) and `@geometer/geometerdb-cli-*` (`0.1.0`) packages are deprecated on npm and redirect users to `@geometer/memory`.
 
-## The six public `@geometer/*` npm packages (`v0.2.0`) {#npm-packages}
+## The seven public `@geometer/*` npm packages (`v0.2.0`) {#npm-packages}
 
 | Package | Version | Repository | What it provides |
 | --- | :---: | --- | --- |
+| `@geometer/cli` | `0.2.0` | [`geometer-core`](https://github.com/GeometerLabs/geometer-core/tree/main/packages/cli) | Zero-install npm distribution for native `geo` and `geo-verify` binaries (`npx -y @geometer/cli mcp serve`, `geo bench`, `geo check`) on macOS & Linux (`darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`) via `optionalDependencies`. |
 | `@geometer/init` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/packages/init) | 1-command onboarding CLI (`npx @geometer/init`), MCP server wrapping (`geo mcp wrap`), `--from <review-bundle>` Charter import, and `guard` subcommands. |
 | `@geometer/contracts` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/typescript) | Zero-dependency `geo/2` canonical codecs, `intentId`, `SystemAssessment`, and `geometer.charter/1` parser/validator/digest passing the 5-way conformance vectors. |
 | `@geometer/guard-client` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/agent-sdk/guard-client) | Zero-dependency HTTP client for `geo-guard` (key rotation, `202 Held` polling, fail-closed `403`/`504`) plus Temporal TypeScript adapter (`createTemporalGuardInterceptor`, `awaitApprovalSignal`). |

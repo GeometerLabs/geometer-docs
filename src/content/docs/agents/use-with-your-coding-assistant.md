@@ -17,25 +17,29 @@ It exposes the same `setup_charter` prompt plus `charter_template`, `charter_val
 
 ## Add Geometer to your assistant {#add}
 
-Geometer runs on your computer and sends nothing anywhere. Adding it tells your assistant how to start it. Do this once. It is added for you, in every project, and nothing is written into your project.
+Geometer runs on your computer and sends nothing anywhere. With `@geometer/cli` on npm, you do **not** need to download or manage binaries manually — `npx -y @geometer/cli` fetches the native macOS or Linux binary automatically and starts the local MCP server. Do this once. It is added for you, in every project, and nothing is written into your project.
 
-For **Claude Code**, run this in a terminal (`geo mcp install --client claude-code` prints it with the right path for your computer):
+For **Claude Code**, run this in a terminal:
 
 ```sh
-claude mcp add --scope user geometer -- /path/to/geo mcp serve
+claude mcp add --scope user geometer -- npx -y @geometer/cli mcp serve
 ```
 
-For **Cursor**, add this under `mcpServers` in `~/.cursor/mcp.json` (`geo mcp install --client cursor` prints it, and `--write` adds it for you after you say yes, keeping what is already in the file):
+For **Cursor** or **VS Code**, add this under `mcpServers` in `~/.cursor/mcp.json` or your project `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "geometer": { "command": "/path/to/geo", "args": ["mcp", "serve"] }
+    "geometer": { "command": "npx", "args": ["-y", "@geometer/cli", "mcp", "serve"] }
   }
 }
 ```
 
-Restart the assistant. The path is where `geo` is installed on your computer, because an editor often does not see the same PATH as your terminal.
+Restart the assistant.
+
+:::tip[Global install or standalone binary]
+Prefer a pinned global install without `npx`? Run `npm install -g @geometer/cli` (which installs `geo` and `geo-verify` on your `PATH`), or install the standalone binary via `curl -fsSL https://geometer.dev/install.sh | sh` and run `geo mcp install --client claude-code` or `geo mcp install --client cursor --write`. On Windows, run inside **WSL2** or use the [Hosted Streamable HTTP MCP](#streamable-http) above.
+:::
 
 :::note[Which folder]
 Geometer checks the folder your assistant was started in. If your assistant works somewhere else, say so ("check the agent in ./my-agent") and it passes the folder along.
