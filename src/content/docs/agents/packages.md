@@ -3,7 +3,7 @@ title: "v0.2.0 packages & install reference"
 description: "The six public @geometer/* v0.2.0 npm packages, migration guide from unscoped geometerdb to @geometer/memory, companion Go and Python SDKs, and multi-arch geo-guard container details."
 ---
 
-Starting in `v0.2.0`, Geometer's public JavaScript and TypeScript ecosystem is consolidated into **six scoped `@geometer/*` packages**, each Apache-2.0 licensed and free of third-party runtime dependencies in its core modules.
+Starting in `v0.2.0`, Geometer's public JavaScript and TypeScript ecosystem is consolidated into **six scoped `@geometer/*` packages** published on npm under Apache-2.0, free of third-party runtime dependencies in their core modules. Legacy unscoped `geometerdb` (`0.1.0`) and `@geometer/geometerdb-cli-*` (`0.1.0`) packages are deprecated on npm and redirect users to `@geometer/memory`.
 
 ## The six public `@geometer/*` npm packages (`v0.2.0`) {#npm-packages}
 
