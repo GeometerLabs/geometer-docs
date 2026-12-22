@@ -84,6 +84,8 @@ The AWS, GCP, and Azure Terraform modules and Helm chart are validated offline (
 3. **Tests & Comparisons (`geo bench`)** — Side-by-side candidate vs. deterministic baseline runs displaying strictly raw counts, replayable witness IDs, exclusions, and all-in cost per confirmed completion.
 4. **Evidence, Privacy & Permissions** — Reconciled `geometer.envelope/1` evidence packs with in-workspace offline SHA-256 verification, Memory erasure receipts, Privacy mode receipts, per-workflow **Permission Worksheets** (`retention`, `replay`, `training`, `sharing` all initialized to `false` with zero cross-tenant pooling), one-click **Withdraw & Purge**, and an append-only hash-chained **Withdrawal & Deletion Audit Log**.
 
+`geo-workspace` also serves an authenticated, strictly read-only **Streamable HTTP MCP endpoint at `/mcp`** (using the same RBAC Bearer token, `viewer` role minimum, zero extra container cost) exposing `setup_charter`, `charter_template`, `charter_validate`, `charter_explain`, and read-only `workspace_workflows`, `workspace_approvals`, `workspace_benchmarks`, and `workspace_evidence` tools. Human approvals and permission grants can never be mutated over MCP.
+
 Start a local evaluation instance with four pre-seeded multi-domain workflows (`secops.alert-triage`, `payments.refund-agent`, `commerce.margin-guard`, `markets.order-guard`):
 
 ```sh

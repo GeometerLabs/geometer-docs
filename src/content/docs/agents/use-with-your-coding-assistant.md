@@ -5,6 +5,16 @@ description: "Add Geometer to Claude Code or Cursor, run the Charter-first Setup
 
 If you build your agent with Claude Code or Cursor, you can stay in the assistant. Start by authoring a valid `geometer.charter/1` file through the **Charter-first MCP Setup Wizard**, then say "check my agent with Geometer", get a short answer, fix the code together, and check the fix.
 
+## Zero-install Charter MCP (Streamable HTTP) {#streamable-http}
+
+Evaluating Geometer in **Claude.ai**, **ChatGPT**, or a browser AI client with no local CLI installed? Connect to Geometer's stateless, zero-data-retention Streamable HTTP MCP endpoint:
+
+```text
+https://mcp.geometer.dev/mcp
+```
+
+It exposes the same `setup_charter` prompt plus `charter_template`, `charter_validate`, and `charter_explain` (`readOnlyHint: true`, zero storage). Self-hosted deployments can run the same open-source Worker (`geometer-sdk/mcp-charter-worker/`) or use the authenticated read-only `/mcp` endpoint built directly into [Shared Customer Workspace (`geo-workspace`)](/agents/enterprise-vpc/#workspace).
+
 ## Add Geometer to your assistant {#add}
 
 Geometer runs on your computer and sends nothing anywhere. Adding it tells your assistant how to start it. Do this once. It is added for you, in every project, and nothing is written into your project.
