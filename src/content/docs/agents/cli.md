@@ -38,6 +38,59 @@ geo
 
 Prints a short status and the next step when the current folder is a project Geometer already knows. Otherwise it prints a short welcome with the ways to start: `geo practice` and `geo check`. It changes nothing and exits with 0. Run `geo --help` for the everyday commands and `geo help --all` for every command.
 
+## Charter, Bench, Review & Improve (`v0.2.0`) {#charter-bench}
+
+All commands in this group accept both YAML (`.geometer.yaml`, `.yaml`, `.yml`) and JSON (`.json`) `geometer.charter/1` files and run completely offline without Docker or `$GEO_HOME`.
+
+### geo charter validate {#geo-charter}
+
+```text
+geo charter validate <FILE>
+```
+
+Strictly validates a `geometer.charter/1` file and prints its target Assurance Level and canonical SHA-256 digest (matching the 5-way conformance vectors across Rust, Go, TypeScript, and Python).
+
+### geo check-level {#geo-check-level}
+
+```text
+geo check-level <FILE> [--proof <PROOF.json>] [--json]
+```
+
+Evaluates cumulative `G1`–`G4` standing honestly. Unexercised required faults, unknown observations, shadow-only guards, and unverified evidence packs are surfaced explicitly and never promoted to passing.
+
+### geo report {#geo-report}
+
+```text
+geo report <FILE> [--proof <PROOF.json>] --out <REVIEW.html>
+```
+
+Renders a self-contained single-page printable HTML executive review (zero external CSS, JS, or web fonts) showing `G1`–`G4` standing, honesty warnings, autonomy bounds, required faults, and explicit exclusions.
+
+### geo bench {#geo-bench}
+
+```text
+geo bench <CHARTER> --candidates <SPEC.yaml|json> [--out <DECISION-SHEET.html>] [--json]
+```
+
+Compares two or more candidate agent stacks (and deterministic non-AI baselines) against a Charter's required fault classes, computing raw outcome counts and all-in cost per confirmed completion without synthetic grades. Refuses to recommend candidates with rule violations, unknowns, or missing required faults. See [Compare candidates, export reviews and improve from incidents](/agents/bench-and-improve/#bench).
+
+### geo review export {#geo-review}
+
+```text
+geo review export <CHARTER> [--proof <PROOF.json>] [--bench <SPEC>] --out <DIR>
+```
+
+Exports a portable, SHA-256-manifested handoff directory containing canonical Charter JSON, digest, required faults, exclusions, executive review HTML, and optional comparative Decision Sheet for downstream `guard init --from` / `npx @geometer/init --from`. See [Export a portable review bundle](/agents/bench-and-improve/#review-export).
+
+### geo improve {#geo-improve}
+
+```text
+geo improve import --charter <CHARTER> --permission <PERM> --incident <INCIDENT> --out <DIR> [--now <ISO>] [--json]
+geo improve withdraw --permission <PERM> --regressions <DIR> --reason <TEXT> --out <RECEIPT.json> [--now <ISO>] [--json]
+```
+
+Converts authorized single-tenant incidents into isolated regression fixtures under explicit replay grants with append-only SHA-256 custody logs, and purges derived fixtures on withdrawal with a verifiable deletion receipt. Private by default; zero cross-tenant pooling. See [Permissioned incident-to-regression loop](/agents/bench-and-improve/#improve).
+
 ## Explore {#explore}
 
 ### geo check {#geo-check}
@@ -277,7 +330,7 @@ geo mcp record SERVER|--all [--for 10m] [--yes] [--list] [--delete ID] [--http B
 geo mcp twin SERVER|ID... [--name NAME] [--list]
 ```
 
-`geo mcp install` prints the line that adds Geometer to your coding assistant, for you and not for a project. With `--write` it adds it after you say yes (`--yes` skips the question). `geo mcp serve` is what the assistant starts; you do not run it yourself. `geo mcp wrap` puts a relay in front of the servers in your MCP configuration (a preview first; `geo mcp unwrap` restores the file exactly), `geo mcp mode` sets what the relay does, and `geo mcp tools` lists what each server offers. `geo mcp try` runs your own agent against a simulated service with a fault and says which rules held; with `--record-model`, `geo mcp try keep` turns the try into a check that `geo mcp try replay` runs again. `geo mcp record` writes a redacted record of a server's calls on this computer, after asking, and `geo mcp twin` learns a simulated copy of the service from it, for `geo mcp try --pack twin:NAME` and `geo check --pack twin:NAME`. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
+`geo mcp install` prints the line that adds Geometer to your coding assistant, for you and not for a project. With `--write` it adds it after you say yes (`--yes` skips the question). `geo mcp serve` is what the assistant starts (exposing the `setup_charter` prompt, `charter_template`, `charter_validate`, `charter_write`, and the six check/fix tools); you do not run it yourself. `geo mcp wrap` puts a relay in front of the servers in your MCP configuration (a preview first; `geo mcp unwrap` restores the file exactly), `geo mcp mode` sets what the relay does, and `geo mcp tools` lists what each server offers. `geo mcp try` runs your own agent against a simulated service with a fault and says which rules held; with `--record-model`, `geo mcp try keep` turns the try into a check that `geo mcp try replay` runs again. `geo mcp record` writes a redacted record of a server's calls on this computer, after asking, and `geo mcp twin` learns a simulated copy of the service from it, for `geo mcp try --pack twin:NAME` and `geo check --pack twin:NAME`. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 
 ### geo status {#geo-status}
 

@@ -84,6 +84,16 @@ geometer-memory start
 
 This sets up a workspace and opens the private workspace in your browser. Carry on with the [Quickstart](/memory/quickstart/).
 
+## TypeScript / Node.js SDK (`@geometer/memory` `0.2.0`) {#sdk}
+
+For application integration in Node.js 18+ or TypeScript, install the scoped Apache-2.0 SDK **`@geometer/memory`** (which replaces the legacy unscoped `geometerdb` `0.1.x` npm package while keeping all exports and the `geometerdb` CLI shim backwards-compatible):
+
+```bash
+npm install @geometer/memory
+```
+
+See [GeometerDB & SDK usage](/memory/geometerdb/) for migration notes and code examples.
+
 ## Free trial and licence {#licence}
 
 Geometer Memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many tenants, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.

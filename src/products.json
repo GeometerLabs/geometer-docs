@@ -21,16 +21,24 @@
           "href": "/agents/quickstart/"
         },
         {
+          "label": "Bench & improve",
+          "href": "/agents/bench-and-improve/"
+        },
+        {
+          "label": "Integrations",
+          "href": "/agents/integrations/"
+        },
+        {
+          "label": "Enterprise VPC",
+          "href": "/agents/enterprise-vpc/"
+        },
+        {
+          "label": "v0.2.0 Packages",
+          "href": "/agents/packages/"
+        },
+        {
           "label": "Agent templates",
           "href": "/agents/agent-templates/"
-        },
-        {
-          "label": "Set up a shop",
-          "href": "/agents/set-up-a-shop/"
-        },
-        {
-          "label": "Selling guides",
-          "href": "/agents/guides/"
         },
         {
           "label": "Verify records",
@@ -66,6 +74,7 @@
         {
           "label": "Deploy",
           "items": [
+            "agents/enterprise-vpc",
             "agents/deploy/digitalocean",
             "agents/deploy/aws-lightsail",
             "agents/deploy/google-cloud",
@@ -112,6 +121,8 @@
           "label": "Guides",
           "items": [
             "agents/check-your-agent",
+            "agents/bench-and-improve",
+            "agents/integrations",
             "agents/agent-checklist",
             "agents/fix-and-keep-a-check",
             "agents/use-with-your-coding-assistant",
@@ -126,6 +137,7 @@
         {
           "label": "Reference",
           "items": [
+            "agents/packages",
             "agents/guard-limits-spec",
             "agents/works-with",
             "agents/cli"

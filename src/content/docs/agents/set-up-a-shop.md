@@ -1,9 +1,9 @@
 ---
 title: "Set up a shop"
-description: "The panel's five setup steps for a shop, the languages, the limits in plain words, and who can widen a limit."
+description: "The 3-Screen Operator Quick Setup (six direct presets and collapsed Advanced drawer), the full five-step editor, languages, and plain-word limits."
 ---
 
-You set up a shop on a phone in five steps. Every limit is one plain sentence, and only a person can change one.
+You can set up a shop on a phone in **3 quick screens** using smart defaults, or open the full editor whenever you want every custom option. Every limit is one plain sentence, and only a person can change one.
 
 ## The panel {#panel}
 
@@ -21,7 +21,26 @@ An Operator sees only the shops they serve. A builder sees every shop on their s
 
 The first time an Operator or builder opens the panel (or whenever the terms update), it walks through five clear steps — **Welcome**, **Terms** (with a Save/Print download and a signed record saved locally — never blocking emergency stops, refunds, or cancellations), **Choose**, **Connect**, and **Finish**. After clicking **Ready to go live**, the Checks screen shows live activation status (**Live now** with shop URL, counter QR link, and a one-click **Run first customer check** link, or **Activation queued** with automatic refresh).
 
-## The five steps {#steps}
+## Quick Setup (3 Steps — default for Operators) {#quick-setup}
+
+New Shop opens directly on **Quick Setup (3 Steps)** (`/setup/quick`) with **six direct functional presets** upfront:
+
+- **Invoice Follow-Up** — Chase open B2B bills with owner-approved reminder batches and payment tracking.
+- **Repair & Alteration Job Card** — Track drop-offs, estimates, extra-part approvals, and pickup alerts.
+- **Enrolment & Access Desk** — Match paid learners against verified payments before sending class links.
+- **Bookings & Deposits** — Time slots, deposit protection, and cancellation rules.
+- **Bakery Orders** — Advance orders, deposit holds, and next-day batch sheets.
+- **Tuition Fees** — Monthly dues reminders that stop once payment is recorded.
+
+The three screens keep everyday onboarding short:
+
+1. **Step 1 — Job & basics:** Pick one of the 6 presets (smart defaults load automatically), enter Shop Name, Owner Phone/WhatsApp, Payment Method (instant UPI with zero gateway fee, or Razorpay), and 2–3 plain limits Guard enforces outside the AI.
+2. **Step 2 — WhatsApp & ping:** Launch immediately on **Web + UPI only** (shop web page + counter QR) or connect Gupshup self-serve / Meta Cloud API using the exact prefilled webhook URL and **Save & run test ping**.
+3. **Step 3 — Test & go live:** Review the **1 happy check + 1 blocked/held check** summary, run the automated test check, and click **Go live**.
+
+Custom character packs, voice tuning, per-shop monthly budget overrides, raw settings JSON previews, and the full multi-step editor live inside a **collapsed Advanced settings drawer** so they never clutter everyday setup.
+
+## The full five-step editor {#steps}
 
 Example: Glow Salon, a Bookings shop.
 

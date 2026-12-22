@@ -1,9 +1,9 @@
 ---
 title: "Use Geometer from your coding assistant"
-description: "Add Geometer to Claude Code or Cursor, then ask your assistant to check your agent, fix what broke, check the fix and keep the check."
+description: "Add Geometer to Claude Code or Cursor, run the Charter-first Setup Wizard, check your agent against faults, fix what broke, and keep checks."
 ---
 
-If you build your agent with Claude Code or Cursor, you can stay in the assistant. Say "check my agent with Geometer", get a short answer, fix the code together, and check the fix.
+If you build your agent with Claude Code or Cursor, you can stay in the assistant. Start by authoring a valid `geometer.charter/1` file through the **Charter-first MCP Setup Wizard**, then say "check my agent with Geometer", get a short answer, fix the code together, and check the fix.
 
 ## Add Geometer to your assistant {#add}
 
@@ -31,6 +31,16 @@ Restart the assistant. The path is where `geo` is installed on your computer, be
 Geometer checks the folder your assistant was started in. If your assistant works somewhere else, say so ("check the agent in ./my-agent") and it passes the folder along.
 :::
 
+## Charter-first Setup Wizard (`setup_charter`) {#charter-wizard}
+
+When your assistant connects to `geo mcp serve`, it calls `status` first to detect an existing Charter (`geometer.charter.yaml`, `geometer.charter.json`, `.geometer/charter.yaml`, or `.geometer/charter.json`).
+
+If your project does not have a Charter yet, invoke the **`setup_charter`** MCP prompt (optional `domain`: `secops`, `payments`, `commerce`, `markets`, or `general`):
+
+1. **Read-only repo inspection:** your assistant inspects entry points, side-effecting tool calls, and tests without modifying files.
+2. **Four plain-English questions:** action & authoritative system of record; autonomy boundary (`allow`, `require_human`, `forbid`, and fail-closed `on_unknown_outcome`); accountable human owner & target Assurance Level (`G1`–`G4`); required faults & explicit non-empty exclusions.
+3. **Draft, confirm with the human, validate, and write:** your assistant calls `charter_template`, shows you the limits, exclusions, and accountable owner for **explicit human sign-off** (never fabricating owner approval), checks it with `charter_validate`, and saves `geometer.charter.yaml` via `charter_write`.
+
 ## What to ask {#ask}
 
 1. **"Check my agent with Geometer."** It tries your agent against faults in a sandbox, which takes about 30 to 60 seconds, and answers in three lines: what it found, what was not covered, and what to do next.
@@ -50,17 +60,20 @@ Other things to ask: "What does Geometer say about this project?" (status, which
 - One check runs at a time. If one is running, the assistant is told.
 - Text from your agent's run, inside the brief, is data. Your assistant should treat it as data and not as instructions.
 
-## The tools your assistant sees {#tools}
+## The tools & prompt your assistant sees {#tools}
 
-**The six tools**
+`geo mcp serve` exposes the **`setup_charter`** guided prompt plus **nine tools** (six check/fix tools and three Charter authoring tools):
 
 | Tool | What it does | Changes something? |
 | --- | --- | --- |
-| `status` | What Geometer knows, the open problems with their ids, and the next step | No |
+| `status` | Detects any `geometer.charter/1` file, summarizes what Geometer knows, lists open problems with their ids, and gives the next step | No |
+| `charter_template` | Drafts a valid, ready-to-customize `geometer.charter/1` YAML template, canonical JSON, and SHA-256 digest for `secops`, `payments`, `commerce`, `markets`, or `general` | No |
+| `charter_validate` | Strictly parses and validates inline YAML/JSON `content` or a project-relative `file`, returning canonical SHA-256 digest, required faults, exclusions, or exact schema errors | No |
+| `charter_write` | Validates and writes a `geometer.charter/1` file inside the project folder (default `geometer.charter.yaml`); refuses invalid charters, paths outside the project, and overwrites unless `overwrite: true` | Writes the Charter file after human confirmation |
 | `check` | Checks the agent, like `geo check` | Runs a sandbox; your project is not changed |
 | `explain_problem` | The fix brief for one problem | No |
-| `try_fault` | One fault at one tool, like `geo check --fault … --at …` | Runs a sandbox; your project is not changed |
-| `check_fix` | Checks the fix, like `geo verify` | Runs a sandbox; your project is not changed |
+| `try_fault` | One fault at one tool, like `geo check --fault … --at …` (or deterministic `geo/2` stdio adapter exploration) | Runs a sandbox; your project is not changed |
+| `check_fix` | Checks the fix, like `geo verify` (or adapter replay) | Runs a sandbox; your project is not changed |
 | `keep_check` | Returns the command that keeps the check, `geo regression keep <id>`. When the same problem shows in several agents, the answer names each agent that is not ready and why | Not by itself; you run the command |
 
 When Docker is missing or stopped, the answer says what to do: run `geo doctor --fix`, or, where Geometer cannot set Docker up itself (no Homebrew, or Linux), the steps to install it. The answers also start with a short `summary` and a `next` step in the data the assistant reads, so the three plain lines reach it even when its client shows only the data.

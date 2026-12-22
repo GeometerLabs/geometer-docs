@@ -17,9 +17,23 @@ A **Charter** (`geometer.charter/1`) is a version-controlled YAML or JSON file c
 
 - **Accountable owner** — the role, approval system, and contact authorized to keep, narrow, or revoke automation authority.
 - **Action & system of record** — the exact target operation and the authoritative ledger or ticket system that settles what actually happened.
-- **Autonomy partition** — what the workflow may `allow` on its own, when it must `require_human` approval, and what is strictly `forbid` even with approval.
-- **Unknown-outcome policy (`on_unknown_outcome`)** — fail-closed behavior when a reply is lost or confirmation is delayed (`hold_for_human`, `deny`, `reconcile_first`, or `escalate_and_freeze`).
+- **Autonomy partition** — what the workflow may `allow` on its own, when it must `require_human` approval, and what is strictly `forbid`den even with approval.
+- **Unknown-outcome policy (`on_unknown_outcome`)** — fail-closed behavior when a reply is lost or confirmation is delayed (`hold_for_human`, `deny`, `reconcile_first`, or `escalate_and_freeze`). Blind retry is never valid.
 - **Coverage & exclusions** — the exact routes covered and an explicit, non-empty list of bypass paths or external dependencies outside the control boundary.
+
+### Charter-first MCP Setup Wizard (`geo mcp serve`) {#charter-wizard}
+
+The fastest way to draft and validate a Charter inside **Claude Code**, **Cursor**, or any MCP client is via `geo mcp serve` (shipped in `v0.2.0`):
+
+1. On connect, `status` checks for `geometer.charter.yaml`, `geometer.charter.json`, or `.geometer/charter.{yaml,json}`.
+2. If none exists, invoke the **`setup_charter`** MCP prompt: the assistant inspects your repo read-only, asks 4 plain-English questions, calls `charter_template` (`secops`, `payments`, `commerce`, `markets`, or `general`), confirms every boundary, exclusion, and accountable human owner with you, validates via `charter_validate`, and writes the file with `charter_write`.
+3. Human sign-off is never fabricated — `charter_write` rejects invalid charters, paths outside the project folder, and overwrites unless explicitly requested.
+
+See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard) for the full tool reference.
+
+### Five-way conformance parity (`charter/vectors.json`) {#conformance}
+
+`geometer-spec/charter/vectors.json` defines **5 positive and 11 negative normative test vectors** (covering unknown fields, empty exclusions, blind retry on unknown, missing G4 signing suite, and invalid ID grammar). Every conforming implementation — the spec Python validator, Rust `geo-charter`, Go `geocharter`, TypeScript `@geometer/contracts`, and Python `geometer_contracts` — accepts all positive vectors with byte-identical canonical SHA-256 digests and rejects every negative vector.
 
 ```yaml
 spec: geometer.charter/1
@@ -78,9 +92,10 @@ The standard stays small and independent; tooling layers around it in three ring
 
 | Ring | Role | Components & Documentation |
 | :--- | :--- | :--- |
-| **Ring 1 — Standard & Open Core** | Vendor-neutral specification, core CLI/engine, SDKs, and offline verifiers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Guard](/agents/guard/), [Verify records](/agents/verify-records/) |
+| **Ring 1 — Standard & Open Core** | Vendor-neutral specification, core CLI/engine, SDKs, and offline verifiers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Bench, Review & Improve](/agents/bench-and-improve/), [Orchestrator Integrations](/agents/integrations/), [v0.2.0 Packages](/agents/packages/), [Guard](/agents/guard/), [Verify records](/agents/verify-records/) |
 | **Ring 2 — Assurance Modules** | Optional state and privacy boundaries that plug into a Charter | [Geometer Memory](/memory/quickstart/) (bitemporal facts & erasure receipts), [Geometer Trust](/trust/) (Vault, Masked AI, Sealed AI) |
 | **Ring 3 — Domain Packs & Templates** | Pre-built rule sets, fault fixtures, and 16 open-source Apache-2.0 Agent Templates (`geometer-packs/templates/`) | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers), [Open-Source Agent Templates](/agents/templates/) |
+| **Commercial Operations** | Turnkey private-VPC runtime & Shared Customer Workspace | [Enterprise VPC & Workspace](/agents/enterprise-vpc/) |
 | **Standalone** | Independent specialist tool with its own buyer journey | [Geometer Quantum](/quantum/) (post-quantum cryptography inventory & migration reports) |
 
 ### Open-Source Agent Templates (`geometer-packs/templates/`) {#templates}

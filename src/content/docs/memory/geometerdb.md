@@ -3,7 +3,7 @@ title: "GeometerDB"
 description: "Run a guarded credit locally, compare permissions, test your own agent rules and verify signed receipts with GeometerDB."
 ---
 
-**Give AI agents memory they can safely act on.**
+**Give AI agents bounded memory they can act on with signed receipts.**
 
 Keep business rules separate from chat. Check what an agent can see and whether an action fits those rules. Get a signed record of what happened.
 
@@ -21,25 +21,29 @@ Open [the standalone playground](https://github.com/GeometerLabs/geometer-memory
 
 ## Install locally
 
-### PyPI, npm, GitHub Releases & container image (`v0.1.0`)
+### PyPI, `@geometer/memory` (`v0.2.0` npm), GitHub Releases & container image
 
-Prebuilt `v0.1.0` packages are live on [PyPI](https://pypi.org/project/geometerdb/), [npm](https://www.npmjs.com/package/geometerdb), [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases), and GitHub Container Registry (GHCR):
+In `v0.2.0`, the TypeScript/Node.js SDK moved from legacy unscoped `geometerdb` (`0.1.x`) to the scoped **`@geometer/memory`** package (keeping all exported symbols `GeometerDB`, `GeometerDBError`, `ToolAborted`, `ToolUncertain`, the `geometerdb` CLI shim, and `GEOMETERDB_BIN` backwards-compatible). Prebuilt binaries and Python wheels remain available on [PyPI](https://pypi.org/project/geometerdb/), [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases), and GitHub Container Registry (GHCR):
 
 ```sh
+# Node.js / TypeScript (v0.2.0 scoped SDK, zero runtime dependencies)
+npm install @geometer/memory
+
+# Migrating from legacy 0.1.x unscoped package:
+# npm uninstall geometerdb && npm install @geometer/memory
+# Replace `from "geometerdb"` with `from "@geometer/memory"`
+
 # Python (bundles the native geometerdb binary, zero third-party Python dependencies)
 pip install geometerdb
 
-# Node.js / TypeScript (bundles the native geometerdb binary and .d.mts types)
-npm install geometerdb
-
-# Run the demo, safety test suite, and local Studio
+# Run the demo, test suite, and local Studio
 geometerdb demo
 geometerdb test --template support
 geometerdb serve --demo
 ```
 
+- **npm (`@geometer/memory` `0.2.0`):** Zero-dependency ESM client with `.d.mts` TypeScript declarations, `geometer-memory` and backwards-compatible `geometerdb` CLI shims, replacing legacy unscoped `geometerdb`.
 - **PyPI (`geometerdb`):** Prebuilt platform wheels for macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) published via OIDC Trusted Publishing.
-- **npm (`geometerdb` + `@geometer/geometerdb-cli-*`):** Zero-dependency ESM client with `.d.mts` TypeScript declarations and platform-specific native CLI packages.
 - **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` and `geometerdb.rb` on [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases).
 - **Container image (GHCR):** Non-root image published at `ghcr.io/geometerlabs/geometerdb:v0.1.0`:
 
@@ -67,7 +71,7 @@ geometerdb serve --demo
 
 Open the private Studio link printed in your terminal. Choose **Lower the cap**, run the check and verify the signed receipt. Then try **Skip the recheck**. The older tool posts the credit, so the record needs review. Stop the server with Ctrl+C. Demo data disappears on exit.
 
-[Distribution and Docker](https://github.com/GeometerLabs/geometer-memory/blob/main/docs/distribution.md) · [Write your own safety tests](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/safety.md) · [Documentation](https://docs.geometer.dev/memory/geometerdb/)
+[Distribution and Docker](https://github.com/GeometerLabs/geometer-memory/blob/main/docs/distribution.md) · [Write your own rule checks](https://github.com/GeometerLabs/geometer-memory/blob/main/examples/safety.md) · [Documentation](https://docs.geometer.dev/memory/geometerdb/)
 
 ## Guard a tool
 
@@ -97,10 +101,10 @@ with GeometerDB.local() as db:
 
 ### JavaScript and TypeScript
 
-Install with `npm install geometerdb` (or import `./sdk/typescript/geometerdb.mjs` from a source checkout).
+Install with `npm install @geometer/memory` (replaces legacy `geometerdb` `0.1.x`; from a source checkout, import `./sdk/typescript/geometerdb.mjs`).
 
 ```js
-import { GeometerDB } from "geometerdb";
+import { GeometerDB } from "@geometer/memory";
 
 const db = await GeometerDB.local();
 try {
@@ -160,7 +164,7 @@ The HTTP server binds to loopback. Treat its private Studio URL like a password.
 
 Keep your application database and search stack. Use GeometerDB alongside them when a stale approval, wrong customer or disputed tool call matters. A receipt authenticates the signed record when verified with a trusted public key. It cannot independently establish what happened in another system or everything the model saw.
 
-GeometerDB includes the engine, local Studio, SDKs, CLI, local MCP, templates and safety checks. [Geometer Memory](https://memory.geometer.dev/) adds team identity, enterprise connectors, guided onboarding, operational administration and confidential deployment options.
+GeometerDB includes the engine, local Studio, SDKs, CLI, local MCP, templates and boundary checks. [Geometer Memory](https://memory.geometer.dev/) adds team identity, enterprise connectors, guided onboarding, operational administration and confidential deployment options.
 
 ## PostgreSQL TLS, pooling, multi-replica sync and key rotation
 
@@ -212,7 +216,7 @@ GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLa
   1. **Permissive-only Apache-2.0 engine:** All standalone GeometerDB crates, the `geometerdb` CLI (including local REST/Studio and stdio MCP), the zero-dependency Python and TypeScript clients, and the `geometerdb-verify` offline receipt checker are Apache-2.0 with strictly permissive dependencies (zero AGPL, GPL, LGPL, MPL, SSPL, or BSL/BUSL dependencies, enforced via `deny.toml`).
   2. **Enterprise layer in Geometer Memory:** Geometer Memory builds directly on GeometerDB to add the 5-step Guided Setup Wizard, full 5-mode Memory Visualiser and Quarantine Console, Remote OAuth 2.1 MCP server, SSO/OIDC + SCIM, SaaS and folder connectors, curated enterprise screening rulepacks, desktop packaging, and `trust-vault` / `trust-sealed` confidential privacy modes.
   3. **Open benchmark reproducibility:** Anyone can reproduce the SQLite WAL benchmark or measure live PostgreSQL 17 `FORCE ROW LEVEL SECURITY` latency on their own host via `geometerdb bench scoped-read --postgres-url <url>`, with open tracking in `bench/scoped-read/RESULTS.md`.
-  4. **Receipt honesty on every release:** Every receipt proves what GeometerDB / Geometer Memory signed as returned or recorded. It does *not* prove what else entered the agent's system prompt, online ledger completeness, signer-key revocation, or erasure of cold offline backups, and any downstream tool without conditional write checks records an explicit `committed_unconditional_warning` (or `awaiting_reconciliation` when an external commit raced past a stale local precondition).
+  4. **Receipt honesty on every release:** Every receipt establishes what GeometerDB / Geometer Memory signed as returned or recorded. It does *not* establish what else entered the agent's system prompt, online ledger completeness, signer-key revocation, or erasure of cold offline backups, and any downstream tool without conditional write checks records an explicit `committed_unconditional_warning` (or `awaiting_reconciliation` when an external commit raced past a stale local precondition).
 
 ## Related docs
 

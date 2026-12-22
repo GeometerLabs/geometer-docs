@@ -7,10 +7,11 @@ This page takes you through one full loop: check a project, understand a problem
 
 ## Before you start {#before}
 
-- Install Geometer. If Docker is not ready, Geometer offers to set it up where you are: the installer and the terminal commands (`geo doctor --fix`) show the exact commands and ask first. See [Install](/agents/install/).
-- If your agent uses MCP servers, run `npx @geometer/init` in its folder to wrap them with a preview first. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
+- Install Geometer. If Docker is not ready, Geometer offers to set it up where you are: the installer and the terminal commands (`geo doctor --fix`) show the exact commands and ask first. See [Install](/agents/install/) and [v0.2.0 Packages & install reference](/agents/packages/).
+- **Start with a Charter (`geometer.charter/1`):** In Claude Code or Cursor, connect `geo mcp serve` and run the `setup_charter` wizard (`charter_template` → human confirmation → `charter_validate` → `charter_write`), or validate an existing file offline with `geo charter validate geometer.charter.yaml`. See [Geometer Open Standard](/standard/#charter) and [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard).
+- If your agent uses MCP servers, run `npx @geometer/init` in its folder to wrap them with a preview first (or `npx @geometer/init --from ./review-bundle` to import a Workflow Review). See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/) and [Orchestrator-agnostic integrations](/agents/integrations/).
 - Have a project folder ready. If your project has an AI agent, it should be in a folder that holds files such as `package.json`, `pyproject.toml`, `go.mod` or `compose.yaml`.
-- Geometer reads the folder and does not change it. It writes into your project only when you keep a check, and then only under `.geometer/`.
+- Geometer reads the folder and does not change it. It writes into your project only when you explicitly confirm writing a Charter or keeping a check under `.geometer/`.
 
 ## Try the practice agent first {#open}
 
@@ -81,6 +82,8 @@ The sample refund agent has a known mistake. The practice check reaches every ru
 
 ## What next {#what-next}
 
+- [Compare candidates, export reviews and improve from incidents](/agents/bench-and-improve/) (`geo bench`, `geo review export`, and `geo improve`.)
+- [Orchestrator-agnostic integrations](/agents/integrations/) (Temporal, LangGraph, Google ADK, MCP Relay, and Unified Guard CLI.)
 - [Concepts](/agents/concepts/) (What a rule, a situation, a problem and a kept check are.)
 - [Watch with Guard](/agents/watch-with-guard/) (Record what Guard would stop before it stops anything.)
 - [Issue a certificate](/agents/issue-a-certificate/) (Share what was checked with a reviewer.)

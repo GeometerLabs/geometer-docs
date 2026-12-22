@@ -17,14 +17,17 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 4. **Run the install**, one of two ways:
 
    - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
-   - **Anywhere else**, log in as a normal user with `sudo` and run:
+   - **Anywhere else**, log in as a normal user with `sudo`, run the read-only pre-flight doctor (`--check`) first to verify OS/architecture, Docker Engine + Compose, Node.js 26+, disk, and ports without modifying the server, and then run the install:
 
      ```sh
      git clone --branch <release tag> https://github.com/GeometerLabs/geometer-packs.git ~/geometer/geometer-packs
+     bash ~/geometer/geometer-packs/install.sh --check
      bash ~/geometer/geometer-packs/install.sh --pairing-code-file <(printf '%s\n' '<your pairing code>')
      ```
 
-     The account page shows these two lines with your code already in them. It asks for your domain, says what it will do, and asks before it changes anything.
+     The account page shows the install lines with your code already in them. It asks for your domain, says what it will do, and asks before it changes anything.
+
+*Deploying for a mid-market or enterprise team inside a private cloud VPC with Docker Compose, Helm, or starter AWS/GCP/Azure Terraform templates and the Shared Customer Workspace? See [Enterprise VPC deployment & Shared Customer Workspace](/agents/enterprise-vpc/).*
 
 5. **Sign in.** Run `geometer invite builder` on the server for a one-time link to the panel. Its first run asks for the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
@@ -39,8 +42,8 @@ After the install, `geometer status`, `geometer logs`, `geometer invite builder`
 ## Connect AI tools, custom agents and company APIs {#connect-and-byo}
 
 - **One-command MCP connect (runs on your laptop):** Run `geometer connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to connect the shop's limited public MCP endpoint without exposing admin or provider keys. When run on a server or over SSH (`--server <folder>`), `connect` avoids editing the server's home folder and prints the copy-paste command for your laptop instead.
-- **Guard SDK for custom agents (`@geometer/guard-client`):** Custom agents can wrap `fetch` with `createGuardClient()`, which picks up rotated keys automatically, waits for human approvals when a call is held (`HTTP 202`), and stops cleanly on refusals (`403`) or uncertain outcomes (`504`).
-- **Company APIs and Approvals Inbox:** Point `openapi-to-spec.ts draft` at an OpenAPI `.yaml`/`.yml` or `.json` file, build a checked `accept.json` with `accept-draft.ts`, and run the local Approvals Inbox web UI (plus signed Slack or Teams notifications) so named approvers review and approve held calls in a browser instead of using `curl`.
+- **Orchestrator-agnostic SDKs & adapters (`v0.2.0`):** Connect custom agents and existing workflow engines with `@geometer/guard-client` (TypeScript client + Temporal adapter), `github.com/GeometerLabs/geometer-sdk/go/geotemporal` (Go Temporal adapter), `geometer-guard-client` (`orchestrators.py` for LangGraph & Google ADK), or `geo-mcp-relay`. See [Orchestrator-agnostic integrations](/agents/integrations/).
+- **Company APIs and Approvals Inbox:** Import a Workflow Review bundle with `npx @geometer/init --from ./review-bundle` or use the Unified Guard CLI (`node openapi-guard/cli.ts spec draft` / `approvals`) so named approvers review and approve held calls in a browser instead of using `curl`.
 
 ## Shops run on Go {#go}
 

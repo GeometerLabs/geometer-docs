@@ -77,5 +77,6 @@ An agent that ships its own Dockerfile or Compose file is run as it is. Geometer
 
 ## See also {#see-also}
 
+- [Orchestrator-agnostic integrations](/agents/integrations/) (Thin runtime Guard adapters for Temporal Go/TypeScript, LangGraph, Google ADK, and stdio MCP Relay.)
 - [Limits of this release](/agents/alpha-limits/) (What this release does not do yet.)
 - [Check your agent](/agents/check-your-agent/) (The steps for a first check.)

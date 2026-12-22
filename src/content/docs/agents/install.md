@@ -189,5 +189,7 @@ Geometer writes into your project only when you keep a check. See [Privacy and s
 
 ## Next {#next}
 
+- [v0.2.0 Packages & install reference](/agents/packages/) (The six `@geometer/*` npm packages, Go/Python SDKs, and multi-arch `ghcr.io/geometerlabs/geo-guard` image.)
+- [Enterprise VPC deployment & Shared Customer Workspace](/agents/enterprise-vpc/) (Private-VPC Docker Compose, Helm, starter Terraform templates, and `geo-workspace`.)
 - [Quickstart](/agents/quickstart/) (Run your first check.)
 - [Troubleshooting](/agents/troubleshooting/) (Docker not running, `geo` not found, a check that cannot start.)
