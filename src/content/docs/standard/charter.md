@@ -107,5 +107,6 @@ modules:
 
 Every conforming validator — Rust (`geo-charter` / `geo`), Go (`geocharter`), TypeScript (`@geometer/contracts`), Python (`geometer-contracts`), and the specification's reference validator — checks unknown fields strictly and hashes canonical UTF-8 sorted-key JSON to the exact same SHA-256 digest.
 
+- Read the [Charter Translation Guide (for AI & Teams)](/standard/charter-translation/) — the canonical Human ↔ Charter context guide for translating between plain business language and `geometer.charter/1`.
 - Read the full [Geometer Open Standard](/standard/) (`G1`–`G4` levels and Proof Envelopes).
 - Browse the JSON Schema, examples, and conformance vectors in [GeometerLabs/geometer-spec](https://github.com/GeometerLabs/geometer-spec) (Apache-2.0).
