@@ -11,9 +11,9 @@ The **Geometer Open Standard** (Apache-2.0, maintained in `geometer-spec`) defin
 
 Any engineering team, buyer, or independent reviewer can adopt the specification without proprietary tooling or vendor lock-in.
 
-## 1. Declare a Charter (`geometer.yaml`) {#charter}
+## 1. Declare a Charter (`geometer.charter/1`) {#charter}
 
-A **Charter** (`geometer.charter/1`) is a version-controlled YAML or JSON file committed beside the workflow it governs. Each Charter covers **one delegated action** that can change something the business cares about, and names:
+A **Charter** ([`geometer.charter/1`](/standard/charter/)) is a version-controlled YAML or JSON file committed beside the workflow it governs. Read the [plain-language Charter format guide](/standard/charter/) for a complete field-by-field walkthrough and copy-paste example. Each Charter covers **one delegated action** that can change something the business cares about, and names:
 
 - **Accountable owner** — the role, approval system, and contact authorized to keep, narrow, or revoke automation authority.
 - **Action & system of record** — the exact target operation and the authoritative ledger or ticket system that settles what actually happened.
