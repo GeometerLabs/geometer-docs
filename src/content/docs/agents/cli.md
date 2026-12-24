@@ -66,13 +66,30 @@ geo report <FILE> [--proof <PROOF.json>] --out <REVIEW.html>
 
 Renders a self-contained single-page printable HTML executive review (zero external CSS, JS, or web fonts) showing `G1`–`G4` standing, honesty warnings, autonomy bounds, required faults, and explicit exclusions.
 
+### geo demo {#geo-demo}
+
+```text
+geo demo [--pack devfactory|secops|payments|commerce|markets] [--out DIR] [--json]
+```
+
+Runs a zero-key 20-second local demo showing `geometer.charter/1` validation, Play Mode fault simulation, Guard decisions, and an offline printable HTML review report (`geometer-demo-report.html`). Appends the deterministic baseline run to `model-benchmarks.jsonl`. See [20-second zero-key demo](/agents/quickstart/#zero-key-demo).
+
+### geo studio {#geo-studio}
+
+```text
+geo studio [PATH] [--charter FILE] [--port 8090] [--no-open]
+```
+
+Launches the local Apache-2.0 **Geometer Studio** control deck on `127.0.0.1` (strict CSP, zero cloud login) for visual Charter Blueprint editing, Play Mode chaos simulation, plug-and-play multi-model auto-benchmarking, Live Guard & Approvals preview, and offline Proof export. See [Local Geometer Studio](/agents/quickstart/#geometer-studio).
+
 ### geo bench {#geo-bench}
 
 ```text
 geo bench <CHARTER> --candidates <SPEC.yaml|json> [--out <DECISION-SHEET.html>] [--json]
+geo bench <CHARTER> --model <MODEL_SPEC> [--model <MODEL_SPEC> ...] [--allow-hosted-model] [--max-cost-usd-micros N] [--out <DECISION-SHEET.html>] [--json]
 ```
 
-Compares two or more candidate agent stacks (and deterministic non-AI baselines) against a Charter's required fault classes, computing raw outcome counts and all-in cost per confirmed completion without synthetic grades. Refuses to recommend candidates with rule violations, unknowns, or missing required faults. See [Compare candidates, export reviews and improve from incidents](/agents/bench-and-improve/#bench).
+Compares two or more candidate agent stacks (offline via `--candidates`) or one or more plugged-in models live (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`) alongside a deterministic non-AI baseline against a Charter's required fault classes, computing raw outcome counts and all-in cost per confirmed completion without synthetic grades. Automatically records runs to `model-benchmarks.jsonl`. Refuses to recommend candidates with rule violations, unknowns, or missing required faults. See [Compare candidates, auto-benchmark models, export reviews and improve from incidents](/agents/bench-and-improve/#bench).
 
 ### geo review export {#geo-review}
 
@@ -361,6 +378,8 @@ Model help: which model, if any, suggests rules and which one a model-change che
 | `forget HOST [--scope S] [--key]` | Takes back the agreement that code goes to a provider and, with `--key`, the stored key. |
 | `price` | Records a hosted model's price per million tokens so a money limit can bound it. |
 | `setup-local [--model NAME]` | Gets the free local model: finds your Ollama, or downloads the pinned official release into Geometer's home, checks memory and disk, then downloads `qwen3:8b` with progress. Stop with Ctrl-C: it continues where it stopped. |
+| `providers [--json]` | Lists all built-in plug-and-play open-weight, proprietary, cloud enterprise, and local model providers along with local credential and consent readiness (never prints secrets). |
+| `stats [--json]` | Prints aggregated exact raw counts, latency, and observed USD cost per confirmed completion from the local Automatic Model Performance Ledger (`model-benchmarks.jsonl`). |
 
 ### geo doctor {#geo-doctor}
 

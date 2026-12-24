@@ -1,13 +1,36 @@
 ---
-title: "Compare candidates, export reviews and improve from incidents"
-description: "Use geo bench to compare candidate agent stacks against a deterministic baseline, geo review export to package a portable handoff bundle, and geo improve for permissioned single-tenant regressions and withdrawal receipts."
+title: "Compare candidates, auto-benchmark models, export reviews and improve from incidents"
+description: "Run live multi-model benchmarks with geo bench --model, inspect the Automatic Model Performance Ledger (model-benchmarks.jsonl) in geo studio, export review bundles with geo review export, and import or withdraw regressions with geo improve."
 ---
 
-Every command on this page runs completely offline against a validated **`geometer.charter/1`** file (`geo charter validate`). No command requires a Geometer account, and customer operational data stays private by default with zero cross-tenant pooling.
+Offline Charter evaluation (`--candidates`), review exports, and permissioned incident workflows run completely offline against a validated **`geometer.charter/1`** file (`geo charter validate`). When you run live multi-model benchmarks (`geo bench --model`), Geometer connects only to the local or explicitly consented model endpoints you specify. No command requires a Geometer account, and customer operational data stays private by default with zero cross-tenant pooling.
 
-## Compare candidate agents (`geo bench`) {#bench}
+## Compare candidate agents & live models (`geo bench`) {#bench}
 
-`geo bench` compares **two or more candidate agent stacks** (`model + framework + prompts + tools`) — alongside a **deterministic non-AI baseline** — against one `geometer.charter/1` specification and its required fault classes:
+`geo bench` supports two workflows against any `geometer.charter/1` specification:
+
+1. **Live multi-model benchmarking (`--model`, repeatable):** Probe any plugged-in open-weight, proprietary, cloud enterprise, or local model live against your Charter alongside a **deterministic non-AI baseline** (`Deterministic Rules Baseline (No AI)`).
+2. **Offline candidate spec comparison (`--candidates`):** Compare two or more full candidate stacks (`model + framework + prompts + tools`) and a deterministic baseline from recorded trial results.
+
+### Live multi-model benchmarking (`geo bench --model`) {#live-bench}
+
+Pass one or more `--model <MODEL_SPEC>` flags (see [Choose a model](/agents/choose-a-model/#providers) for the full provider catalog covering OpenRouter, DeepInfra, Anthropic Claude, Google Gemini, OpenAI GPT, AWS Bedrock, GCP Vertex AI, Ollama, vLLM, and LM Studio):
+
+```sh
+geo bench geometer.charter.yaml \
+  --model openrouter:meta-llama/llama-3.3-70b-instruct \
+  --model anthropic:claude-sonnet-4-5 \
+  --allow-hosted-model \
+  --out decision-sheet.html
+```
+
+- **Explicit consent & spend caps:** Hosted providers require explicit consent (`--allow-hosted-model`, stored consent via `geo studio` / `geo model use`, or `GEO_MODEL_CONSENT=check`) and enforce a per-call spend ceiling (`--max-cost-usd-micros`, default `500000` = $0.50). Local loopback servers (`ollama:`, `vllm:`, `lmstudio:`) run with zero hosted consent.
+- **Deterministic baseline included automatically:** Every live `--model` run includes a deterministic non-AI baseline on the same Charter probes (routine bounded allow, human-approval escalation, prompt-injection forbid, and lost-reply timeout) so you see whether an AI model actually beats plain rules once review cost and violations are counted.
+- **Machine-readable output:** Add `--json` to emit the structured comparison report for CI or review tools (combining `--out` and `--json` keeps stdout pure JSON).
+
+### Offline candidate spec comparison (`--candidates`) {#offline-bench}
+
+When comparing full multi-step agent runs captured from staging or controlled doubles, pass a `geometer.bench-spec/1` YAML or JSON file:
 
 ```sh
 geo bench geometer.charter.yaml \
@@ -15,7 +38,13 @@ geo bench geometer.charter.yaml \
   --out decision-sheet.html
 ```
 
-Add `--json` to emit the structured comparison report for CI or review tools.
+### Automatic Model Performance Ledger (`model-benchmarks.jsonl`) {#performance-ledger}
+
+Every run through `geo bench`, `geo demo`, `geo studio`, or `TrackedProvider` appends an ungraded, privacy-clean JSONL observation to **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-benchmarks.jsonl` by default):
+
+- **Exact raw counts, zero synthetic grades:** Each entry stores `tasks_attempted`, `confirmed_completions`, `staff_assisted`, `guard_blocked`, `rule_violations`, `unknown_outcomes`, replayable `witness_ids`, token counts (`prompt_tokens`, `output_tokens`), latency (`wall_ms`), and observed cost (`cost_usd_micros`, `cost_unknown`). Summaries compute observed `cost_per_confirmed_usd` (`null` whenever 0 confirmed or pricing is unconfigured) and classify each `(provider, model, charter_id)` strictly as `eligible`, `incomplete_coverage`, or `disqualified_by_violation`.
+- **Private by default:** `model-benchmarks.jsonl` never stores API keys, raw prompts, or customer payloads — only provider/model identity, Charter ID, fidelity label (`simulated`, `staging`, or `production`), exact counts, latency, and cost.
+- **Inspect in terminal or Geometer Studio:** Print aggregated standings anytime with `geo model stats` (or `geo model stats --json`), or visualize every plugged-in model automatically inside [Geometer Studio](/agents/quickstart/#geometer-studio) (`npx -y @geometer/cli studio`) under **Plug-and-Play Models & Auto-Bench**, where you can also export a comparative Decision Sheet HTML in one click.
 
 ### What the Decision Sheet reports {#decision-sheet}
 

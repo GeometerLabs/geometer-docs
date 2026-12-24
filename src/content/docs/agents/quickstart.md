@@ -1,13 +1,57 @@
 ---
 title: "Quickstart"
-description: "Check a project, read the problem, replay it, check your fix, keep the check and run it again in CI."
+description: "Run the 20-second zero-key demo, launch local Geometer Studio, or check a project, replay a problem, verify your fix, and keep the check in CI."
 ---
 
-This page takes you through one full loop: check a project, understand a problem, fix it, keep the check and run it from the command line. The first check spends most of its time on downloads.
+Start in 20 seconds with zero API keys and zero Docker via `geo demo`, open the local visual **Geometer Studio** workbench (`geo studio`), or walk through the full container-backed project check, replay, fix, and CI loop below.
 
-## Before you start {#before}
+## 20-second zero-key demo (`geo demo`) {#zero-key-demo}
 
-- Install Geometer. If Docker is not ready, Geometer offers to set it up where you are: the installer and the terminal commands (`geo doctor --fix`) show the exact commands and ask first. See [Install](/agents/install/) and [v0.2.0 Packages & install reference](/agents/packages/).
+See Trustworthy Automation in action — Charter validation, deterministic Play Mode fault simulation, enforceable Guard decisions, and a printable offline review report — with zero API keys, zero Docker, and zero cloud accounts:
+
+```sh
+# Default: AI Software Factory release guard (packs/devfactory)
+npx -y @geometer/cli demo --pack devfactory
+
+# Or try bounded business operations & security presets:
+npx -y @geometer/cli demo --pack payments
+npx -y @geometer/cli demo --pack secops
+```
+
+Supported `--pack` presets are `devfactory`, `payments`, `secops`, `commerce`, and `markets`. Add `--out <DIR>` to choose where artifacts are written (default `.geometer/demo/`) or `--json` for structured output.
+
+In one run, `geo demo`:
+
+1. Loads and validates the preset `geometer.charter/1` specification (for example the [Software Factory Release Guard](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/devfactory)) and computes its canonical SHA-256 digest.
+2. Runs five Play Mode fault scenarios (`routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response`, and `handoff`), printing exact `ALLOW`, `HOLD FOR HUMAN`, and `BLOCKED` decisions with call-bound payload hashes.
+3. Writes `geometer.charter.yaml` and a self-contained offline HTML report (`geometer-demo-report.html`) and records the deterministic baseline run in your local Automatic Model Performance Ledger (`model-benchmarks.jsonl`).
+
+## Local Geometer Studio (`geo studio`) {#geometer-studio}
+
+Launch the Apache-2.0 single-binary **Geometer Studio** control deck locally on `127.0.0.1` (strict Content Security Policy, zero external CDNs, zero cloud login):
+
+```sh
+npx -y @geometer/cli studio
+```
+
+Pass an optional project path, `--charter <FILE>`, `--port <PORT>` (default `8090`), or `--no-open` to keep the browser closed. Studio auto-detects any existing `geometer.yaml` / `geometer.charter.yaml` in your project folder (or starts with the Software Factory preset) and gives you six focused views:
+
+- **Control Deck:** Charter digest, target `G1`–`G4` standing, exact raw run counts, workflow switcher, and instant Guard action probe bar.
+- **Charter Blueprint:** Edit, validate, and save `geometer.yaml` with accountable human owner, autonomy boundaries (`allow`, `require_human`, `forbid`, `on_unknown_outcome`), and explicit exclusions.
+- **Play Mode Chaos Lab:** Toggle fault classes (lost API replies, concurrent duplicates, prompt-injection overrides, high-impact escalations) and watch deterministic Guard containment step by step.
+- **Plug-and-Play Models & Auto-Bench:** Connect open-weight, proprietary, cloud enterprise, or local models (keys stored locally in macOS Keychain or a `0600` file, never echoed over HTTP), benchmark live or simulated against your Charter, and compare exact raw counts and cost per confirmed completion in `model-benchmarks.jsonl`. See [Choose a model](/agents/choose-a-model/) and [Compare candidates & auto-benchmark models](/agents/bench-and-improve/).
+- **Live Guard & Approvals:** Test arbitrary proposed actions against your Charter and approve or deny held calls bound to exact SHA-256 `bound_payload_hash` digests.
+- **G1–G4 Proof & Export:** Download offline printable executive review (`geometer-review.html`) and comparative model Decision Sheet (`bench.html`) reports.
+
+:::note[Control deck, not a drag-and-drop workflow builder]
+Geometer Studio authors enforceable boundaries, fault simulations, model benchmarks, approvals, and independently verifiable proof exports around whatever coding assistant, orchestrator, or agent stack you already run.
+:::
+
+## Full project check loop: before you start {#before}
+
+When you are ready to run container-backed checks against your own project repository, follow this full loop: check a project, understand a problem, fix it, keep the check, and run it in CI. The first container check spends most of its time on image downloads.
+
+- Install Geometer (or invoke via `npx -y @geometer/cli`). If Docker is not ready, Geometer offers to set it up where you are: the installer and the terminal commands (`geo doctor --fix`) show the exact commands and ask first. See [Install](/agents/install/) and [v0.2.0 Packages & install reference](/agents/packages/).
 - **Start with a Charter (`geometer.charter/1`):** In Claude Code or Cursor, connect `geo mcp serve` and run the `setup_charter` wizard (`charter_template` → human confirmation → `charter_validate` → `charter_write`), or validate an existing file offline with `geo charter validate geometer.charter.yaml`. See [Geometer Open Standard](/standard/#charter) and [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard).
 - If your agent uses MCP servers, run `npx @geometer/init` in its folder to wrap them with a preview first (or `npx @geometer/init --from ./review-bundle` to import a Workflow Review). See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/) and [Orchestrator-agnostic integrations](/agents/integrations/).
 - Have a project folder ready. If your project has an AI agent, it should be in a folder that holds files such as `package.json`, `pyproject.toml`, `go.mod` or `compose.yaml`.

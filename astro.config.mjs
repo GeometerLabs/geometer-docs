@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Geometer docs",
-      description: "Documentation for Geometer Agents (build, run and check AI agents for shops), Geometer Trust (private data and AI chats for your app), Geometer Markets (order limits, static IPv6, strategy framework and signed records for trading bots) and Geometer Memory (guarded, bitemporal enterprise memory with signed receipts).",
+      description: "Trustworthy Automation documentation for Geometer Agents (bounded AI Software Factories and business operations, Geometer Studio, and plug-and-play model benchmarking), Geometer Trust (private data and AI chats for your app), Geometer Markets (order limits, static IPv6, strategy framework, and signed records for automated trading programs), and Geometer Memory (guarded, bitemporal enterprise memory with signed receipts).",
       logo: { src: "./src/assets/logo.svg", alt: "Geometer" },
       favicon: "/favicon.svg",
       defaultLocale: "root",
