@@ -14,8 +14,8 @@ For Operators who run Geometer's templates on Geometer's servers. AI is included
 | Plan | Price | For | Messages included |
 | --- | --- | --- | --- |
 | Basic | {{plan.basic.fee}} | One template, for bookings or reminders. It keeps to the shop's prices. No money moves | {{plan.basic.allowance}} |
-| Business | {{plan.business.fee}} | Adds deposits, refunds, fees and orders, with the owner's OK above the limit, and the monthly report. Up to {{plan.business.parts}} templates at one shop | {{plan.business.allowance}} |
-| Operations | {{plan.operations.fee}} | One shop with more than {{plan.business.parts}} templates, a shop with branches, or one that's usually above {{plan.business.allowance}} messages | {{plan.operations.allowance}} |
+| Business | {{plan.business.fee}} | Adds deposits, refunds, fees and orders, with the owner's approval above the limit, and the monthly report. As many templates as the shop needs, and they share its messages | {{plan.business.allowance}} |
+| Operations | {{plan.operations.fee}} | A business with several branches, or a shop that's usually above {{plan.business.allowance}} messages | {{plan.operations.allowance}} |
 
 A message is one customer message the agent handles. Bookings with deposits, Fees and Orders are Business. A shop with no money moving is Basic. Each branch is its own shop. The Operator sets the price they charge the shop.
 
@@ -59,7 +59,7 @@ A builder looks after three client businesses. One of them, a salon, runs two ag
 
 ## Good to know {#notes}
 
-- One shop can run several template parts on its one WhatsApp number. The higher plans are for that.
+- One shop can run several template parts on its one WhatsApp number on Business or Operations. Basic is for one.
 - The prices are Geometer's price to the Operator or builder, before GST.
 - There's no discount on either list. The first {{innovator.places}} builders and Operators with a shop live get the Innovator badge and a vote on the next ready-made template.
 - Any change to these prices is shown on the pricing page before it applies to anyone.
