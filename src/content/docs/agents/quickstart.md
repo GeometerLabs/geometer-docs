@@ -29,16 +29,16 @@ Choose an example that is close to your work.
 | An online store | `--pack commerce` |
 | Trading | `--pack markets` |
 
-The demo writes two files to the folder `.geometer/demo/`. `geometer.charter.yaml` holds the rules that it used. `geometer-demo-report.html` is a report that you can open in your browser or print.
+The demo writes two files to the folder `.geometer/demo/`. `geometer-demo-report.html` shows the rules and the tests on one page, for the person who approves them. Open it in your browser, or print it. [Read a report](/agents/read-a-report/) explains each part. `geometer.charter.yaml` holds the rules, and you can change them there.
 
 <details>
 <summary>What happens inside the demo</summary>
 
 1. `geo demo` reads the rules of the example you chose, in the [Charter format](/standard/charter/), checks them and computes their SHA-256 digest.
-2. It runs the five situations `routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response` and `handoff`. For each one it prints `ALLOW`, `HOLD FOR HUMAN` or `BLOCKED`, with the hash of the exact action.
+2. It runs the five situations `routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response` and `handoff`. For each one it prints the outcome and the reason. With `--json` the outcome is `ALLOW`, `HOLD_FOR_HUMAN` or `BLOCKED`, and you also get the hash of the exact action.
 3. It writes the two files, and adds the run to `model-benchmarks.jsonl` on your computer, so you can compare an AI model with it later.
 
-`--out <DIR>` writes the files to another folder. `--json` prints output for another program.
+`--out <DIR>` writes the files to another folder.
 
 </details>
 

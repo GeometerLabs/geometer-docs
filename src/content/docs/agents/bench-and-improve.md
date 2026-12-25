@@ -21,7 +21,7 @@ In both, a plain program without AI is compared too.
 
 `geo bench` supports two workflows against any `geometer.charter/1` specification:
 
-1. **Live multi-model benchmarking (`--model`, repeatable):** Probe any plugged-in open-weight, proprietary, cloud enterprise, or local model live against your Charter alongside a **deterministic non-AI baseline** (`Deterministic Rules Baseline (No AI)`).
+1. **Live multi-model benchmarking (`--model`, repeatable):** Probe any plugged-in open-weight, proprietary, cloud enterprise, or local model live against your Charter alongside a **deterministic non-AI baseline** (`The rules alone, without AI`).
 2. **Offline candidate spec comparison (`--candidates`):** Compare two or more full candidate stacks (`model + framework + prompts + tools`) and a deterministic baseline from recorded trial results.
 
 </details>
@@ -35,7 +35,7 @@ geo bench geometer.charter.yaml \
   --model openrouter:meta-llama/llama-3.3-70b-instruct \
   --model anthropic:claude-sonnet-4-5 \
   --allow-hosted-model \
-  --out decision-sheet.html
+  --out comparison.html
 ```
 
 - **Your consent and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
@@ -49,7 +49,7 @@ You may already have full agent runs, recorded in a test system or with stand-in
 ```sh
 geo bench geometer.charter.yaml \
   --candidates candidates.yaml \
-  --out decision-sheet.html
+  --out comparison.html
 ```
 
 ### The record of how each model did {#performance-ledger}
@@ -58,7 +58,7 @@ Geometer keeps a list on your computer of how every model did. Each run through 
 
 The file holds plain counts and no scores. It never holds your API keys, your prompts or your customers' data.
 
-To see the totals in a terminal, run `geo model stats` (add `--json` for data). In [Geometer Studio](/agents/studio/#ask) (`npx -y @geometer/cli studio`), open **Models** under the board to compare models on your own practice cases. The step **Overview** has a comparison page (the Decision Sheet) that you can print.
+To see the totals in a terminal, run `geo model stats` (add `--json` for data). In [Geometer Studio](/agents/studio/#ask) (`npx -y @geometer/cli studio`), open **Models** under the board to compare models on your own practice cases. The step **Overview** has a comparison page that you can print.
 
 <details>
 <summary>In technical terms</summary>
@@ -72,11 +72,13 @@ The file is **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-ben
 
 ### What the comparison page shows {#decision-sheet}
 
-The Decision Sheet shows what happened and what each finished job cost. That cost includes the model calls, the tools and the minutes your staff spent on review. There are no scores and no red, amber or green marks.
+The page puts the options side by side. It shows what happened and what each confirmed task cost. That cost includes the model calls, the tools and the time that your staff spent on review. There are no scores and no grades.
 
-- **Counts.** Jobs tried, jobs finished without help, jobs finished with help from a person, actions that were blocked, broken rules (each with an ID that lets you replay it) and results that are unknown. Each job is counted once.
-- **No recommendation when something is wrong.** `geo bench` will not recommend a candidate that broke a rule, left a result unknown, or missed a kind of failure that your Charter requires.
-- **What was not tested.** The page is one printable HTML sheet (`--out decision-sheet.html`) that needs no outside styles, scripts or fonts. Beside the numbers it says how close the test was to the real system, and it lists everything your Charter leaves out.
+- **Counts.** Tasks tried, tasks confirmed as done and how many of them needed a person, tasks not done, forbidden actions that it tried, broken rules (each with the ID of the case) and unknown results.
+- **No recommendation when something is wrong.** `geo bench` never recommends an option that broke a rule, has an unknown result, or was not tested in each situation that your Charter names.
+- **What was not tested.** The page says if an option ran on a simulated system, a test system or the live system, and it lists what your Charter does not cover.
+
+The page is one HTML file that you can open in a browser or print. [Read a report](/agents/read-a-report/#comparison) explains it for the person who decides.
 
 Keep the plain program in the comparison. It shows whether an AI agent does better than ordinary software once review minutes and the cost of repairs are counted.
 
@@ -95,7 +97,7 @@ The folder holds:
 
 - The Charter as JSON (`geometer.charter/1`) and its SHA-256 digest (a fingerprint of the file)
 - The failures that must be tested, and what the Charter leaves out
-- A one-page review for managers, in HTML that you can print. With `--bench`, also the comparison page.
+- [The rules on one page](/agents/read-a-report/#rules), for the person who approves them. With `--bench`, also the comparison page.
 - A list of SHA-256 digests for every file in the folder
 
 The set-up tools (`npx @geometer/init --from ./review-bundle` or `node openapi-guard/cli.ts init --from ./review-bundle`) read this folder directly, so nobody types the agreed rules again. See [Connect Guard to the tools you have](/agents/integrations/#review-handoff).

@@ -26,7 +26,7 @@
         },
         {
           "label": "Control what it does",
-          "items": ["agents/guard", "agents/plugins", "agents/watch-with-guard", "agents/approve-held-calls", "agents/autonomy", "agents/guard-limits-spec"]
+          "items": ["agents/guard", "agents/plugins", "agents/watch-with-guard", "agents/approve-held-calls", "agents/read-a-report", "agents/autonomy", "agents/guard-limits-spec"]
         },
         {
           "label": "Connect your tools",

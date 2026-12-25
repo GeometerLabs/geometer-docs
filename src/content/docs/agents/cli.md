@@ -58,15 +58,15 @@ Checks a `geometer.charter/1` file strictly. It prints the level you aim for and
 geo check-level <FILE> [--proof <PROOF.json>] [--json]
 ```
 
-Says which level, `G1` to `G4`, the job has reached. A required failure that was never tried, an unknown result, a Guard that only watches and a record that was not checked are all shown, and none counts as a pass.
+Says how far the rules are checked, from level `G1` (written down) to `G4` (compared with your own records). It names what is not tested yet and what the next level needs. An unknown result, a Guard that only watches and a record that was not checked never count as a pass.
 
 ### geo report {#geo-report}
 
 ```text
-geo report <FILE> [--proof <PROOF.json>] --out <REVIEW.html>
+geo report <FILE> [--proof <PROOF.json>] --out <PAGE.html>
 ```
 
-Writes a one-page review for a manager, as an HTML file you can print. It needs no outside styles, scripts or fonts. It shows the level, warnings, what AI may do, the failures that must be tested and what is left out.
+Puts the rules on one page, for the person who approves them. It is one HTML file that you can open in a browser or print, without scripts and without anything from outside. It shows what goes ahead, what needs approval, what is blocked, what was tested and what the rules do not cover. See [Read a report](/agents/read-a-report/).
 
 ### geo demo {#geo-demo}
 
@@ -74,7 +74,7 @@ Writes a one-page review for a manager, as an HTML file you can print. It needs 
 geo demo [--pack devfactory|secops|payments|commerce|markets] [--out DIR] [--json]
 ```
 
-Runs a demo of about 20 seconds on your computer, with no keys. It shows the Charter check, Play Mode (things going wrong on purpose), Guard's decisions and a printable HTML review report that works offline (`geometer-demo-report.html`). It adds the run of the plain program without AI to `model-benchmarks.jsonl`. See [20-second zero-key demo](/agents/quickstart/#zero-key-demo).
+Tries five situations on a simulated system, with no keys and no AI model. For each one it shows if the action goes ahead, needs approval or is blocked. It writes the rules (`geometer.charter.yaml`) and a report that you can print (`geometer-demo-report.html`), and it adds one line to `model-benchmarks.jsonl`. See [Run the demo](/agents/quickstart/#zero-key-demo).
 
 ### geo studio {#geo-studio}
 
@@ -87,11 +87,11 @@ Opens **Geometer Studio**, an open-source (Apache-2.0) page on your own computer
 ### geo bench {#geo-bench}
 
 ```text
-geo bench <CHARTER> --candidates <SPEC.yaml|json> [--out <DECISION-SHEET.html>] [--json]
-geo bench <CHARTER> --model <MODEL_SPEC> [--model <MODEL_SPEC> ...] [--allow-hosted-model] [--max-cost-usd-micros N] [--out <DECISION-SHEET.html>] [--json]
+geo bench <CHARTER> --candidates <SPEC.yaml|json> [--out <PAGE.html>] [--json]
+geo bench <CHARTER> --model <MODEL_SPEC> [--model <MODEL_SPEC> ...] [--allow-hosted-model] [--max-cost-usd-micros N] [--out <PAGE.html>] [--json]
 ```
 
-Compares AI models or whole agents against your Charter, beside a plain program without AI. Use `--candidates` for recorded results (offline), or `--model` for live models (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`). It gives counts and the full cost of each finished job, with no scores, and records each run in `model-benchmarks.jsonl`. It will not recommend a candidate that broke a rule, left a result unknown or missed a required failure. See [Compare AI models on your own work](/agents/bench-and-improve/#bench).
+Compares AI models or whole agents against your Charter, beside a plain program without AI. Use `--candidates` for recorded results (offline), or `--model` for live models (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`). It gives counts and the full cost of each confirmed task, with no scores, and records each run in `model-benchmarks.jsonl`. It never recommends an option that broke a rule, has an unknown result or was not tested in each situation that the rules name. See [Compare AI models on your own work](/agents/bench-and-improve/#bench).
 
 ### geo review export {#geo-review}
 
