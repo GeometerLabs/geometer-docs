@@ -38,7 +38,7 @@ Pick the pattern that matches how your (or your client's) AI agent reaches exter
 | **3** | **Thin SDK Wrapper** | Team runs Temporal, LangGraph, Google ADK, or custom TypeScript / Python / Go code | **~3 lines** per side effect | Wrap side-effecting tool functions with `@geometer/guard-client`, `geometer-guard-client`, or `geotemporal`. `202 Held` pauses the workflow cleanly until a human approves that exact SHA-256 payload digest. |
 
 :::tip[Can I mix patterns?]
-Yes. Many teams start with **Pattern 1 (HTTP Base-URL Swap)** or **Pattern 2 (MCP Tool Relay)** for zero-code coverage on third-party APIs, and add **Pattern 3 (Thin SDK Wrapper)** for custom internal database mutations inside Temporal or LangGraph workflows — all reading the same `geometer.charter.yaml` and logging to the same signed ledger.
+Yes. Many teams start with **Pattern 1 (HTTP Base-URL Swap)** or **Pattern 2 (MCP Tool Relay)** for zero-code coverage on third-party APIs, add **Pattern 3 (Thin SDK Wrapper)** for custom internal database mutations inside Temporal or LangGraph workflows, and layer [Plugins and combined modules](/agents/plugins/) across GitHub, Slack, IDEs, transcripts, and voice/robotics pipelines — all reading the same `geometer.charter.yaml` and logging to the same signed ledger.
 :::
 
 ## Unified Guard CLI & review bundle handoff {#review-handoff}

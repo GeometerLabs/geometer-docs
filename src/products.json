@@ -122,6 +122,7 @@
           "items": [
             "agents/check-your-agent",
             "agents/bench-and-improve",
+            "agents/plugins",
             "agents/integrations",
             "agents/agent-checklist",
             "agents/fix-and-keep-a-check",
