@@ -8,7 +8,7 @@
       "path": "agents",
       "start": "/agents/",
       "accent": "violet",
-      "tagline": "Decide what AI does alone, what waits for a person and what it must never do.",
+      "tagline": "Decide what AI does on its own, what needs approval and what is blocked.",
       "links": [
         { "label": "Quickstart", "href": "/agents/quickstart/" },
         { "label": "Design a system in Studio", "href": "/agents/studio/" },
@@ -131,7 +131,7 @@
       "path": "commerce",
       "start": "/commerce/",
       "accent": "blue",
-      "tagline": "Let routine refunds and returns through. Unusual ones wait for you.",
+      "tagline": "Routine refunds and returns go ahead. Unusual ones need your approval.",
       "links": [
         { "label": "Install", "href": "/commerce/install/" },
         { "label": "Quickstart", "href": "/commerce/quickstart/" },

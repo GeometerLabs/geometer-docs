@@ -133,11 +133,11 @@ docker run --rm --network host \
 
 Geometer runs your project, its database and the simulated services in containers, so it needs Docker running. On a Mac, either Docker Desktop or Colima works. `geo doctor` says in plain words whether Docker is ready, stopped or missing, and `geo doctor --fix` offers one action: start Docker Desktop, start Colima, or, on a Mac with Homebrew and no Docker at all, install Colima and the Docker command line and then start Colima.
 
-It shows the exact commands first and runs nothing until you say yes. It never uses `sudo`. If you would rather set Docker up yourself, install Docker Desktop or Colima as you normally would and come back.
+It shows the exact commands first and runs nothing until you confirm. It never uses `sudo`. If you would rather set Docker up yourself, install Docker Desktop or Colima as you normally would and come back.
 
 The same offer is made wherever Docker is needed:
 
-- **In a terminal.** When `geo check`, `geo practice --check`, `geo ci` or another command that runs containers finds Docker missing or stopped, it shows the same commands, asks **Run them now? [y/N]**, runs them if you say yes, and then carries on with your command. Say no and nothing runs. `geo doctor --fix` does the same without running a check.
+- **In a terminal.** When `geo check`, `geo practice --check`, `geo ci` or another command that runs containers finds Docker missing or stopped, it shows the same commands, asks **Run them now? [y/N]**, runs them if you answer yes, and then carries on with your command. Answer no and nothing runs. `geo doctor --fix` does the same without running a check.
 - **At the end of the installer.** If Docker is not ready, the installer prints one command, `geo doctor --fix`. When you run the installer from a terminal rather than a pipe, it starts that setup for you, and it still shows the commands and asks first.
 - **In your coding assistant.** When you ask it to check your agent and Docker is missing or stopped, it gets one plain sentence to pass on: run `geo doctor --fix` (or, where Geometer cannot set Docker up, the steps to install it), then ask again.
 - **In scripts and CI.** Nothing is ever asked. You get the message with the one thing to do, and the exit code is 3 (an infrastructure failure), as before.

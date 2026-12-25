@@ -24,7 +24,7 @@ The strategy inspects a market `View` and outputs **desired target positions** (
 
 ## A small example in Python {#a-minimal-python-strategy}
 
-This script compares a short moving average with a long one. All the bundled examples use index funds and similar instruments or made-up data. They show how the code is written, and are not guidance on what to trade.
+This script compares a short moving average with a long one. All the bundled examples use index funds and similar instruments or sample data. They show how the code is written, and are not guidance on what to trade.
 
 ```python
 from geometer_markets import Hold, Strategy, Target, View, run
@@ -167,7 +167,7 @@ Run the same test on past prices twice and you get the same SHA-256 digest, a fi
 
 ## The four examples that come with it {#bundled-white-box-examples}
 
-Four open examples (Apache-2.0) come in both Python and Go. They use only general index instruments (`NSE:NIFTYBEES`, `NFO:NIFTY...`) and made-up JSONL price data.
+Four open examples (Apache-2.0) come in both Python and Go. They use only general index instruments (`NSE:NIFTYBEES`, `NFO:NIFTY...`) and sample JSONL price data.
 
 1. **Moving-average crossover** (`01_ma_crossover.py`): a small `gm-strategy/1` strategy on `NSE:NIFTYBEES`.
 2. **Opening-range breakout** (`02_opening_range_breakout.py`): uses a fixed IST clock (the `09:15–09:30` range) and closes intraday positions before the cut-off.

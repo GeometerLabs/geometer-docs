@@ -9,9 +9,9 @@ The Standard has four steps. You write down your rules, you test them, a check r
 
 | Step | What happens | Name in the Standard |
 | --- | --- | --- |
-| 1. Write the rules | A person says what AI may do, what needs a yes, and what is not allowed. | Charter |
+| 1. Write the rules | A person says what AI may do, what needs approval, and what is not allowed. | Charter |
 | 2. Test them | The AI works on a copy, while things go wrong on purpose. | Explore |
-| 3. Check each action | A program stands in front of the real system and stops what the rules forbid. | Guard |
+| 3. Check each action | A program stands in front of the real system and blocks what the rules forbid. | Guard |
 | 4. Compare the result | The record of each action is compared with your own books. | Verify |
 
 New to this? Read [The Charter, a file with your rules](/standard/charter/) first. The rest of this page is the reference for people who build with it.
@@ -24,7 +24,7 @@ It names five things.
 
 - **Who is responsible.** The role, the approval system and the contact of the person who may keep, narrow or take back what AI is allowed to do.
 - **The action and the record that settles it.** The exact operation, and the books or ticket system that say what really happened.
-- **What AI may do.** What it may do alone (`allow`), what needs a person's yes (`require_human`) and what is not allowed even with a yes (`forbid`).
+- **What AI may do.** What it may do alone (`allow`), what needs a person's approval (`require_human`) and what is not allowed even with approval (`forbid`).
 - **What happens when the result is unknown** (`on_unknown_outcome`). A reply can get lost, or a confirmation can be late. The choices are `hold_for_human`, `deny`, `reconcile_first` and `escalate_and_freeze`. Trying again without checking is never allowed.
 - **What is covered and what is not.** The exact routes that are checked, and a list of ways around them. The list cannot be empty.
 
@@ -39,7 +39,7 @@ The quickest way to write a Charter is in **Claude Code**, **Cursor** or another
 
 1. On connect, `status` checks for `geometer.charter.yaml`, `geometer.charter.json`, or `.geometer/charter.{yaml,json}`.
 2. If none exists, invoke the **`setup_charter`** MCP prompt. The assistant inspects your repository read-only, asks 4 plain-English questions, calls `charter_template` (`secops`, `payments`, `commerce`, `markets`, or `general`), confirms every boundary, exclusion and accountable human owner with you, validates with `charter_validate`, and writes the file with `charter_write`.
-3. Human sign-off is never made up. `charter_write` rejects invalid charters, paths outside the project folder, and overwrites unless you ask for them.
+3. Human sign-off is never invented. `charter_write` rejects invalid charters, paths outside the project folder, and overwrites unless you ask for them.
 
 </details>
 

@@ -1,12 +1,12 @@
 ---
 title: "Geometer Commerce"
-description: "Decide which refunds, returns and orders from AI go through on their own, and which ones wait for you."
+description: "Decide which refunds, returns and orders from AI go ahead on their own, and which ones need your approval."
 sidebar:
   label: Overview
 pages: true
 ---
 
-Your online store gets routine requests all day. A shirt has to change from M to L, or somebody returns a jacket after two days. Geometer Commerce closes those requests with your rules. A large or unusual one waits for your yes.
+Your online store gets routine requests all day. A shirt has to change from M to L, or somebody returns a jacket after two days. Geometer Commerce closes those requests with your rules. A large or unusual one needs your approval.
 
 It also lets AI assistants such as ChatGPT, Gemini and Claude buy from your store. They see your products and prices, and they stay inside the same rules.
 
@@ -17,7 +17,7 @@ You stay the seller. Payments go to your own Stripe or Razorpay account, and Geo
 - **Your settings are not public.** Shoppers and AI assistants reach only the shop front. Rules, approvals and the stop switch open only on your own computer.
 - **Nothing sells below your cost by mistake.** You give the cost of each item. An item without a cost is refused.
 - **An AI shopper cannot change a rule.** It cannot go below your lowest price, approve its own order, raise a limit, switch off a stop or combine coupons that you excluded.
-- **A large order waits for you.** Your yes counts for that exact cart and for no other.
+- **A large order needs your approval.** Your approval counts for that exact cart and for no other.
 - **The terms of the sale stay.** A return is checked against the terms that the customer had on the day of the sale.
 
 ## For your technical team {#technical}

@@ -5,7 +5,7 @@ description: "Use a company’s hosted model, your cloud account’s model or on
 
 You do not need an AI model to use Geometer. The checks, the rules, the demo and Guard work without one.
 
-Connect a model when you want to compare models on your own rules, let a model suggest rules that you then accept or refuse, or see how your agent behaves when its model changes. You can use a model from the internet, from your company’s cloud account or on your own computer. Geometer asks before it uses a hosted model, keeps to a price limit, and takes passwords and keys out of the text first.
+Connect a model when you want to compare models on your own rules, let a model suggest rules that you then accept or reject, or see how your agent behaves when its model changes. You can use a model from the internet, from your company’s cloud account or on your own computer. Geometer asks before it uses a hosted model, keeps to a price limit, and takes passwords and keys out of the text first.
 
 ## What a model is used for {#uses}
 
@@ -64,9 +64,9 @@ geo model stats --json
 
 ## Your consent and your keys {#hygiene}
 
-A model that runs on somebody else's computer is used only after you say yes. Your key to that service is kept in a locked place on your computer. You can take both back at any time.
+A model that runs on somebody else's computer is used only after you approve it. Your key to that service is kept in a locked place on your computer. You can take both back at any time.
 
-- **Say yes once or each time.** Save it with `geo model use` or [Geometer Studio](/agents/studio/#ask), give `--allow-hosted-model` for one command, or set `GEO_MODEL_CONSENT=proposals,check` in CI. The yes is for one provider address and one use: `proposals` (suggesting rules) or `check`. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` or `localhost`) need none.
+- **Consent once or each time.** Save it with `geo model use` or [Geometer Studio](/agents/studio/#ask), give `--allow-hosted-model` for one command, or set `GEO_MODEL_CONSENT=proposals,check` in CI. The consent is for one provider address and one use: `proposals` (suggesting rules) or `check`. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` or `localhost`) need none.
 - **Where the key is kept.** On a Mac, in the login Keychain. On Linux, in a file that only you can read. Keys are never written into settings files, never accepted as a plain command argument, and never sent back by `geo studio`.
 
 <details>

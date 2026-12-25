@@ -1,13 +1,13 @@
 ---
 title: "Let Guard watch first"
-description: "Guard only watches at the start. Read what it would have stopped, and then decide whether it should."
+description: "Guard only watches at the start. Read what it would have blocked, and then decide whether it should."
 ---
 
-Guard first only watches. You see what it would have stopped, and only then do you decide whether it should stop calls. This guide covers both steps.
+Guard first only watches. You see what it would have blocked, and only then do you decide whether it should block calls. This guide covers both steps.
 
 ## Before you start {#before}
 
-- Guard is for trying in development and staging. It has not been qualified for production traffic.
+- Guard is for production. Start with it watching, read what it would have blocked, then switch it to blocking.
 - Guard's policy is built from the rules you have reviewed. Review them first with `geo rules review <ID> --accept`. A rule that Guard cannot decide from a single call is listed with the reason instead of being approximated.
 - Guard only sees calls that go through it. See [Guard, the check before an action](/agents/guard/#sees).
 
@@ -15,7 +15,7 @@ Guard first only watches. You see what it would have stopped, and only then do y
 
 From your project folder, run `geo guard setup`. It shows the proposal, built from the rules you use, and asks the one question: watch (recommended) or not now. Guard checks each call your agents make to these tools against the rules. It also lists the rules it cannot cover, each with its reason. If you choose to watch, give `--upstream`: the address of the real tool, as `host:port` for plain HTTP or `https://host` for a service with a certificate that your computer trusts. You can add it later. Setup writes files only. Nothing starts yet.
 
-`geo guard start` then starts Guard as its own program. While it watches, every call still goes through, and it records what it would have stopped. If Guard does not know where the tool runs yet, it cannot start, and says so.
+`geo guard start` then starts Guard as its own program. While it watches, every call still goes through, and it records what it would have blocked. If Guard does not know where the tool runs yet, it cannot start, and says so.
 
 ```text
 geo guard setup                    # shows the proposal and asks the one question
@@ -32,13 +32,13 @@ Change the address your agent uses for that tool so that it calls Guard instead 
 
 ## Read what it would have done {#read}
 
-`geo guard status` shows what Guard is doing and the calls it has seen. `geo prove incidents` lists Guard calls that were stopped, held or would have been stopped. `geo guard tools` lists the tools Guard has pinned and any that changed.
+`geo guard status` shows what Guard is doing and the calls it has seen. `geo prove incidents` lists Guard calls that were blocked, held or would have been blocked. `geo guard tools` lists the tools Guard has pinned and any that changed.
 
 Watching is also a record: Guard keeps what it would have done, and `geo status` says that Guard is on for the action. See [What each tool may do now](/agents/autonomy/).
 
-## Decide to stop rule-breaking calls {#stop}
+## Decide to block rule-breaking calls {#stop}
 
-When you have seen what Guard would have stopped and you are satisfied, switch Guard to stopping calls. Guard will refuse calls that break your rules and hold large ones until you approve them. Calls that reach your tools another way are not seen and are not stopped. If Guard cannot decide, it refuses the call unless you chose otherwise. You become the approver for that tool. Add others with `geo guard approver-add`. Restart Guard to apply the change.
+When you have seen what Guard would have blocked and you are satisfied, switch Guard to blocking calls. Guard will refuse calls that break your rules and hold large ones until you approve them. Calls that reach your tools another way are not seen and are not blocked. If Guard cannot decide, it refuses the call unless you chose otherwise. You become the approver for that tool. Add others with `geo guard approver-add`. Restart Guard to apply the change.
 
 ```text
 geo guard promote --confirm-production
@@ -46,7 +46,7 @@ geo guard stop
 geo guard start
 ```
 
-The word "production" in the command is the name of Guard's stopping mode. It does not mean that Guard is ready for production traffic. `geo guard promote` without `--confirm-production` does nothing.
+The word "production" in the command is the name of Guard's blocking mode. `geo guard promote` without `--confirm-production` does nothing.
 
 ## Controls you can use at any time {#controls}
 
@@ -56,5 +56,5 @@ The word "production" in the command is the name of Guard's stopping mode. It do
 - Settle calls whose outcome is uncertain from the provider's own records (`geo guard reconcile`). Nothing is sent again.
 - Back up Guard's store and evidence into a folder (`geo guard backup --to <folder>`).
 
-- [Approve or refuse a waiting action](/agents/approve-held-calls/) (What to do when Guard holds a call.)
+- [Approve or decline a waiting action](/agents/approve-held-calls/) (What to do when Guard holds a call.)
 - [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)

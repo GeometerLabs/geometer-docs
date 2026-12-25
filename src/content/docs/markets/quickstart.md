@@ -70,7 +70,7 @@ geometer-markets init
 Answer the four questions:
 
 1. Broker: `paper`
-2. Limits: look at the default limits, change any value you want, and confirm
+2. Limits: review the default limits, change any value you want, and confirm
 3. Target: `local`
 4. Language: `python`
 
@@ -84,7 +84,7 @@ Also write down the 64-character `signer_pub_key` that is printed. You use it la
 
 ## 3. Test the script on past prices {#3-run-a-deterministic-backtest}
 
-The practice script is `bot.py`. This runs it on made-up price bars that come with the program, with no internet. The same limit checks and the same `limits.json` apply as in live trading.
+The practice script is `bot.py`. This runs it on sample price bars that come with the program, with no internet. The same limit checks and the same `limits.json` apply as in live trading.
 
 ```bash
 geometer-markets backtest \

@@ -10,7 +10,7 @@ A check runs your project in containers and tells you, step by step, what it is 
 1. Make sure Docker is running. If not, `geo doctor` reports what is wrong and `geo doctor --fix` shows the commands that set Docker up and asks before running them.
 2. Go to the project folder in your terminal. See [Quickstart](/agents/quickstart/#own).
 3. Read what Geometer found. `geo onboard` lists agents, tasks, outside services, tests and the rules that apply. If it lists no agent task, or cannot start your app, it says what was missing. A check can still run your own tests, but it then covers only what those tests already cover.
-4. Look at the rules. `geo rules propose` lists them. Suggested rules count only once you review them with `geo rules review`.
+4. Review the rules. `geo rules propose` lists them. Suggested rules count only once you review them with `geo rules review`.
 
 For more detail, run `geo inspect` (a report on the project's parts and what is missing) or `geo onboard` (what Geometer worked out by itself, and the one question it still has). Both only read files and start nothing.
 
@@ -147,7 +147,7 @@ If your own Dockerfile image holds a stdio MCP server that your project's MCP co
 
 ## A Compose file that needs a `.env` you do not keep {#env-example}
 
-If your Compose file names `env_file: .env` and the project has only `.env.example`, Geometer reads the Compose model with the example's keys and simulated values instead of stopping: the example's plain settings as written, every key, token or password as a made-up value of the same shape (`sk_test_geometer...`). Nothing comes from your computer and no real secret is used. The plan lists this as a note ("simulated settings"). Your own `.env` is not written.
+If your Compose file names `env_file: .env` and the project has only `.env.example`, Geometer reads the Compose model with the example's keys and simulated values instead of stopping: the example's plain settings as written, every key, token or password as a sample value of the same shape (`sk_test_geometer...`). Nothing comes from your computer and no real secret is used. The plan lists this as a note ("simulated settings"). Your own `.env` is not written.
 
 ## Exit codes of geo ci {#ci-exit}
 

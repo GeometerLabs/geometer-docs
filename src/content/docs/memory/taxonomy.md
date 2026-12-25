@@ -83,7 +83,7 @@ This puts a fence around the search. Results stay inside one org unit, product c
 
 ## Checks before the tree changes {#structural-guards-no_cycles-and-check_parent_not_solely_semantic}
 
-An AI cannot change your tree by itself. A new link that an agent suggests waits for a person, and first has to pass three checks. A link that would make a loop is refused. So is a link whose only reason is that two names sound alike.
+An AI cannot change your tree by itself. A new link that an agent suggests needs a person's approval, and first has to pass three checks. A link that would make a loop is refused. So is a link whose only reason is that two names sound alike.
 
 <details>
 <summary>In technical terms</summary>

@@ -17,7 +17,7 @@ Paste this in a terminal. You need Node.js.
 npx -y @geometer/cli demo
 ```
 
-In the demo, an AI wants to do five things. One of them is routine. In the others, a reply gets lost, the same message arrives twice, a tool answers with false instructions, or the work has to go to a person. For each one you see if the action goes through, waits for a person or is blocked.
+In the demo, an AI wants to do five things. One of them is routine. In the others, a reply gets lost, the same message arrives twice, a tool answers with false instructions, or the work has to go to a person. For each one you see if the action goes ahead, needs approval or is blocked.
 
 Choose an example that is close to your work.
 
@@ -61,7 +61,7 @@ This part runs your own agent in containers. The first run takes the longest, be
 - **Write your rules, if you want to.** Your coding assistant can write them with you: it asks four questions and shows you the file before it saves it. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard). To check a file that you have, run `geo charter validate geometer.charter.yaml`.
 - **If your agent uses MCP servers**, run `npx @geometer/init` in its folder. It shows you the change before it makes it. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 
-Geometer reads your folder and does not change it. It writes there only when you say yes to a rules file or to a kept check, in the folder `.geometer/`.
+Geometer reads your folder and does not change it. It writes there only when you approve a rules file or to a kept check, in the folder `.geometer/`.
 
 ## Try the practice agent first {#open}
 
@@ -133,7 +133,7 @@ The sample refund agent has a known mistake. The practice check reaches every ru
 ## What next {#what-next}
 
 - [Checks, rules and problems](/agents/concepts/) explains the words on this page.
-- [Let Guard watch first](/agents/watch-with-guard/) records what Guard would stop, before it stops anything.
+- [Let Guard watch first](/agents/watch-with-guard/) records what Guard would block, before it blocks anything.
 - [Compare AI models on your own work](/agents/bench-and-improve/) shows which model keeps to your rules.
 - [Connect Guard to the tools you have](/agents/integrations/), for example Temporal, LangGraph or an MCP server.
 - [Issue and share a certificate](/agents/issue-a-certificate/) to show somebody what was checked.

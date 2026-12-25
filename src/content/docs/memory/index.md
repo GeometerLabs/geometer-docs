@@ -13,7 +13,7 @@ Geometer Memory answers that question. It keeps the facts and policies that your
 ## What it does for you {#what-it-does}
 
 - **It shows what the AI knew.** Look back to any day, and see the facts and the policy of that day.
-- **It keeps policies apart from chat.** A message from a customer does not replace a rule that your team wrote. The message waits for a person.
+- **It keeps policies apart from chat.** A message from a customer does not replace a rule that your team wrote. The message needs a person's approval.
 - **It shows people only their own part.** The AI reads only what both the AI and the person who asks may see.
 - **It checks again before an action.** If a limit or an approval changed in the meantime, the action does not go through.
 - **It can forget a person.** One command deletes the key to that person’s data and writes a record of the deletion.

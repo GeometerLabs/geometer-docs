@@ -1,13 +1,13 @@
 ---
-title: "Approve or refuse a waiting action"
-description: "See what Guard is holding. Approve it once, or refuse it. Add people who may approve, and add exceptions."
+title: "Approve or decline a waiting action"
+description: "See what Guard is holding. Approve it once, or decline it. Add people who may approve, and add exceptions."
 ---
 
 When a rule says a call needs a person, Guard holds it. This guide shows what you see and what each choice does, and how to say who may approve.
 
 ## See what is waiting {#see}
 
-Run `geo guard reviews`. It lists the calls waiting for a person. If nothing is held, it says so.
+Run `geo guard reviews`. It lists the calls that need approval. If nothing is held, it says so.
 
 Each held call shows:
 
@@ -29,7 +29,7 @@ Take the identifier from `geo guard reviews`.
 | Command | What it does |
 | --- | --- |
 | `geo guard approve <id>` | The exact call goes through, once. The agent can retry that exact call. |
-| `geo guard deny <id>` | Refuses the call. Guard's approval request has no place for a reason, so the agent does not receive one, and a retrying agent is only held again. |
+| `geo guard deny <id>` | Declines the call. Guard's approval request has no place for a reason, so the agent does not receive one, and a retrying agent is only held again. |
 | `geo guard revoke <id>` | Takes back an approval that has not been used yet. |
 
 ## Say who may approve {#people}

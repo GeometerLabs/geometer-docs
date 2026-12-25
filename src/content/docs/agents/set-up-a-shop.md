@@ -69,7 +69,7 @@ The panel shows each limit as one sentence under the step:
 - It can't go below your prices, and it asks you before any refund.
 - It never books outside your opening hours.
 - The deposit is ₹200, never more than your cheapest price, and the slot is held 15 minutes while it is paid.
-- A customer who cancels at least 24 hours before gets the deposit back. Anything later, or any refund above ₹200, waits for your OK on WhatsApp.
+- A customer who cancels at least 24 hours before gets the deposit back. Anything later, or any refund above ₹200, needs your approval on WhatsApp.
 - When it says booked, the slot is in your calendar and the deposit is in your account.
 - Your customers are answered in their language, with the right price and date.
 - You stay in charge from your phone.

@@ -28,7 +28,7 @@ You can give someone a credential that can only export a record, with `geo prove
 
 ### Turning an incident into a check {#incidents}
 
-A call that Guard stopped, held or would have stopped is an **incident**. `geo prove incident` copies it into a test, verifies what it needs and runs it again on test copies of your tools. If the same rule breaks again, the incident is reproduced and can become a check. This never sends the call again, never changes Guard's rules and keeps nothing unless you decide to. `geo prove incidents` lists them and `geo prove incident-keep` keeps one.
+A call that Guard blocked, held or would have blocked is an **incident**. `geo prove incident` copies it into a test, verifies what it needs and runs it again on test copies of your tools. If the same rule breaks again, the incident is reproduced and can become a check. This never sends the call again, never changes Guard's rules and keeps nothing unless you decide to. `geo prove incidents` lists them and `geo prove incident-keep` keeps one.
 
 ## Certificates {#certificates}
 

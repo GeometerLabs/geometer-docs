@@ -1,39 +1,39 @@
 ---
 title: "Guard, the check before an action"
-description: "Guard stands between your agent and its tools. It stops actions that break a rule, holds large ones for a person, and writes down every decision."
+description: "Guard stands between your agent and its tools. It blocks actions that break a rule, holds large ones for approval, and writes down every decision."
 ---
 
 Guard sits between your agents and the tools they call, such as a payment service. It checks each call against your rules before the call is sent, and holds a call that needs a person until someone approves or denies it.
 
 ## What Guard is {#what}
 
-Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is built to be tried in development and staging. It has not been qualified for production traffic.
+Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is for production, and it protects only the calls that go through it.
 
-:::caution[Not for production traffic yet]
-Use Guard to watch and to try limits on test and staging systems. This release does not claim that Guard is ready to sit in front of live customers' money.
+:::tip[Watch first, then block]
+Guard is for production. Start with Guard watching, read what it would have blocked, then switch it to blocking. Guard protects only the calls that go through it. See [what has and has not been tested](/agents/alpha-limits/#guard).
 :::
 
 ## Watching first, then stopping {#modes}
 
 Guard has two modes, and it starts in the first.
 
-- **Watching.** When you set Guard up, it only watches. Every call to the tools it knows still goes through, and Guard writes down what it would have stopped or held. This shows you the effect of your rules on the traffic from your test systems before anything is refused.
-- **Stopping calls.** A separate decision that you confirm yourself, after you have seen what Guard would have stopped. Guard then refuses calls that break your rules before they are sent, and holds large ones until a person approves them. If Guard cannot decide, it refuses the call unless you chose otherwise.
+- **Watching.** When you set Guard up, it only watches. Every call to the tools it knows still goes through, and Guard writes down what it would have blocked or held. This shows you the effect of your rules on the traffic from your test systems before anything is refused.
+- **Blocking calls.** A separate decision that you confirm yourself, after you have seen what Guard would have blocked. Guard then refuses calls that break your rules before they are sent, and holds large ones until a person approves them. If Guard cannot decide, it refuses the call unless you chose otherwise.
 
 Geometer never switches Guard to stopping on its own. You do it with `geo guard promote --confirm-production`, and then restart Guard to apply it.
 
 ## What Guard sees {#sees}
 
-Guard only sees calls that go through it. A call that reaches a tool another way, for example with the tool's own password, is not seen and is not stopped. New setups also refuse calls to tools that are not in your rules' list, even while watching, because Guard cannot tell what they do.
+Guard only sees calls that go through it. A call that reaches a tool another way, for example with the tool's own password, is not seen and is not blocked. New setups also refuse calls to tools that are not in your rules' list, even while watching, because Guard cannot tell what they do.
 
-Each tool's policy states what Guard stops before the call is sent, what needs the tool's help, and what cannot be checked before a call. `geo guard setup` lists the rules Guard cannot cover before they happen.
+Each tool's policy states what Guard blocks before the call is sent, what needs the tool's help, and what cannot be checked before a call. `geo guard setup` lists the rules Guard cannot cover before they happen.
 
 ## Held calls and approvals {#held}
 
-When a rule says a call needs a person, Guard holds it, and `geo guard reviews` lists it. For each held call you see what exactly was asked, which rule held it and how fresh your rules are, when the request runs out and who it is waiting for. You can then:
+When a rule says a call needs approval, Guard holds it, and `geo guard reviews` lists it. For each held call you see what exactly was asked, which rule held it and how fresh your rules are, when the request runs out and who it is waiting for. You can then:
 
 - **Approve** with `geo guard approve <id>`. The exact call goes through, once. Any change to it needs a new approval.
-- **Deny** with `geo guard deny <id>`. The call is refused, and a retrying agent is only held again.
+- **Deny** with `geo guard deny <id>`. The call is declined, and a retrying agent is only held again.
 - **Revoke** with `geo guard revoke <id>`. An approval that has not been used yet is taken back.
 
 Editing a call's arguments is not offered, because Guard cannot send edited arguments.
@@ -42,7 +42,7 @@ Next to each held call, Guard shows what it knows from its own record: the agent
 
 ## Who can approve {#who}
 
-Only people you name can approve held calls, each for the tools and amounts their role covers. Guard's own admin access never approves. When you confirm stopping calls, you become the approver for that tool. You add others with `geo guard approver-add`, and you can set the highest amount each may approve. `geo guard approvers` shows who may approve. A request goes first to the role with the lowest limit that covers it. If nobody there answers in time, it is passed on to the next role. A person removed later, or whose limit is lowered, cannot have their earlier approval used. A new person's credential is shown once, so you can give it to them. It is not kept on your computer.
+Only people you name can approve held calls, each for the tools and amounts their role covers. Guard's own admin access never approves. When you confirm blocking calls, you become the approver for that tool. You add others with `geo guard approver-add`, and you can set the highest amount each may approve. `geo guard approvers` shows who may approve. A request goes first to the role with the lowest limit that covers it. If nobody there answers in time, it is passed on to the next role. A person removed later, or whose limit is lowered, cannot have their earlier approval used. A new person's credential is shown once, so you can give it to them. It is not kept on your computer.
 
 ## Exceptions {#exceptions}
 
@@ -64,7 +64,7 @@ Guard remembers what each tool said it does when it first saw it. If a tool late
 
 ## Run Guard in a container {#container}
 
-You can run Guard as a container instead of a program on your computer. This is for development and staging, like the rest of Guard: it does not change that Guard has not been qualified for production traffic.
+You can run Guard as a container instead of a program on your computer.
 
 The image holds only the `geo-guard` program. It runs as an ordinary user, not as root, and has no shell. Your settings, your secrets and your data stay outside it:
 
@@ -106,5 +106,5 @@ Each step is kept as a separate decision with who made it and when: a rule being
 ## Next {#next}
 
 - [Let Guard watch first](/agents/watch-with-guard/) (Set Guard up step by step.)
-- [Approve or refuse a waiting action](/agents/approve-held-calls/) (Use the three choices.)
+- [Approve or decline a waiting action](/agents/approve-held-calls/) (Use the three choices.)
 - [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)

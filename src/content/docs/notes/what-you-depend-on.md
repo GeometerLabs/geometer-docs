@@ -88,5 +88,5 @@ That is the promise. The export tool for a shop's records is planned, not built:
 This is the position on 9 November 2026.
 
 - No shop runs live on Geometer yet. The helpers have been checked by hand on practice services with test money.
-- Our terms call the service a preview. The part that holds a helper to its limits, called Guard, is not yet qualified for production traffic. We will say on this site when it is.
+- The part that holds a helper to its limits, called Guard, protects only the calls that go through it. An outside company has not reviewed it yet, and no result of a long load test is published.
 - Everything above is what our terms and our pricing page say today. If either changes, we email you at least 30 days before the change affects you.

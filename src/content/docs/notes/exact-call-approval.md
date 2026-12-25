@@ -22,9 +22,9 @@ ending:
   linkText: "Read the approval guide"
 formerPath: "/research/exact-call-approval"
 ---
-## Permission is more than a yes
+## Permission is more than an approval {#permission-is-more-than-a-yes}
 
-Consider an illustrative rule: refunds above a threshold need approval. A reviewer authorizes a refund for a particular order, amount, currency and recipient. If any of those arguments changes, the original yes may no longer apply.
+Consider an illustrative rule: refunds above a threshold need approval. A reviewer authorizes a refund for a particular order, amount, currency and recipient. If any of those arguments changes, the original approval may no longer apply.
 
 Bind an approval to the principal, logical intent, exact arguments, rule version and relevant state. Record who had authority to approve, when that authority expires and whether the approval is single-use.
 

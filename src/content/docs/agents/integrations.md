@@ -13,7 +13,7 @@ Your agent does not call the payment service directly. It asks Guard, and Guard 
 
 ### Keep the real keys away from the agent {#the-golden-rule-credential-isolation}
 
-**Remove the real keys for your services from the AI agent's container and keep them in `geo-guard`.** The diagram shows the three answers Guard can give: allow, hold for a person, or block.
+**Remove the real keys for your services from the AI agent's container and keep them in `geo-guard`.** The diagram shows the three answers Guard can give: allow, hold for approval, or block.
 
 ```text
 AI Agent Container (zero real API keys)
@@ -62,12 +62,12 @@ The same program (`openapi-guard/cli.ts`) also has the other steps for turning a
 - `init --from <bundle>` reads a `geometer.charter/1` review folder (`charter.json` or `charter.yaml`, with an optional manifest and failure cases).
 - `spec` drafts Guard rules from an OpenAPI 3.x file. A person reviews them before they are compiled.
 - `test` and `audit` check the proposed rules against sample calls and show what they do not cover.
-- `approvals` runs a local web page where a person approves or refuses one exact action.
+- `approvals` runs a local web page where a person approves or declines one exact action.
 - `oauth`, `export` and `report` handle token renewal, export of records and monthly summaries.
 
 ## Temporal (Go and TypeScript) {#temporal}
 
-Temporal is a program that runs long jobs and retries them after a failure. These adapters ask Guard before a step changes something. If Guard holds it, the job waits for a person. If Guard blocks it, or the result is unknown, the job stops and does not try again by itself. The adapters need no other packages.
+Temporal is a program that runs long jobs and retries them after a failure. These adapters ask Guard before a step changes something. If Guard holds it, the job pauses until a person approves. If Guard blocks it, or the result is unknown, the job stops and does not try again by itself. The adapters need no other packages.
 
 ### Go {#temporal-go}
 
@@ -111,7 +111,7 @@ from geometer_guard_client.orchestrators import (
 ```
 
 - **`@guarded_tool(...)` and `GuardedToolWrapper`** wrap an ordinary Python function. The function keeps its signature and types, so Google ADK and LangGraph can still read it.
-- **Waiting for a person in LangGraph.** Pass `interrupt_fn=langgraph.types.interrupt`. A held action (`202 Held`) then pauses the job, and it continues only after an approval for that exact action (`ApprovalRequiredInterrupt`).
+- **Approvals in LangGraph.** Pass `interrupt_fn=langgraph.types.interrupt`. A held action (`202 Held`) then pauses the job, and it continues only after an approval for that exact action (`ApprovalRequiredInterrupt`).
 - **Stopping.** `GuardBlockedError` (`403`) and `GuardUnknownError` (the reply was lost, or the other service's state is unclear) stop the job. It does not try again by itself.
 
 ## Put a relay in front of an MCP server {#mcp-relay}
@@ -121,7 +121,7 @@ MCP is the way many AI tools connect to other programs. A small relay can stand 
 1. Run `npx @geometer/init` in a project with `.mcp.json` or `.cursor/mcp.json` to preview and wrap servers automatically (see [Put Geometer in front of your MCP servers](/agents/mcp-wrap/)), or
 2. Copy the drop-in config in `geometer-sdk/examples/mcp-relay/` (`charter.json` + `mcp-relay.example.json`).
 
-Then tools that only read go through, tools that change something wait for approval of that exact call (`202 Held`), tools that destroy something are blocked (`403`), and an unknown result is held for a person (`hold_for_human`).
+Then tools that only read go through, tools that change something wait for approval of that exact call (`202 Held`), tools that destroy something are blocked (`403`), and an unknown result is held for a person to check (`hold_for_human`).
 
 ```json
 {

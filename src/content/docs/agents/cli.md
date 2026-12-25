@@ -181,7 +181,7 @@ Cuts a problem down to the smallest steps that still show it. Every candidate ru
 geo verify <PROBLEM> [--path FOLDER] [--json]
 ```
 
-Checks your fix: replays the problem on your changed code, confirms the risky path was really tried and looks at nearby cases. `--path` is the changed folder (the folder the problem was found in by default). It exits with 0 when the problem no longer happens, 1 when it still does, and 2 when it cannot tell.
+Checks your fix: replays the problem on your changed code, confirms the risky path was really tried and tries nearby cases. `--path` is the changed folder (the folder the problem was found in by default). It exits with 0 when the problem no longer happens, 1 when it still does, and 2 when it cannot tell.
 
 ### geo regression {#geo-regression}
 
@@ -256,7 +256,7 @@ Guard: propose and configure a separate Guard program from the project's reviewe
 | `approve ID` | Approves one held call: exactly that call, once. |
 | `deny ID` | Denies one held call. |
 | `revoke ID` | Withdraws an approval. |
-| `reviews` | Lists the calls waiting for a person: who asked, the exact arguments, the rule and its version, how fresh the policy is, when the request expires and who it is waiting for. |
+| `reviews` | Lists the calls that need approval: who asked, the exact arguments, the rule and its version, how fresh the policy is, when the request expires and who it is waiting for. |
 | `approvers` | Shows who may approve, their roles, issued credentials and stopped agents. |
 | `approver-add ID --tool TOOL [--max-amount N]` | Adds an approver for one tool, optionally with an amount limit in the rule's own units. Their credential is printed once and not kept on your computer. |
 | `approver-remove ID` | Removes an approver. Their credentials stop working and their approvals are not used. |
@@ -273,7 +273,7 @@ Guard: propose and configure a separate Guard program from the project's reviewe
 | `reconcile` | Settles calls whose outcome is uncertain, or only acknowledged, from the provider's own records. Nothing is sent again. |
 | `rollout`, `rollback` | Rolls the policy bundle written for a tool out to the running Guard (`--tool`), or back. |
 | `backup --to FOLDER` | Backs up each Guard's store and evidence into a folder, checked with `geo-verify`. |
-| `promote --confirm-production` | Reviews the rules to production and switches the Guard to stopping calls. An explicit decision, which needs `--confirm-production`. It does not mean Guard is ready for production traffic. |
+| `promote --confirm-production` | Reviews the rules to production and switches the Guard to blocking calls. An explicit decision, which needs `--confirm-production`. Read what Guard would have blocked first. |
 
 ## Prove {#prove}
 
@@ -315,7 +315,7 @@ Prove: what is recorded, whether it still matches a copy you saved elsewhere, ev
 | `access` | Export-only reader credentials: `add-reader` (shown once), `list` and `revoke`. |
 | `keys` | Signing keys: `list`, `rotate`, `revoke`, `recover`, `store` (move keys to private files or, on a Mac, the keychain) and `profile` (which signatures every new checkpoint carries: classical, pq or hybrid). |
 | `forget SEQ [--reason TEXT]` | Removes a retained payload (the call's arguments). The record keeps showing that it existed. |
-| `incidents [PATH]` | Lists Guard calls that were stopped, held or would have been stopped. |
+| `incidents [PATH]` | Lists Guard calls that were blocked, held or would have been blocked. |
 | `incident DECISION [PATH]` | Turns an incident into a check: copies it into an isolated case on test copies of your tools, verifies what it needs and runs it. It never resends, keeps or promotes anything, and never changes a policy. `--no-wait` starts the case and returns. |
 | `incident-status INCIDENT` | Shows where an incident stands. |
 | `incident-keep INCIDENT` | Keeps a reproduced incident as a regression check. This is your decision: it asks yes or no and needs a terminal, like `geo regression keep`. A policy change is separate. |
@@ -349,7 +349,7 @@ geo mcp record SERVER|--all [--for 10m] [--yes] [--list] [--delete ID] [--http B
 geo mcp twin SERVER|ID... [--name NAME] [--list]
 ```
 
-`geo mcp install` prints the line that adds Geometer to your coding assistant, for you and not for a project. With `--write` it adds it after you say yes (`--yes` skips the question). `geo mcp serve` is what the assistant starts (exposing the `setup_charter` prompt, `charter_template`, `charter_validate`, `charter_write`, and the six check/fix tools); you do not run it yourself. `geo mcp wrap` puts a relay in front of the servers in your MCP configuration (a preview first; `geo mcp unwrap` restores the file exactly), `geo mcp mode` sets what the relay does, and `geo mcp tools` lists what each server offers. `geo mcp try` runs your own agent against a simulated service with a fault and says which rules held; with `--record-model`, `geo mcp try keep` turns the try into a check that `geo mcp try replay` runs again. `geo mcp record` writes a redacted record of a server's calls on this computer, after asking, and `geo mcp twin` learns a simulated copy of the service from it, for `geo mcp try --pack twin:NAME` and `geo check --pack twin:NAME`. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
+`geo mcp install` prints the line that adds Geometer to your coding assistant, for you and not for a project. With `--write` it adds it after you confirm (`--yes` skips the question). `geo mcp serve` is what the assistant starts (exposing the `setup_charter` prompt, `charter_template`, `charter_validate`, `charter_write`, and the six check/fix tools); you do not run it yourself. `geo mcp wrap` puts a relay in front of the servers in your MCP configuration (a preview first; `geo mcp unwrap` restores the file exactly), `geo mcp mode` sets what the relay does, and `geo mcp tools` lists what each server offers. `geo mcp try` runs your own agent against a simulated service with a fault and says which rules held; with `--record-model`, `geo mcp try keep` turns the try into a check that `geo mcp try replay` runs again. `geo mcp record` writes a redacted record of a server's calls on this computer, after asking, and `geo mcp twin` learns a simulated copy of the service from it, for `geo mcp try --pack twin:NAME` and `geo check --pack twin:NAME`. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 
 ### geo status {#geo-status}
 
@@ -389,7 +389,7 @@ Model help: which model, if any, suggests rules and which one a model-change che
 geo doctor [--quiet] [--fix | --no-fix] [--json]
 ```
 
-Checks what Geometer depends on and repairs what can be repaired without harm. One line per check, each `ok`, `fixed` or `needs you`: the adapter bundle, Docker (running, at least version 24), disk space, your records and their format, evidence integrity, checks left running by a process that ended, and leftover containers, networks and images. `--quiet` prints only what is not fine, and `--no-fix` reports only and changes nothing. `--fix` also sets Docker up when it is missing or stopped: it shows the exact commands, asks **Run them now? [y/N]** and runs nothing until you say yes. See [Install](/agents/install/#docker).
+Checks what Geometer depends on and repairs what can be repaired without harm. One line per check, each `ok`, `fixed` or `needs you`: the adapter bundle, Docker (running, at least version 24), disk space, your records and their format, evidence integrity, checks left running by a process that ended, and leftover containers, networks and images. `--quiet` prints only what is not fine, and `--no-fix` reports only and changes nothing. `--fix` also sets Docker up when it is missing or stopped: it shows the exact commands, asks **Run them now? [y/N]** and runs nothing until you confirm. See [Install](/agents/install/#docker).
 
 ### geo gc {#geo-gc}
 

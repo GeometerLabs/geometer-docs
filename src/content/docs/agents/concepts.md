@@ -123,6 +123,6 @@ When a kept check expects a different outcome than the original run, for example
 
 ## Next {#next}
 
-- [Guard, the check before an action](/agents/guard/) (How Geometer watches and stops calls as they happen.)
+- [Guard, the check before an action](/agents/guard/) (How Geometer watches and blocks calls as they happen.)
 - [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)
 - [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (The step-by-step guide.)

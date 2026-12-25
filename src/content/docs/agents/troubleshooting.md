@@ -17,7 +17,7 @@ Prints one line per check, each `ok`, `fixed` or `needs you`: the adapter bundle
 
 Geometer says which of these it found: Docker is not installed, not running, older than version 24, or it could not read Docker's state.
 
-- **Not installed.** In a terminal, run `geo doctor --fix`: on a Mac with Homebrew and no Docker it shows the commands that install Colima and the Docker command line, asks **Run them now? [y/N]** and runs nothing until you say yes. Your coding assistant tells you to run the same command. Without Homebrew, install Docker Desktop; on Linux, install Docker Engine. See [Docker and Colima](/agents/install/#docker).
+- **Not installed.** In a terminal, run `geo doctor --fix`: on a Mac with Homebrew and no Docker it shows the commands that install Colima and the Docker command line, asks **Run them now? [y/N]** and runs nothing until you confirm. Your coding assistant tells you to run the same command. Without Homebrew, install Docker Desktop; on Linux, install Docker Engine. See [Docker and Colima](/agents/install/#docker).
 - **Not running.** Run `geo doctor --fix` to start Docker Desktop or Colima (it asks first), or start it yourself, or start the Docker service on Linux, then check again.
 - **Too old.** Upgrade to Docker 24 or newer.
 - **Linux: no services found, or builds fail.** Both `docker compose version` and `docker buildx version` should answer. Install the compose and buildx plugins.
@@ -30,7 +30,7 @@ Geometer says which of these it found: Docker is not installed, not running, old
 - **After installing Colima.** Geometer finds Colima's socket and Homebrew's folder when it starts, so the next check after an install can use it. If it does not, open a new terminal and run the command again.
 - **`geo ci` exits with 3 and names Docker.** The runner has no usable Docker. In a Docker-image CI step, check that the socket is mounted. See [Run your checks on every change](/agents/run-in-ci/).
 
-## A wrapped MCP server, a try or a recording says no {#mcp}
+## A wrapped MCP server, a try or a recording is refused {#mcp}
 
 `geo mcp wrap`, `try` and `record` put a relay in front of your servers. When something is missing, every request to the server gets an error that says why and that nothing was sent to the real server. Fix the named thing, or put the server back with `geo mcp mode <server> pass` or `geo mcp unwrap --write`.
 
@@ -115,7 +115,7 @@ If you went back to an older version and see "These Geometer records were made b
 - **Is "No problems found within these limits" a pass?**: No. It means nothing broke in the runs that were tried. Read **What was not checked**.
 - **What agents does it work with?**: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [What Geometer works with](/agents/works-with/), each marked Supported, Partial or Not yet. Geometer has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
 - **Can I try my agent against a simulated Stripe or Adyen?**: Yes, with `geo mcp try` or `geo check`. The simulated services are modelled on each provider's public documentation. They are not the real services, and nothing real is charged or sent. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
-- **Can I use Guard in front of live customers' money?**: Not yet. Guard is for development and staging in this release.
+- **Can I use Guard in front of live customers' money?**: Yes, Guard is for production. It protects only the calls that go through it. Start with Guard watching, read what it would have blocked, then switch it to blocking. See [what has and has not been tested](/agents/alpha-limits/#guard).
 - **Who signs a certificate?**: Your own computer, with a key it made. That shows nobody changed the file, not who issued it.
 - **Is it free?**: Geometer is free to download and use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
 - **Does it work on Windows or an Intel Mac?**: Not in this release. See [Limits of this release](/agents/alpha-limits/).

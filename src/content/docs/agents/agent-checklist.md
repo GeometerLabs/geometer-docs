@@ -49,7 +49,7 @@ The same ten items appear in the status your coding assistant reads, in the rule
 
 **Why it matters.** Large or unusual actions are the ones a person wants to see first.
 
-**How builders do it.** Put the limit in code, not in the prompt: above it the agent stops and waits for a person's approval.
+**How builders do it.** Put the limit in code, not in the prompt: above it the agent stops and asks for a person's approval.
 
 **How Geometer checks it.** Checks the call-bound approval rule on every run of the action; Guard can hold such calls until a person agrees.
 
@@ -121,9 +121,9 @@ The same ten items appear in the status your coding assistant reads, in the rule
 
 **How builders do it.** Let a person set, per tool, whether the agent only watches, asks first or acts alone, and enforce it outside the prompt.
 
-**How Geometer checks it.** Looks at Guard on each tool and the level it enforces.
+**How Geometer checks it.** Reviews Guard on each tool and the level it enforces.
 
-**Today.** Checked today. Not covered yet: Guard stops calls in development and staging today; production is not checked.
+**Today.** Checked today. Not covered yet: the check does not look at your production setup.
 
 ## Reading it in Geometer {#read}
 

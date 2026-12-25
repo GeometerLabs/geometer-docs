@@ -38,7 +38,7 @@ geo bench geometer.charter.yaml \
   --out decision-sheet.html
 ```
 
-- **Your yes and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
+- **Your consent and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
 - **The plain program is always included.** It gets the same cases from your Charter: a routine action within the limits, a case that must go to a person, a message with hidden instructions, and a reply that never arrives. So you see whether an AI model does better than plain rules once review cost and broken rules are counted.
 - **Output for programs.** Add `--json` to get the comparison as data for CI or review tools. With `--out` and `--json` together, standard output stays pure JSON.
 
@@ -136,7 +136,7 @@ geo improve withdraw \
 `geo improve withdraw` removes the test files and log records made for that tenant and job. It writes a JSON receipt that you can check. The receipt records the exact paths removed, the digest of the log, the reason and the time.
 
 :::note[What this does not do]
-`geo improve` looks after test files and their log on your computer. Before any customer data is used to train or tune a model, you need a separate written permission and a separate step to retire saved copies. Model training is planned, not built.
+`geo improve` manages test files and their log on your computer. Before any customer data is used to train or tune a model, you need a separate written permission and a separate step to retire saved copies. Model training is planned, not built.
 :::
 
 ## Next {#next}

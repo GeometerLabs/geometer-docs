@@ -1,6 +1,6 @@
 ---
 title: "Owner approvals on WhatsApp"
-description: "A refund above the limit waits for the owner’s reply on WhatsApp. See what waits, and what is refused."
+description: "A refund above the limit needs the owner’s approval on WhatsApp. See what needs approval, and what Guard refuses."
 ---
 
 When a decision is the owner's, the agent does not take it. Guard holds the call, the owner is asked once on WhatsApp, and one reply releases it or denies it.
@@ -48,7 +48,7 @@ Some decisions are the owner's but are not refunds that Guard holds. A Bookings 
 
 ## In Fees {#fees}
 
-- A fee waiver is not held by Guard. Above the waiver limit it is the agent's own question to the owner, in the ordinary chat: "approve q-1" or "deny q-1". If the fee changed since the owner was asked, the yes is not applied.
+- A fee waiver is not held by Guard. Above the waiver limit it is the agent's own question to the owner, in the ordinary chat: "approve q-1" or "deny q-1". If the fee changed since the owner was asked, the approval is not applied.
 - A refund above the refund limit is held by Guard, as above.
 
 ## For an agent you wrote {#own-agent}

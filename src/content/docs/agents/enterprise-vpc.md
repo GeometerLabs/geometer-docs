@@ -13,7 +13,7 @@ Most companies start with the first one: one private machine that runs everythin
 
 | Tier | What runs | Who it suits |
 | --- | --- | --- |
-| **Tier 1, one private machine** (default) | Single private VPC VM (Docker Compose via `enterprise-install.sh`) or existing Kubernetes cluster (Helm v3 chart) running `geo-guard`, `geo-workspace`, `evidence-exporter`, and bundled PostgreSQL 17 or your managed PostgreSQL (`GEO_EXTERNAL_DATABASE_URL` / `externalDatabaseUrl`). | The quickest set-up in your own network. Little to look after, and no workflow cluster to run. |
+| **Tier 1, one private machine** (default) | Single private VPC VM (Docker Compose via `enterprise-install.sh`) or existing Kubernetes cluster (Helm v3 chart) running `geo-guard`, `geo-workspace`, `evidence-exporter`, and bundled PostgreSQL 17 or your managed PostgreSQL (`GEO_EXTERNAL_DATABASE_URL` / `externalDatabaseUrl`). | The quickest set-up in your own network. Little to manage, and no workflow cluster to run. |
 | **Tier 2, long-running jobs** | Tier 1 VPC Box plus the optional `--profile temporal-bridge` connector linking Temporal Cloud or a self-hosted Temporal namespace to `geo-guard:8080` (or Restate / DBOS activity hooks targeting `geo-guard`). | Teams with jobs that run for days on Temporal, Restate or DBOS, who want Guard to check each action and approvals in the workspace. |
 | **Tier 3, your own agent system** | Route any agent runtime, LangGraph / Google ADK worker, custom microservice, or MCP relay directly through `geo-guard:8080` while reviewers use `geo-workspace:8090`. | Engineering teams with their own orchestration code, or different frameworks in different departments. |
 
@@ -91,7 +91,7 @@ The AWS, GCP and Azure Terraform modules and the Helm chart have been checked of
 `geo-workspace` is a web page where your team signs in once and sees four things.
 
 1. **Rules.** Each job under control, the Charter (rules file) for it, who signed it off, what the agent may do alone and what needs a person, what is left out, and the level it has reached (`G1` to `G4`). An open unknown never raises the level by itself.
-2. **Approvals.** One list of actions that wait for a person, from Guard and from Commerce, Markets, SecOps and Payments. The person sees what would change, when the request runs out and what Guard cannot see, and then approves or refuses. A refusal needs a reason.
+2. **Approvals.** One list of actions that need approval, from Guard and from Commerce, Markets, SecOps and Payments. The person sees what would change, when the request runs out and what Guard cannot see, and then approves or declines. Declining needs a reason.
 3. **Comparisons.** `geo bench` results: candidates beside the plain program, as counts, with the cost of each finished job and what was left out.
 4. **Records and permissions.** Signed records that the page can check without a network, receipts for erased data and privacy modes, and the permissions for each job (keeping, replay, training, sharing), which all start as off. One click withdraws and deletes.
 

@@ -43,7 +43,7 @@ Testing is free. You pay when you trade live. You can stop any month, and there 
 
 | Plan | Monthly | What you get |
 | --- | --- | --- |
-| **Free Core** (`core`) | ₹0 / $0 | Tests on past prices, pretend orders, the guard for pretend orders, the signed record, the evening page and a look at all four extra checks with made-up data. |
+| **Free Core** (`core`) | ₹0 / $0 | Tests on past prices, pretend orders, the guard for pretend orders, the signed record, the evening page and a look at all four extra checks with sample data. |
 | **Order Guard, Personal** (`guard`) | ₹199 / $3 | One live broker account, with a hosted fixed address in Mumbai. |
 | **Order Guard, Pro** (`guard`) | ₹599 / $9 | Up to five live broker accounts, each with its own limits and stop switch, and the hosted address. |
 | **Stress Gauntlet** (`gauntlet`) | ₹99 / $2 | Tests whether a strategy only fits the past. |

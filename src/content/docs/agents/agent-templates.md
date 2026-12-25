@@ -44,7 +44,7 @@ Every amount, date and time in a message is written from the booking record, not
 geometer shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
 ```
 
-`--template bookings` also takes `--calendar-id`. The shop starts with made-up example settings. Change them to the real shop's in the panel. [Set up a shop](/agents/set-up-a-shop/) shows how.
+`--template bookings` also takes `--calendar-id`. The shop starts with sample settings. Change them to the real shop's in the panel. [Set up a shop](/agents/set-up-a-shop/) shows how.
 
 Payments today go through Razorpay. UPI, confirmed by the owner, is coming.
 

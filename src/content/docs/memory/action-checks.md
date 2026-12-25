@@ -1,11 +1,11 @@
 ---
 title: "Check the rule again before acting"
-description: "A price, a limit or an approval can change while AI is still working. Memory looks at it once more at the last moment."
+description: "A price, a limit or an approval can change while AI is still working. Memory checks it once more at the last moment."
 ---
 
 An AI reads a rule, works for a minute and then acts. In that minute the rule can change. Take a support credit of ₹5,000. Your finance team may lower the limit, another ticket may use up what was left, or a manager may take the approval back.
 
-Memory looks at the rule, the limit and the approval once more at the last moment. If one of them changed, Memory refuses the action and writes down why. Some tools cannot wait for such a check, and [this page says what happens with them](#legacy-tools-without-conditional-writes).
+Memory checks the rule, the limit and the approval once more at the last moment. If one of them changed, Memory refuses the action and writes down why. Some tools cannot wait for such a check, and [this page says what happens with them](#legacy-tools-without-conditional-writes).
 
 <details>
 <summary>In technical terms</summary>
@@ -22,7 +22,7 @@ Memory looks at the rule, the limit and the approval once more at the last momen
 
 The Console has a Simple mode with everyday labels:
 
-- **Pre-Action Check** looks at the rule before anything happens.
+- **Pre-Action Check** checks the rule before anything happens.
 - **Action Commit & Receipt** looks again, and records what happened.
 - **Reconciliation Resolution** closes a case that was left open.
 - **Action Timeline** shows the whole story of one action later.
@@ -123,7 +123,7 @@ If the downstream system does not support conditional writes, declare `source_en
 
 ### 3. Write down what happened (`commit_action` / `POST /v1/actions/commit`) {#3-record-the-commit-atomically-by-prepared_action_id-commit_action--post-v1actionscommit}
 
-Right after the tool ran or stopped, report the result honestly. Memory looks at the rule, the limit and the approval again and signs a record. Sending the same report twice gives the same record, not a second one.
+Right after the tool ran or stopped, report the result honestly. Memory checks the rule, the limit and the approval again and signs a record. Sending the same report twice gives the same record, not a second one.
 
 Commit by `prepared_action_id`, along with the honest `external_outcome` (`confirmed_committed`, `confirmed_aborted`, or `awaiting_reconciliation`) and optional `args_digest`:
 
@@ -299,7 +299,7 @@ A signed `ContextReceipt` or `ActionReceipt` shows what Geometer Memory or Geome
 
 ## How an agent suggests a change (`POST /v1/tasks` and `merge`) {#task-scoped-proposed-agent-writes-post-v1tasks-and-merge}
 
-An agent may learn something new, such as a promise that support made in a ticket. It cannot write that into your official facts. It puts a suggestion, with its source, into a task. Anything that would change an official fact waits for a person.
+An agent may learn something new, such as a promise that support made in a ticket. It cannot write that into your official facts. It puts a suggestion, with its source, into a task. Anything that would change an official fact needs a person's approval.
 
 <details>
 <summary>In technical terms</summary>

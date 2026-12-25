@@ -21,7 +21,7 @@ A person writes or reviews the numbers. The spec has a `reviewed_by` field, whic
 | --- | --- |
 | `tenant`, `tool`, `name`, `version`, `reviewed_by` | Whose spec it is, which service it covers, its name, a version that goes up with every change, and who reviewed it. `tenant` and `tool` must match the same two settings in that Guard's `guard.toml` |
 | `routes` | The calls that exist. Each route is a method and a path, such as `POST /v1/refunds`, and gives that call an **operation** name, such as `create_refund`. A call that matches no route is refused as unlisted |
-| `rules` | What must hold for a call to an operation: an amount inside a range, a field that must be exactly one value, a call held for a person above a threshold, a call that may happen at most once, or a call that is always refused |
+| `rules` | What must hold for a call to an operation: an amount inside a range, a field that must be exactly one value, a call held for approval above a threshold, a call that may happen at most once, or a call that is always refused |
 | `limits` | Caps Guard counts: a total amount or a number of calls, per day or per hour, for the whole client or per value of a field |
 | `intents` | What makes two calls the same action, so that the same refund is not made twice |
 | `fail_policy` | What to do when Guard cannot decide. Left empty, it refuses |
@@ -32,7 +32,7 @@ Amounts in a spec are written as text (`"50000"`), not as JSON numbers, and `arg
 
 ## A worked example {#example}
 
-This is part of the spec the companies kit builds for a made-up refunds API. It lists three routes, bounds a refund, holds a large one for a person, and refuses transfers by name.
+This is part of the spec the companies kit builds for a sample refunds API. It lists three routes, bounds a refund, holds a large one for approval, and refuses transfers by name.
 
 ```json
 {
@@ -65,7 +65,7 @@ This is part of the spec the companies kit builds for a made-up refunds API. It 
 Read it as plain sentences:
 
 - A call to `POST /v1/refunds` is a `create_refund`. Its `amount` field must be between 1 and 50000. Anything outside is refused.
-- A refund above 10000 is held until a named person approves that exact call (see [Approve or refuse a waiting action](/agents/approve-held-calls/)).
+- A refund above 10000 is held until a named person approves that exact call (see [Approve or decline a waiting action](/agents/approve-held-calls/)).
 - A call to `POST /v1/transfers` is always refused, and the refusal names the rule.
 - All refunds together are capped at 200000 a day. A call that would go over is refused before it is sent.
 - Any other call, for example one to `/v1/customers`, matches no route and is refused as unlisted.
@@ -93,12 +93,12 @@ If you build agents for a company, the companies kit in the open agents reposito
 
 Then give Guard its two credentials, put the printed digest into `guard.toml`, and raise `version` with every change you make. The kit's README has the full steps, including how to run Guard beside your agent.
 
-:::caution[Not yet qualified]
-Guard has not been qualified for production traffic. Try a new spec on staging first, and read the limits it lists as not covered.
+:::tip[Try a new spec first]
+Try a new spec on a test system first, and read the limits it lists as not covered.
 :::
 
 ## Where to go next {#more}
 
 - [Guard, the check before an action](/agents/guard/) (what it checks and what it cannot see)
-- [Approve or refuse a waiting action](/agents/approve-held-calls/) (the person in the middle)
-- [Watch with Guard](/agents/watch-with-guard/) (try rules before they stop anything)
+- [Approve or decline a waiting action](/agents/approve-held-calls/) (the approver's part)
+- [Watch with Guard](/agents/watch-with-guard/) (try rules before they block anything)

@@ -1,6 +1,6 @@
 ---
 title: "The credit book"
-description: "The owner writes who owes what, in their own words. A reminder goes out only after the owner’s tap and the customer’s yes."
+description: "The owner writes who owes what, in their own words. A reminder goes out only after the owner’s tap and the customer’s agreement."
 ---
 
 A hardware, electrical or spares shop keeps a book of who owes what. The credit book is that book on WhatsApp.
@@ -18,11 +18,11 @@ Write in any of the four languages, on WhatsApp or in the box on the owner page:
 - "who owes"
 - "ask Ramesh"
 
-A name the book does not know waits for a WhatsApp number, for example "Ramesh 98450 12345".
+A name the book does not know needs a WhatsApp number, for example "Ramesh 98450 12345".
 
 ## What the customer gets {#customer}
 
-Nothing, until the owner taps **Ask Ramesh**. Then one message says what the book shows and asks whether reminders on WhatsApp are fine. Polite reminders go only after the customer's yes, at most once a week by default, and stop when the record shows the account paid. "No" or STOP ends every message.
+Nothing, until the owner taps **Ask Ramesh**. Then one message says what the book shows and asks whether reminders on WhatsApp are fine. Polite reminders go only after the customer agrees, at most once a week by default, and stop when the record shows the account paid. "No" or STOP ends every message.
 
 ## Who sees it {#privacy}
 

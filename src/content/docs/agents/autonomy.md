@@ -1,9 +1,9 @@
 ---
 title: "What each tool may do now"
-description: "One command shows, in plain words, which actions go through, which wait for a person and which are stopped."
+description: "One command shows, in plain words, which actions go ahead, which need approval and which are blocked."
 ---
 
-For each action that changes something, such as a refund, Geometer says whether Guard watches it or stops calls, in a sentence. The limits themselves are the ones you set with geo guard.
+For each action that changes something, such as a refund, Geometer says whether Guard watches it or blocks calls, in a sentence. The limits themselves are the ones you set with geo guard.
 
 ## The idea {#idea}
 
@@ -13,7 +13,7 @@ For each action that changes something, such as a refund, Geometer says whether 
 
 | Reading | What it means |
 | --- | --- |
-| Level 0, Not started | No Guard is set up for the action's tool, Guard is set up but not running, or the operation is not routed through Guard. Nothing is watched or stopped. |
+| Level 0, Not started | No Guard is set up for the action's tool, Guard is set up but not running, or the operation is not routed through Guard. Nothing is watched or blocked. |
 | Level 1, Guard on | Guard is running for the tool and routes the operation. The sentence under it says which: it is **watching** (it lets every call through and records what it would have done) or it is **stopping** calls that break its rules before they are sent. |
 
 For an action at level 0, `geo status` also lists what turns Guard on (Guard watching that action) and whether that is met, missing or not known yet. Unknown is never counted as met.
@@ -26,8 +26,8 @@ Earlier versions showed five levels (ask every time, ask above a limit, act and 
 
 Guard's own settings are the ones that decide what happens to a call, and you set them with `geo guard`:
 
-- **Approvals.** Guard can hold every call for a person to approve, or hold only calls above an amount. See [Approve or refuse a waiting action](/agents/approve-held-calls/).
-- **Spend limits.** Guard can stop calls above a limit. It does this for a whole tool at once (`geo guard promote --confirm-production`), so it covers every agent that calls that tool through Guard, and the project's own rules still apply on top. A limit can only be set on an operation that has an amount field.
+- **Approvals.** Guard can hold every call for a person to approve, or hold only calls above an amount. See [Approve or decline a waiting action](/agents/approve-held-calls/).
+- **Spend limits.** Guard can block calls above a limit. It does this for a whole tool at once (`geo guard promote --confirm-production`), so it covers every agent that calls that tool through Guard, and the project's own rules still apply on top. A limit can only be set on an operation that has an amount field.
 - **Exceptions.** An approver can let calls that match skip one rule for a short time (`geo guard exception-grant`).
 
 `geo status` does not show these limits; read and change them with `geo guard` (see [Guard, the check before an action](/agents/guard/)).
@@ -40,5 +40,5 @@ In `--json`, each action has `level.current` (0 or 1), `level.enforced`, a `guar
 
 ## Next {#next}
 
-- [Guard, the check before an action](/agents/guard/) (What watches and stops calls.)
-- [Approve or refuse a waiting action](/agents/approve-held-calls/) (Approvals and exceptions.)
+- [Guard, the check before an action](/agents/guard/) (What watches and blocks calls.)
+- [Approve or decline a waiting action](/agents/approve-held-calls/) (Approvals and exceptions.)

@@ -1,9 +1,9 @@
 ---
 title: "Privacy and security"
-description: "Geometer needs no account and sends no usage data. See what uses the network, what the website’s forms collect and how to report a problem."
+description: "Geometer needs no account and sends no usage data. See what uses the network, what the website’s forms and rules draft collect, and how to report a problem."
 ---
 
-Geometer runs on your computer. Geometer has no account and no telemetry, and it sends nothing about you or your project anywhere. The website has two forms, one to ask for help and one for updates by email, and this page says exactly what they collect. It also lists what does use the network and what Geometer writes into your project.
+Geometer runs on your computer. Geometer has no account and no telemetry, and it sends nothing about you or your project anywhere. The website has two forms, one to ask for help and one for updates by email, and a box where AI drafts rules from your sentence. This page says what each of them collects. It also lists what does use the network and what Geometer writes into your project.
 
 ## What Geometer does not do {#nothing}
 
@@ -14,15 +14,27 @@ Geometer runs on your computer. Geometer has no account and no telemetry, and it
 
 ## The request form on geometer.dev {#website-form}
 
-The website has two forms: the request for help or for a design-partner evaluation on the [contact page](https://geometer.dev/contact#request), and the updates sign-up in the footer of every page. They are separate from each other and from Geometer, which never sends anything to either. The website itself has no analytics, no cookies and no scripts that watch you.
+The website has two forms: the request for help or for a design-partner evaluation on the [contact page](https://geometer.dev/contact#request), and the updates sign-up in the footer of every page. They are separate from each other and from Geometer, which never sends anything to either. The website itself has no analytics and no scripts that watch you. Accounts on the website, for builders and Operators, are covered in the [privacy policy on geometer.dev](https://geometer.dev/privacy).
 
-- **What it collects.** What you send: a subject, your name, work email, company, role, what your agent does, what is driving the timing, and how you heard about us. If you followed a link from another page of the site, the subject is filled in from that link, and you can change it. If you arrive from one of our campaign pages, it also records that page's campaign code. With each submission, Netlify also records your IP address, your browser's user agent and the page you sent it from, which its spam filter uses.
-- **Who handles it.** Netlify, which hosts the site, stores each submission, and its spam filter, Akismet, checks it for spam. We receive it by email at hello@geometer.dev, which Zoho Mail hosts, and keep it with our notes in our own records.
+- **What it collects.** What you send: a subject, your name, work email, company, role, what your agent does, what is driving the timing, and how you heard about us. If you followed a link from another page of the site, the subject is filled in from that link, and you can change it. If you arrive from one of our campaign pages, it also records that page's campaign code.
+- **Who handles it.** Google's Firestore database stores each submission in Google's Mumbai region. We read it there and keep it with our notes in our own records.
 - **Why.** To reply to you and to help. We use it for nothing else.
 - **How long.** Deleted within 12 months of our last conversation, or sooner on request.
-- **How to have it deleted.** Write to hello@geometer.dev and we delete your submission, including Netlify's copy, our emails about it and any notes we made about you.
+- **How to have it deleted.** Write to hello@geometer.dev and we delete your submission, including the stored copy, our emails about it and any notes we made about you.
 
-**The updates sign-up.** It collects your email address, and Netlify records your IP address, browser and the page you sent it from, as with every submission. Netlify stores the submission and Akismet checks it for spam. Messages come from hello@geometer.dev, sent through Zoho Mail, about once a month: new releases, studies and articles. Nothing is sent before you confirm by replying to our confirmation email. Every message has an unsubscribe line, and replying "unsubscribe" works too. Unsubscribing takes you off the list at once. To have the address deleted entirely, including Netlify's copy of the sign-up, write to hello@geometer.dev. We never use it for anything else.
+**The updates sign-up.** It collects your email address. Google's Firestore database stores it in Google's Mumbai region. Messages come from hello@geometer.dev, sent through Zoho Mail, about once a month: new releases, studies and articles. Nothing is sent before you confirm by replying to our confirmation email. Every message has an unsubscribe line, and replying "unsubscribe" works too. Unsubscribing takes you off the list at once. To have the address deleted entirely, including the stored copy of the sign-up, write to hello@geometer.dev. We never use it for anything else.
+
+## The rules draft on geometer.dev {#rules-draft}
+
+On [geometer.dev](https://geometer.dev/#demo) you can choose "Something else", describe a job in your own words and get a first draft of rules from an AI. Nothing is sent until you select **Draft my rules**.
+
+- **What is sent.** Your text, at most 500 characters, goes to `demo-chat.geometer.dev`, a Cloudflare Worker that we run.
+- **The check for scripts.** Before the first draft, a check by Cloudflare Turnstile loads, to keep scripts out. Cloudflare receives your IP address to run it.
+- **Who writes the draft.** Cloudflare Workers AI. When it is not available, DeepInfra does. When neither is available, you get a general starting point that no AI wrote.
+- **What we keep.** We do not store or log the text. Our log holds the kind of event, the kind of request, the provider, counts and the status, and the reason if a provider fails.
+- **Limits.** A scrambled form of your IP address is used to allow 10 requests a minute. One check covers 5 AI drafts within 15 minutes.
+
+Do not put names, account numbers or other private details in the box.
 
 ## What uses the network {#network}
 

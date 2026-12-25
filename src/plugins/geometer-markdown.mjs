@@ -13,7 +13,7 @@
 //    needs no labels there: the first cell is the name and the second is what it means. The styles are in src/styles/geometer.css.
 // 4. wrapText: a command's form or a sentence in a plain text block is one long line, and on a phone most of it was out of sight. A text
 //    block of up to three lines now wraps. A longer one may be a drawing or a table, so it keeps its lines and scrolls.
-// 5. answers (a rehype plugin): a list item that starts with **Goes ahead**, **Waits for a person** or **Stopped** gets the mark of that
+// 5. answers (a rehype plugin): a list item that starts with **Goes ahead**, **Needs approval** or **Blocked** gets the mark of that
 //    answer (the marks of the callouts). The words stay in the text, so the answer is never told by colour or shape alone.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -100,7 +100,7 @@ export function wrapText() {
   };
 }
 
-const ANSWERS = { "Goes ahead": "goes", "Waits for a person": "waits", "Stopped": "stopped" };
+const ANSWERS = { "Goes ahead": "goes", "Needs approval": "waits", "Blocked": "stopped" };
 
 export function answers() {
   return (tree) => {

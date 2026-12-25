@@ -21,7 +21,7 @@ In the panel, on the deposit step of Bookings or the rules step of Orders, switc
 - **Above the cap, at or above the floor:** the owner gets a card for the exact total, on WhatsApp or on the owner page, and the customer is told the owner will answer. The owner replies `approve b-3 K7M2QX` or `deny b-3 K7M2QX`.
 - **Below the floor:** the agent says the list price. Nothing goes to the owner.
 
-The code on the card is tied to the exact item, quantity and price. If any of them changes, the old yes does nothing and a new card is sent.
+The code on the card is tied to the exact item, quantity and price. If any of them changes, the old approval no longer applies and a new card is sent.
 
 ## What the owner sees {#owner}
 

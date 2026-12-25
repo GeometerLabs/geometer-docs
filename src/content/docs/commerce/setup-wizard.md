@@ -3,7 +3,7 @@ title: "Connect your store and set rules"
 description: "Five steps in your browser. Connect a store, add your costs, and write your rules in plain words."
 ---
 
-After you start Commerce, a page opens on your own computer and takes you through five steps. When you have finished, the same page shows the orders and refunds that wait for your yes.
+After you start Commerce, a page opens on your own computer and takes you through five steps. When you have finished, the same page shows the orders and refunds that need your approval.
 
 The page is part of `geometer-commerce start` and `geometer-commerce serve`, at `http://127.0.0.1:8081/console`. You need your own token to open it, and it loads nothing from other websites.
 
@@ -33,8 +33,8 @@ Read the terms, save or print them, type your name and accept. The version that 
 
 Make a **First Test Sale**. It does not touch your real store or stock. You also see one sale refused, because it goes below your lowest price. Then open the signed record of the sale. Change from **Shadow** to **Live** when every check has passed.
 
-## Orders that wait for you {#approvals-inbox}
+## Orders that need your approval {#approvals-inbox}
 
 An AI shopper sends a cart that is larger than your limit. Commerce takes no payment yet and puts the order in the **Approvals Inbox**. You see the total, and what is left after discounts and fees.
 
-Choose **Approve Exact Cart** or **Reject**. Your yes counts once, and only for that cart. If the shopper changes the cart, it needs a new yes.
+Choose **Approve Exact Cart** or **Reject**. Your approval counts once, and only for that cart. If the shopper changes the cart, it needs a new approval.

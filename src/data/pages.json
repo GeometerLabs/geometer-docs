@@ -24,7 +24,7 @@
   "agents/templates/orders": { "title": "Advance orders", "group": "Take bookings and orders", "description": "Takes orders with a pickup time, stops at the daily limit, and makes tomorrow’s list." },
   "agents/templates/stock-orders": { "title": "Stock orders", "group": "Keep the shop running", "description": "Writes the exact order from the supplier list, and compares the delivery with it later." },
   "agents/templates/listings": { "title": "Listings", "group": "Keep the shop running", "description": "Writes a page of what the shop has today, in four languages." },
-  "agents/templates/policy-refund-desk": { "title": "Policy and refund desk", "group": "Keep the shop running", "description": "Refunds what the policy allows, once for each order. Unusual cases wait for a person." },
+  "agents/templates/policy-refund-desk": { "title": "Policy and refund desk", "group": "Keep the shop running", "description": "Refunds what the policy allows, once for each order. Unusual cases need approval." },
   "agents/templates/parts": { "title": "One shop, several agents", "group": "Keep the shop running", "description": "A shop can run several of these agents behind one WhatsApp number. It hands each message to the right one." },
   "agents/templates/fund-book": { "title": "Committee fund book", "group": "Help a group or a school", "description": "Records money in and bills paid. Every member can get a statement in their language." },
   "agents/templates/letter-checklist": { "title": "Letters and documents", "group": "Help a group or a school", "description": "Lists the papers a person needs before they travel to a bank or an office, and writes the letter." },

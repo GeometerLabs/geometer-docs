@@ -3,7 +3,7 @@ title: "Plugins"
 description: "Ready-made rules for one kind of job, such as code changes, alerts at night or customer interviews."
 ---
 
-A plugin is a ready set of rules for one kind of job. The rules say what AI does on its own, what waits for a person and what is stopped. You install a plugin as a few files in your project, and then you change the rules to fit your team.
+A plugin is a ready set of rules for one kind of job. The rules say what AI does on its own, what needs approval and what is blocked. You install a plugin as a few files in your project, and then you change the rules to fit your team.
 
 A plugin does not sign in to GitHub, Slack or any other tool, and it does not stop anything by itself. [What plugins do not do](#boundaries) says more.
 
@@ -26,15 +26,15 @@ If you do not know where to begin, take [Alerts and approvals](#alerts-and-appro
 
 ## Start with a set {#combined-modules}
 
-A set is several plugins in one rules file. It holds all of their rules, and the strictest answer wins. When something is not known, the action waits for a person.
+A set is several plugins in one rules file. It holds all of their rules, and the strictest answer wins. When something is not known, the action needs approval.
 
 ### Alerts and approvals {#alerts-and-approvals}
 
 For teams whose AI raises alerts and asks people to approve steps. It is made of [Alerts at night](#calm-oncall), [Steps AI takes in your tools](#legible-handoff) and [Practice for approvers](#operator-flight-check).
 
 - **Goes ahead** Collecting alert details, labelling minor alerts, and steps you can undo that rest on checked facts.
-- **Waits for a person** Serious alerts, steps that cannot be undone or rest on a guess, and sign-off by a person who still has to practise.
-- **Stopped** Closing a serious alert alone, trying again blindly, and counting practice that nobody did.
+- **Needs approval** Serious alerts, steps that cannot be undone or rest on a guess, and sign-off by a person who still has to practise.
+- **Blocked** Closing a serious alert alone, trying again blindly, and counting practice that nobody did.
 
 ```sh
 npx @geometer/init plugins install combo.active-oversight
@@ -45,8 +45,8 @@ npx @geometer/init plugins install combo.active-oversight
 For teams whose AI writes code. It is made of [Code changes](#pr-assumption-lens), [Two AIs on one project](#intent-collision-radar) and [Steps AI takes in your tools](#legible-handoff).
 
 - **Goes ahead** Small changes with nothing guessed, where each AI keeps to its own part.
-- **Waits for a person** Changes to sign-in, billing or the database, two AIs on the same part, and steps that cannot be undone.
-- **Stopped** Skipping the automatic checks, reading live passwords, replacing another job's rules, and trying again blindly.
+- **Needs approval** Changes to sign-in, billing or the database, two AIs on the same part, and steps that cannot be undone.
+- **Blocked** Skipping the automatic checks, reading live passwords, replacing another job's rules, and trying again blindly.
 
 ```sh
 npx @geometer/init plugins install combo.software-factory
@@ -57,8 +57,8 @@ npx @geometer/init plugins install combo.software-factory
 For teams that turn interviews and notes into reports. It is made of [Customer interviews](#bracket-research), [Reports and memos](#reality-anchor) and [Private notes](#sovereign-second-brain).
 
 - **Goes ahead** Exact quotes with their source, text where every claim has a source, and notes that are locked or have the names hidden.
-- **Waits for a person** A summary that leaves out what a few people said, claims without a source, and notes about a person whose deletion is not confirmed.
-- **Stopped** Quotes without a source, an opinion shown as a fact, and plain notes or names sent to an outside AI.
+- **Needs approval** A summary that leaves out what a few people said, claims without a source, and notes about a person whose deletion is not confirmed.
+- **Blocked** Quotes without a source, an opinion shown as a fact, and plain notes or names sent to an outside AI.
 
 ```sh
 npx @geometer/init plugins install combo.traceable-truth
@@ -69,8 +69,8 @@ npx @geometer/init plugins install combo.traceable-truth
 For voice desks, kiosks and service robots. It is made of [Calls and kiosks](#voice-tempo-guard), [Robots near people](#proxemic-affordance-sim) and [Steps AI takes in your tools](#legible-handoff).
 
 - **Goes ahead** Answers at the caller's pace, robot movement with enough space, and steps you can undo.
-- **Waits for a person** A caller who hesitates, a robot that comes close or moves fast, and steps that cannot be undone.
-- **Stopped** Naming a medicine dose, pushing a sale, moving on an old sensor reading, and trying again blindly.
+- **Needs approval** A caller who hesitates, a robot that comes close or moves fast, and steps that cannot be undone.
+- **Blocked** Naming a medicine dose, pushing a sale, moving on an old sensor reading, and trying again blindly.
 
 ```sh
 npx @geometer/init plugins install combo.embodied-service
@@ -87,16 +87,16 @@ Each plugin has a short id, such as `calm-oncall`. You type that id to install i
 `pr-assumption-lens` is for GitHub, GitLab, Claude Code, Cursor and Antigravity.
 
 - **Goes ahead** Small changes with nothing guessed.
-- **Waits for a person** Changes to sign-in, billing, the database or the automatic checks. Also changes to more files than your limit, and anything the AI guessed.
-- **Stopped** Skipping the automatic checks, reading live passwords, or reaching outside the project.
+- **Needs approval** Changes to sign-in, billing, the database or the automatic checks. Also changes to more files than your limit, and anything the AI guessed.
+- **Blocked** Skipping the automatic checks, reading live passwords, or reaching outside the project.
 
 #### Two AIs on one project {#intent-collision-radar}
 
 `intent-collision-radar` is for GitHub, Linear and Jira.
 
 - **Goes ahead** Each AI works on its own part, under the agreed rules.
-- **Waits for a person** Two of them change the same part or the same rules. Both owners agree first.
-- **Stopped** Quietly replacing the rules that another job uses.
+- **Needs approval** Two of them change the same part or the same rules. Both owners agree first.
+- **Blocked** Quietly replacing the rules that another job uses.
 
 ### Steps, alerts and practice {#delegation}
 
@@ -105,24 +105,24 @@ Each plugin has a short id, such as `calm-oncall`. You type that id to install i
 `legible-handoff` is for Claude Desktop, Claude Code, Cursor, Antigravity and VS Code.
 
 - **Goes ahead** Steps you can undo, within your limits and based on checked facts.
-- **Waits for a person** Steps you cannot undo, and steps based on a guess. After many quick approvals in a row, the person must also confirm what will happen.
-- **Stopped** Trying again when nobody knows whether the first try worked.
+- **Needs approval** Steps you cannot undo, and steps based on a guess. After many quick approvals in a row, the person must also confirm what will happen.
+- **Blocked** Trying again when nobody knows whether the first try worked.
 
 #### Alerts at night {#calm-oncall}
 
 `calm-oncall` is for Slack, Microsoft Teams, PagerDuty and Linear.
 
 - **Goes ahead** Collecting details and labelling minor alerts, within the number of interruptions you allow in an hour.
-- **Waits for a person** Serious alerts, as one short card for the person on duty. Past the hourly number, minor alerts are grouped together.
-- **Stopped** Closing a serious alert without a person's decision.
+- **Needs approval** Serious alerts, as one short card for the person on duty. Past the hourly number, minor alerts are grouped together.
+- **Blocked** Closing a serious alert without a person's decision.
 
 #### Practice for approvers {#operator-flight-check}
 
 `operator-flight-check` is for VS Code, JetBrains, Claude Code and Geometer Workspace. A practice is a short exercise in which something goes wrong on purpose.
 
 - **Goes ahead** A person who has done the required practice passes the check.
-- **Waits for a person** A person who still has to practise gets a short exercise before signing off large actions.
-- **Stopped** Counting a practice that nobody did, or giving the AI more room on its own.
+- **Needs approval** A person who still has to practise gets a short exercise before signing off large actions.
+- **Blocked** Counting a practice that nobody did, or giving the AI more room on its own.
 
 ### Research, reports and notes {#research}
 
@@ -131,24 +131,24 @@ Each plugin has a short id, such as `calm-oncall`. You type that id to install i
 `bracket-research` is for Zoom and Meet transcripts, Dovetail, Linear and Notion.
 
 - **Goes ahead** Exact quotes with their source, kept apart from what somebody thinks they mean.
-- **Waits for a person** A summary that leaves out what a few customers said.
-- **Stopped** Quotes without a source, or opposite experiences merged into one claim.
+- **Needs approval** A summary that leaves out what a few customers said.
+- **Blocked** Quotes without a source, or opposite experiences merged into one claim.
 
 #### Reports and memos {#reality-anchor}
 
 `reality-anchor` is for Google Docs, Notion, Obsidian, Claude and ChatGPT.
 
 - **Goes ahead** Text in which every claim has a source.
-- **Waits for a person** Claims without a source, open questions, and answers that only agree with you.
-- **Stopped** Showing an opinion or an unchecked reference as a fact.
+- **Needs approval** Claims without a source, open questions, and answers that only agree with you.
+- **Blocked** Showing an opinion or an unchecked reference as a fact.
 
 #### Private notes {#sovereign-second-brain}
 
 `sovereign-second-brain` is for a browser extension, Obsidian, Raycast and wearables.
 
 - **Goes ahead** Notes that are locked (encrypted) or have the names hidden.
-- **Waits for a person** Reading notes about a person while their deletion is not confirmed.
-- **Stopped** Plain notes where locking is required, or names sent to an outside AI.
+- **Needs approval** Reading notes about a person while their deletion is not confirmed.
+- **Blocked** Plain notes where locking is required, or names sent to an outside AI.
 
 ### Calls, kiosks and robots {#embodied}
 
@@ -157,16 +157,16 @@ Each plugin has a short id, such as `calm-oncall`. You type that id to install i
 `voice-tempo-guard` is for LiveKit, Pipecat, Vapi, WhatsApp Voice and kiosks.
 
 - **Goes ahead** Answers at the caller's pace that keep to the speech rules.
-- **Waits for a person** A caller who hesitates while the AI talks fast. The AI slows down and offers a person.
-- **Stopped** Naming a medicine dose, pushing a sale, or claiming that only the AI can help.
+- **Needs approval** A caller who hesitates while the AI talks fast. The AI slows down and offers a person.
+- **Blocked** Naming a medicine dose, pushing a sale, or claiming that only the AI can help.
 
 #### Robots near people {#proxemic-affordance-sim}
 
 `proxemic-affordance-sim` is for ROS 2, NVIDIA Isaac Sim, Unity and OpenXR. It is for a simulation or a replay, before there is a real machine.
 
 - **Goes ahead** Enough space and a fresh sensor reading.
-- **Waits for a person** Coming close or moving fast. The robot slows down and a person reviews it.
-- **Stopped** An old sensor reading, or coming closer to a person than the stop distance.
+- **Needs approval** Coming close or moving fast. The robot slows down and a person reviews it.
+- **Blocked** An old sensor reading, or coming closer to a person than the stop distance.
 
 ## Install a plugin {#install}
 
@@ -227,9 +227,9 @@ Other tools take the address `https://mcp.geometer.dev/mcp`. The server writes n
 | --- | --- |
 | `plugin_catalog` | Lists the ten plugins and the four sets. |
 | `plugin_compose` | Combines your choice and returns the rules file, its digest and the MCP settings. |
-| `handoff_preview` | Takes what is checked, guessed and unknown about one step, and whether it can be undone. It answers "goes ahead" or "waits for a person". |
+| `handoff_preview` | Takes what is checked, guessed and unknown about one step, and whether it can be undone. It answers with a place, `goes_ahead` or `waits_for_person` (goes ahead or needs approval), and the reason. |
 
-`handoff_preview` is a preview. It does not read the sentences in your rules file, so it never answers "stopped".
+`handoff_preview` is a preview. It does not read the sentences in your rules file, so it never answers `stopped` (blocked).
 
 ## What else supports plugins {#stack-upgrades}
 
@@ -248,7 +248,7 @@ This part is for your technical team.
 ## What plugins do not do {#boundaries}
 
 - **They do not connect to your tools.** A plugin does not log in to GitHub, Slack, PagerDuty or any other service.
-- **They do not stop anything by themselves.** The rules are sentences for people and AI tools to follow. [Guard](/agents/guard/) can hold or stop an action, but it does not turn these sentences into its limits. You [set Guard's limits](/agents/guard-limits-spec/) yourself.
+- **They do not stop anything by themselves.** The rules are sentences for people and AI tools to follow. [Guard](/agents/guard/) can hold or block an action, but it does not turn these sentences into its limits. You [set Guard's limits](/agents/guard-limits-spec/) yourself.
 - **They do not see around a check.** A manual git push, a direct database query or a change in a web console passes by. Each rules file lists such gaps under `coverage.exclusions`.
 - **They do not check that a source is right.** A claim with a source can still be wrong.
 - **The robot rules do not control a real machine.** They are for a simulation or a replay.

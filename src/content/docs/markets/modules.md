@@ -10,13 +10,13 @@ The free part of Geometer Markets already tests, limits and records your orders.
 - **Portfolio Shock Lab** shows what a hard day would do to your options.
 - **Execution and Fee Audit** compares the fees that your broker took with the fees that should apply.
 
-You can try all four with made-up data before you pay. This page also describes the console, a page on your own computer where you see your limits and these checks.
+You can try all four with sample data before you pay. This page also describes the console, a page on your own computer where you see your limits and these checks.
 
 ## Nothing more to install {#single-binary-zero-per-module-docker}
 
 All four checks and the console are already inside the program that you installed. You add or remove a check on your monthly plan, then run `geometer-markets licence renew`. You do not need to reinstall anything or change your server.
 
-Add `--demo` to any paid check to see it on made-up data first.
+Add `--demo` to any paid check to see it on sample data first.
 
 <details>
 <summary>In technical terms</summary>
@@ -150,7 +150,7 @@ geometer-markets scenarios --portfolio ./portfolio.json --episodes
 - **Options:** it prices each option again under many changes of price, expected volatility and time left, together with your shares and futures.
 - **Past stressful periods (`--episodes`):** it replays earlier Indian market shocks (price gaps, volatility spikes and expiry-week squeezes) on your positions.
 - **What hurts most:** it shows which instruments and option legs cause most of the worst loss.
-- **No hidden gaps:** if a position lacks a price, strike, expiry or volatility input, it is marked as not priced. It is not dropped, and no value is made up.
+- **No hidden gaps:** if a position lacks a price, strike, expiry or volatility input, it is marked as not priced. It is not dropped, and no value is invented.
 
 <details>
 <summary>In technical terms</summary>

@@ -16,14 +16,14 @@ Geometer runs your agent on your own computer, inside containers, with outside s
 - **Check your fix.** After you change your code, Geometer replays the problem on the new code and tries a few nearby cases.
 - **Keep the check.** A fixed problem can become a kept check, stored in your project, so `geo ci` runs it in your continuous integration from then on and the mistake cannot come back unnoticed.
 - **Grow authority.** The evidence feeds `geo status`, which shows what each action of your agent may do now and what would make it ready for more. A person, never the evidence, decides on each level.
-- **Guard.** Guard sits between your agent and its tools. It first only watches and records what it would have stopped. Later, if you decide, it stops calls that break your rules and holds large ones until a person approves them.
+- **Guard.** Guard sits between your agent and its tools. It first only watches and records what it would have blocked. Later, if you decide, it blocks calls that break your rules and holds large ones until a person approves them.
 - **Use it where you work.** Your coding assistant can run checks and read problems through `geo mcp serve`, and `geo mcp wrap` puts a small relay in front of your MCP servers so you can try your agent against a simulated service. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 - **Records and certificates.** Geometer keeps a record of what it checked and found. A certificate is a signed report of what was checked, what held, what broke and what was not checked, which you can hand to a reviewer.
 
 ## Who it is for {#who-for}
 
 - **Engineers building agents that act.** Agents that move money, change records or contact customers, starting with refunds and payment exceptions. You get problems you can replay and checks that run in CI.
-- **The people who decide what an agent may do.** Product, risk and engineering leads can read the status, see what was and was not tried, and ask for more evidence before they say yes.
+- **The people who decide what an agent may do.** Product, risk and engineering leads can read the status, see what was and was not tried, and ask for more evidence before they approve more.
 - **Reviewers and customers.** A certificate and the open verifier let someone check a record without trusting Geometer.
 
 The wording in Geometer and in these docs is meant for both engineers and non-engineers. Geometer reports what it found and what it did not check. A clean result means nothing broke in the runs that were tried, which is not a promise that nothing can.
@@ -41,7 +41,7 @@ The terminal and your coding assistant share the same records on your computer; 
 This is `0.1.0`, the current release for builders. Earlier alpha releases stay on GitHub for reference. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [What Geometer works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
 :::caution[Read the limits]
-This release supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Limits of this release](/agents/alpha-limits/).
+This release supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard protects only the calls that go through it. Certificates are signed with a key made on your own computer. The full list is on [Limits of this release](/agents/alpha-limits/).
 :::
 
 ## Where to go next {#next}

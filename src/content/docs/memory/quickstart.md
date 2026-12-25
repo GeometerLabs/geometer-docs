@@ -23,7 +23,7 @@ Your browser opens with a sign-in link that works once. A set-up in five steps f
 
 1. **Welcome.** What Memory does, and what it cannot do.
 2. **Terms.** Read them, save or print them, type your name and tick to accept. Your acceptance is saved as a signed record.
-3. **Choose.** Pick how private the data has to be. Then start from a ready example, upload your own list, or describe your teams and limits in plain English. Look at what each AI can see, then click **Confirm & Lock**.
+3. **Choose.** Pick how private the data has to be. Then start from a ready example, upload your own list, or describe your teams and limits in plain English. Review what each AI can see, then click **Confirm & Lock**.
 4. **Connect.** Drop in your documents. Then connect Claude, Cursor or VS Code with one command. That assistant gets a key with limited rights, and your old settings file is first kept as a `.bak` copy.
 
    ```bash
@@ -90,7 +90,7 @@ curl -s http://127.0.0.1:7445/healthz
 curl -s http://127.0.0.1:7445/readyz
 ```
 
-Open `http://127.0.0.1:7445/console` in your browser. There you see your company tree, where a fact came from, what was true on an earlier date, and the facts that wait for a person. You can also look at it as one user would see it.
+Open `http://127.0.0.1:7445/console` in your browser. There you see your company tree, where a fact came from, what was true on an earlier date, and the facts that need a person's review. You can also view it as one user would see it.
 
 <details>
 <summary>In technical terms</summary>
@@ -241,7 +241,7 @@ A valid receipt exits `0` with `"status": "proved_for_model"` and lists every ch
 
 - Read [What Memory keeps, and what it does not](/memory/data/) before you load your own data.
 - Give Memory your own lists of departments, products and policies, in [Use your company’s own structure](/memory/taxonomy/).
-- Decide who may write and read, and what waits for a person, in [Who may read and write](/memory/write-guard/).
+- Decide who may write and read, and what needs approval, in [Who may read and write](/memory/write-guard/).
 - Check policy, balance and approval at the moment of the action, and let an agent suggest changes, in [Check the rule again before acting](/memory/action-checks/).
 - See the open-source engine, the `billing-credit` CLI demo and measured read speeds in [GeometerDB](/memory/geometerdb/).
 - Delete one person’s data on request, in [Delete a person’s data](/memory/erasure/).

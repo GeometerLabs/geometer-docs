@@ -24,7 +24,7 @@ Your browser opens with a sign-in link that works once. The first time, a set-up
 1. **Welcome.** What Quantum does, and what it never does. It only reads, and it changes nothing in your systems.
 2. **Terms.** Read them, type your name and accept. Your acceptance becomes part of your signed reports.
 3. **Choose.** Pick the rules that apply to you, such as India DST, the EU Roadmap, US Federal, NIST IR 8547, NSA CNSA 2.0 or G7 CEG. Say for how many years your data has to stay secret.
-4. **Connect.** Add a project or an account with read access: GitHub, GitLab, AWS, Google Cloud, Azure or Kubernetes. Then say yes to the target, and start the first look.
+4. **Connect.** Add a project or an account with read access: GitHub, GitLab, AWS, Google Cloud, Azure or Kubernetes. Then approve the target, and start the first scan.
 5. **Finish.** Quantum writes your upgrade plan, a check for new code and your first signed report.
 
 <details>

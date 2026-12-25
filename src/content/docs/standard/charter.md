@@ -59,7 +59,7 @@ The middle column says what each field is for in everyday words. The names in th
 | `owner` | The person or team responsible (`name`, `role`, `contact`), who can pause, narrow or widen what AI may do. | Yes |
 | `action` | The one action that is covered (`name`, `system`, `system_of_record`: the books or tool that confirm what happened). | Yes |
 | `autonomy.allow` | Cases AI may handle on its own, within limits. | Yes |
-| `autonomy.require_human` | Cases that wait for a named person before anything happens. | Yes (may be `[]` at `G1`) |
+| `autonomy.require_human` | Cases that need a named person's approval before anything happens. | Yes (may be `[]` at `G1`) |
 | `autonomy.forbid` | Actions that are blocked even if the AI asks for them. | Yes |
 | `autonomy.on_unknown_outcome` | What happens when a reply is lost or unclear: `hold_for_human`, `deny`, `reconcile_first` or `escalate_and_freeze`. Trying again without checking (`blind_retry`) is rejected by the checker. | Yes |
 | `coverage.covered_paths` | Which routes go through Geometer's checks. | Yes |

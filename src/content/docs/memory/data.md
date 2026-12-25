@@ -99,7 +99,7 @@ Without one you still get full document search, recall over several links, write
 | Data or question | Where the main data lives | What Memory holds |
 | --- | --- | --- |
 | Org charts, permissions, product trees, policy rulebooks | **Geometer Memory (`taxonomy`)** | The compiled tree and the rules that pass down |
-| Customer tiers, contract periods, ticket facts, past agent results | **Geometer Memory (`world` / `experience` / `opinion`)** | Dated facts, source file fingerprints, differences that wait for a person, and receipts |
+| Customer tiers, contract periods, ticket facts, past agent results | **Geometer Memory (`world` / `experience` / `opinion`)** | Dated facts, source file fingerprints, differences that need a person's review, and receipts |
 | High-speed sensor readings, market feeds, server logs | ClickHouse / TimescaleDB / Kafka | Crossed limits and notable events, with a link to the raw data |
 | `SUM` / `GROUP BY` across millions of rows | Postgres / DuckDB / Snowflake / BigQuery | What measures and tables mean, and who may query which branch |
 | Flash-sale stock locks and live wallet balances | Postgres / MySQL / ERP row locks | Credit limits, account standing and return rules |

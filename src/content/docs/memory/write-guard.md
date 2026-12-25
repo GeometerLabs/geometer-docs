@@ -5,7 +5,7 @@ description: "Memory checks who is writing and who is asking, so a customer’s 
 
 Much of what an AI reads comes from people you do not know. Think of chats, emails and uploaded files. If such a text could change what your company knows, one false message could replace a price or a payment rule.
 
-Memory checks every write and every question outside the AI. It looks at who is writing, what kind of fact it is, and whether that person may change it. A fact that does not pass waits for a person.
+Memory checks every write and every question outside the AI. It checks who is writing, what kind of fact it is, and whether that person may change it. A fact that does not pass needs a person's approval.
 
 <details>
 <summary>In technical terms</summary>
@@ -50,7 +50,7 @@ A lower tier can never silently overwrite or supersede a higher one:
 
 ## Eight checks before anything is saved {#deterministic-write-guard-pipeline}
 
-Before anything is stored, Memory checks who is writing, what is written and where it would go. A password or a card number is refused. A claim that contradicts a fact from your own system waits for a person.
+Before anything is stored, Memory checks who is writing, what is written and where it would go. A password or a card number is refused. A claim that contradicts a fact from your own system needs a person's approval.
 
 <details>
 <summary>In technical terms</summary>
@@ -86,7 +86,7 @@ Both SDKs (`renderBlocksForPrompt` in TypeScript and `render_blocks_for_prompt` 
 
 ## How a person approves a waiting fact {#quarantine-promotion-workflow}
 
-**Quarantine** is the list of facts and tree changes that wait for a person. Nothing on it affects answers or permissions. A person compares the new claim with the current value and with the text it came from, and then accepts or rejects it.
+**Quarantine** is the list of facts and tree changes that need a person's review. Nothing on it affects answers or permissions. A person compares the new claim with the current value and with the text it came from, and then accepts or rejects it.
 
 Until a human `curator` reviews them, quarantined contradictions and proposed taxonomy edges do not affect live `world` recall or permission checks.
 

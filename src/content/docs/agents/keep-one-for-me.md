@@ -13,7 +13,7 @@ In the panel, on the Orders rules step, choose the third advance choice (no adva
 
 1. The customer sends a photo or a model number.
 2. The owner gets a card and answers `pick o-3 <the item as listed>`, or `deny o-3`. The listed price is the price.
-3. The item is held until the end of the pickup time the customer chose. "Held for you" is said only after the owner's yes.
+3. The item is held until the end of the pickup time the customer chose. "Held for you" is said only after the owner approves.
 4. Staff mark it collected (`collected o-3` on WhatsApp, or the button on the owner page). Collected stock goes down once.
 
 No payment link is sent and no money moves: the customer pays at the counter. Two people asking for the last unit get at most one hold. If the time passes or the customer cancels, the hold is released and the owner is told.
