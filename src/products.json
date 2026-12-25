@@ -14,6 +14,7 @@
         { "label": "Check your agent", "href": "/agents/check-your-agent/" },
         { "label": "Guard, the check before an action", "href": "/agents/guard/" },
         { "label": "Set up a shop", "href": "/agents/set-up-a-shop/" },
+        { "label": "Plugins and combined modules", "href": "/agents/plugins/" },
         { "label": "Ready-made templates", "href": "/agents/templates/" }
       ],
       "groups": [
@@ -28,7 +29,7 @@
         },
         {
           "label": "Connect your tools",
-          "items": ["agents/use-with-your-coding-assistant", "agents/mcp-wrap", "agents/integrations", "agents/works-with", "agents/enterprise-vpc"]
+          "items": ["agents/use-with-your-coding-assistant", "agents/mcp-wrap", "agents/plugins", "agents/integrations", "agents/works-with", "agents/enterprise-vpc"]
         },
         { "label": "Records and certificates", "collapsed": true, "items": ["agents/evidence", "agents/issue-a-certificate", "agents/verify-records"] },
         {
