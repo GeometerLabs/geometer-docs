@@ -1,9 +1,29 @@
 ---
 title: "Install Geometer"
-description: "What your computer needs, the install command, and how to update or remove it."
+description: "Two ways to install the geo command, what your computer needs, and how to update or remove it."
 ---
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
+
+There are two ways to install it.
+
+| Way | What you get | Choose it when |
+| --- | --- | --- |
+| [npm](#npm) | `geo` 0.2.2 and `geo-verify`. This `geo` has [Studio](/agents/studio/) and the [report pages](/agents/read-a-report/). | You have Node.js. |
+| [The installer](#terminal) | Release 0.1.0: `geo` without Studio, with `geo-guard`, `geo-verify` and `geo-model-gateway` beside it. | You do not have Node.js, or you want to run Guard on your computer without a container. |
+
+## Install with npm {#npm}
+
+You need Node.js 18 or later. There are packages for Macs (Apple silicon and Intel) and for Linux (x86_64 and arm64).
+
+```sh
+npm install -g @geometer/cli
+geo --version
+```
+
+To update, run the first command again. To remove it, run `npm uninstall -g @geometer/cli`. You can also run one command without an installation, for example `npx -y @geometer/cli studio`.
+
+The demo and Studio need no Docker. A check of your own project does. If you also installed the release below, `geo --version` shows which of the two your terminal uses.
 
 ## Requirements {#requirements}
 
@@ -11,17 +31,16 @@ Geometer is a download, not a service. Install the `geo` command, make sure Dock
 
 | Need | macOS | Linux |
 | --- | --- | --- |
-| Processor | Apple silicon (M1 or later). Intel Macs are not supported in this release. | x86_64 or arm64 |
+| Processor | Apple silicon (M1 or later). For an Intel Mac there is only the npm package. | x86_64 or arm64 |
 | System | Tested on macOS 26. Built for macOS 12 and later, which has not been tested. | Any recent distribution. The binaries are static. |
 | Containers | Docker Desktop or Colima, Docker version 24 or newer. | Docker Engine usable by your user, with the compose and buildx plugins. |
 | Disk | About 2 GB free for container images and records. | The same. |
-| What you get | The `geo` command, with `geo-guard`, `geo-verify` and `geo-model-gateway` beside it. | The same. |
 
 On Linux, `docker compose version` and `docker buildx version` should both answer. Without the compose plugin Geometer cannot find your project's services, and without buildx it cannot build images in the usual way.
 
 The first check downloads the container images your project needs, usually a few hundred megabytes, and installs your project's dependencies inside the containers. That needs a network connection once. Later checks reuse what was downloaded. A free local model, if you choose one, is a separate download of about 5 GB. See [Connect an AI model](/agents/choose-a-model/).
 
-There is no Windows build and no Intel Mac build in 0.1.0.
+There is no Windows build. Release 0.1.0 has no Intel Mac build.
 
 ## What you can download {#files}
 

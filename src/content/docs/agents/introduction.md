@@ -38,7 +38,9 @@ The terminal and your coding assistant share the same records on your computer; 
 
 ## What this release is and is not {#alpha}
 
-This is `0.1.0`, the current release for builders. Earlier alpha releases stay on GitHub for reference. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [What Geometer works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
+The current release for builders is `0.1.0`. npm has a newer `geo` command, `0.2.2`, which adds [Studio](/agents/studio/). [Install Geometer](/agents/install/) compares the two. Earlier alpha releases stay on GitHub for reference.
+
+Geometer has been run on its sample projects, on small agents Geometer wrote for each framework on [What Geometer works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
 :::caution[Read the limits]
 This release supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard protects only the calls that go through it. Certificates are signed with a key made on your own computer. The full list is on [Limits of this release](/agents/alpha-limits/).
