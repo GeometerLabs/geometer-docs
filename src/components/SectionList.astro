@@ -1,0 +1,16 @@
+---
+// The products of these docs, then the Standard and the Notes: one list (src/products.mjs) for the header's "Products" menu and for the
+// switcher above the page menu. The ring in the product's colour is the logo's point.
+import { sections } from "../products.mjs";
+const { current, prefix = "" } = Astro.props;
+---
+<ul class="sections">
+  {sections.map((s) => (
+    <li>
+      <a href={prefix + s.start} data-accent={s.accent} aria-current={s.id === current ? "true" : undefined}>
+        <b>{s.short}</b>
+        <small>{s.tagline}</small>
+      </a>
+    </li>
+  ))}
+</ul>

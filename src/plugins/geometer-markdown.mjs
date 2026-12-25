@@ -1,4 +1,4 @@
-// Two small remark plugins for the docs' Markdown.
+// Three small plugins for the docs' Markdown.
 //
 // 1. headingIds: the docs were written with stable anchor ids ("## The panel {#panel}") so links like /set-up-a-shop/#panel
 //    never break when a heading is reworded. Starlight would derive ids from the heading text instead, so this plugin reads the
@@ -7,14 +7,18 @@
 //    only in the agents repository's prices/*.json (the newest file that is not a proposal). The build fills them and fails, naming
 //    the page, on an id the list does not have, so a docs page cannot show a stale or empty number. A "${{ ... }}" is GitHub
 //    Actions syntax in a code block, not a placeholder, and is left alone.
+// 3. tables (a rehype plugin): puts each table in a <div class="table"> that scrolls on its own, and writes the column's heading on each
+//    cell (data-label), so that on a phone every row can become a short list that still says what each value is. A table of two columns
+//    needs no labels there: the first cell is the name and the second is what it means. The styles are in src/styles/geometer.css.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// The checkout that holds prices/, beside this repository (or two levels up from a git worktree), as in scripts/pull-agents.mjs.
 const DEFAULT_CANDIDATES = [
-  resolve(ROOT, "../geometer-packs/templates"),
-  resolve(ROOT, "../../geometer-packs/templates"),
+  resolve(ROOT, "../geometer-packs"),
+  resolve(ROOT, "../../geometer-packs"),
   resolve(ROOT, "../agents"),
   resolve(ROOT, "../../agents"),
 ];
@@ -75,6 +79,29 @@ export function headingIds() {
         }
       }
       node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+const elements = (node, name) => (node.children ?? []).filter((c) => c.type === "element" && c.tagName === name);
+const words = (node) => (node.type === "text" ? node.value : (node.children ?? []).map(words).join("")).trim();
+
+export function tables() {
+  return (tree) => {
+    const walk = (parent) => {
+      parent.children?.forEach((node, i) => {
+        if (node.type !== "element" || node.tagName !== "table") return walk(node);
+        const heads = elements(node, "thead").flatMap((h) => elements(h, "tr")).flatMap((r) => elements(r, "th")).map(words);
+        if (heads.length > 2) {
+          for (const row of elements(node, "tbody").flatMap((b) => elements(b, "tr"))) {
+            elements(row, "td").forEach((cell, c) => {
+              if (c > 0 && heads[c]) cell.properties = { ...cell.properties, dataLabel: heads[c] };
+            });
+          }
+        }
+        parent.children[i] = { type: "element", tagName: "div", properties: { className: ["table"] }, children: [node] };
+      });
     };
     walk(tree);
   };

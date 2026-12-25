@@ -1,0 +1,8 @@
+---
+// The page: the narrow windows' "On this page" bar, then the content. On a wide window the list of headings stands beside the text and
+// starts below the title (MarkdownContent.astro), so the title's field can run the full width; Starlight fixes it to the window instead.
+import MobileTableOfContents from "virtual:starlight/components/MobileTableOfContents";
+const { toc } = Astro.locals.starlightRoute;
+---
+{toc && <div class="lg:sl-hidden print:hidden"><MobileTableOfContents /></div>}
+<div class="main-pane"><slot /></div>

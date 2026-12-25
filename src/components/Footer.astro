@@ -1,0 +1,32 @@
+---
+// The end of a page: the previous and the next page of this section, then the deep field every Geometer page ends on, with where to ask
+// and the way to the product sites.
+import EditLink from "virtual:starlight/components/EditLink";
+import LastUpdated from "virtual:starlight/components/LastUpdated";
+import Pagination from "virtual:starlight/components/Pagination";
+import { products } from "../products.mjs";
+import Mark from "./Mark.astro";
+---
+<div class="doc-end print:hidden" data-pagefind-ignore>
+  <div class="doc-end-facts"><EditLink /><LastUpdated /></div>
+  <Pagination />
+</div>
+<footer class="site-end print:hidden" data-pagefind-ignore>
+  <div class="site-end-say">
+    <a class="brand" href="https://geometer.dev" aria-label="geometer.dev"><Mark size={28} /><span class="wordmark" translate="no">geometer<i>.</i></span></a>
+    <p>Is something unclear or wrong on this page? <a href="mailto:hello@geometer.dev">Write to hello@geometer.dev</a>.</p>
+  </div>
+  <nav aria-label="Product sites">
+    <b>Product sites</b>
+    <ul>{products.map((p) => <li><a href={`https://${p.id}.geometer.dev/`}>{p.short}</a></li>)}</ul>
+  </nav>
+  <nav aria-label="More from Geometer">
+    <b>More</b>
+    <ul>
+      <li><a href="https://geometer.dev/blog/">Blog</a></li>
+      <li><a href="/notes/">Notes</a></li>
+      <li><a href="/standard/">Open Standard</a></li>
+      <li><a href="https://github.com/GeometerLabs">GitHub</a></li>
+    </ul>
+  </nav>
+</footer>

@@ -1,0 +1,17 @@
+---
+// The header: brand, a long search field that starts where the text column starts, the links, the theme and the language.
+import LanguageSelect from "virtual:starlight/components/LanguageSelect";
+import Search from "virtual:starlight/components/Search";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
+import SocialIcons from "virtual:starlight/components/SocialIcons";
+import ThemeSelect from "virtual:starlight/components/ThemeSelect";
+---
+<div class="top">
+  <SiteTitle />
+  <div class="top-search print:hidden"><Search /></div>
+  <div class="top-end sl-hidden md:sl-flex print:hidden">
+    <SocialIcons />
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>

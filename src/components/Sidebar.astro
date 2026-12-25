@@ -1,0 +1,23 @@
+---
+// The menu: which product you are in, with the others behind it, then only this product's pages (src/route.ts leaves the rest out).
+// The list itself is Starlight's, with its memory of what was open and of the scroll position.
+import Default from "@astrojs/starlight/components/Sidebar.astro";
+import SectionList from "./SectionList.astro";
+const { geo, locale } = Astro.locals.starlightRoute as any;
+---
+{geo?.section && (
+  <details class="switch">
+    <summary><b>{geo.section.short}</b><small>Change product</small><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></summary>
+    <SectionList current={geo.section.id} prefix={locale ? `/${locale}` : ""} />
+  </details>
+)}
+<Default><slot /></Default>
+{/* A long menu opens where the reader is. Inline, so it is done before the menu is painted; a position Starlight restored stays. */}
+<script is:inline>
+  {
+    const pane = document.getElementById("starlight__sidebar");
+    const here = pane?.querySelector('.top-level a[aria-current="page"]')?.getBoundingClientRect();
+    const box = pane?.getBoundingClientRect();
+    if (here && (here.bottom > box.bottom || here.top < box.top)) pane.scrollTop += here.top - box.top - box.height / 2;
+  }
+</script>

@@ -1,28 +1,22 @@
 ---
-// The Notes index: every note, newest first, with its label and one-line summary. Reads the same collection the pages come from,
+// The Notes index: every note, newest first, with its kind, date and one-line summary. Reads the same collection the pages come from,
 // so a note added in Pages CMS appears here without touching this file.
 import { getCollection } from "astro:content";
 import taxonomy from "../data/notes-taxonomy.json";
 
 const notes = (await getCollection("docs", (e) => e.id.startsWith("notes/") && e.id !== "notes/index" && !!(e.data as any).label))
   .sort((a, b) => ((b.data as any).published as string).localeCompare((a.data as any).published));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmt = (s: string) => { const [y, m, day] = s.split("-").map(Number); return `${day} ${MONTHS[m - 1]} ${y}`; };
 ---
-<ul class="notes-list">
+<div class="not-content"><ul class="notes-list">
   {notes.map((n) => {
     const d = n.data as any;
     return (
       <li>
-        <a href={`/${n.id}/`}>{d.title}</a>
-        <span class="meta">{taxonomy.labels.find((l) => l.id === d.label)?.name} · {d.published}</span>
-        <p>{d.description}</p>
+        <div><h2><a href={`/${n.id}/`}>{d.title}</a></h2><p>{d.description}</p></div>
+        <p class="notes-meta"><span>{taxonomy.labels.find((l) => l.id === d.label)?.name}</span><time datetime={d.published}>{fmt(d.published)}</time></p>
       </li>
     );
   })}
-</ul>
-<style>
-  .notes-list { list-style: none; padding: 0; }
-  .notes-list li { border-top: 1px solid var(--sl-color-gray-5); padding: 0.9rem 0; }
-  .notes-list a { font-weight: 700; font-size: var(--sl-text-lg); }
-  .meta { display: block; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
-  .notes-list p { margin: 0.25rem 0 0; }
-</style>
+</ul></div>

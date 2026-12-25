@@ -1,157 +1,101 @@
 {
-  "about": "The products of docs.geometer.dev. One entry and one folder (src/content/docs/<path>/) per product: the landing page cards and the sidebar group are both built from this list (src/products.mjs). Accent names are palette colours defined in src/styles/geometer.css. `links` are the product's most-used pages, shown as quick links on its landing banner.",
+  "about": "The products of docs.geometer.dev, in the order of geometer.dev. One entry and one folder (src/content/docs/<path>/) per product: the home page's tiles, the product switcher and the menu are all built from this list (src/products.mjs). `accent` names a colour family in src/styles/geometer.css, the same family as the product's own site. `links` are the pages people open most, shown on the product's tile. A group with `collapsed` starts closed in the menu.",
   "products": [
     {
       "id": "agents",
       "name": "Geometer Agents",
       "short": "Agents",
       "path": "agents",
-      "start": "/agents/introduction/",
-      "homeOrder": 1,
-      "tagline": "Build a shop agent, set approval limits and check completed bookings and payments.",
+      "start": "/agents/",
       "accent": "violet",
-      "accent2": "blue",
+      "tagline": "Decide what AI does alone, what waits for a person and what it must never do.",
       "links": [
-        {
-          "label": "Install",
-          "href": "/agents/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/agents/quickstart/"
-        },
-        {
-          "label": "Bench & improve",
-          "href": "/agents/bench-and-improve/"
-        },
-        {
-          "label": "Integrations",
-          "href": "/agents/integrations/"
-        },
-        {
-          "label": "Enterprise VPC",
-          "href": "/agents/enterprise-vpc/"
-        },
-        {
-          "label": "v0.2.0 Packages",
-          "href": "/agents/packages/"
-        },
-        {
-          "label": "Agent templates",
-          "href": "/agents/agent-templates/"
-        },
-        {
-          "label": "Verify records",
-          "href": "/agents/verify-records/"
-        }
-      ],
-      "languages": [
-        "en",
-        "hi",
-        "ml",
-        "kn"
+        { "label": "Quickstart", "href": "/agents/quickstart/" },
+        { "label": "Check your agent", "href": "/agents/check-your-agent/" },
+        { "label": "Guard, the check before an action", "href": "/agents/guard/" },
+        { "label": "Set up a shop", "href": "/agents/set-up-a-shop/" },
+        { "label": "Ready-made templates", "href": "/agents/templates/" }
       ],
       "groups": [
+        { "label": "Start here", "items": ["agents", "agents/introduction", "agents/install", "agents/quickstart", "agents/concepts"] },
         {
-          "label": "Build and run agents for shops",
+          "label": "Test your agent",
+          "items": ["agents/check-your-agent", "agents/agent-checklist", "agents/fix-and-keep-a-check", "agents/run-in-ci", "agents/choose-a-model", "agents/bench-and-improve"]
+        },
+        {
+          "label": "Control what it does",
+          "items": ["agents/guard", "agents/watch-with-guard", "agents/approve-held-calls", "agents/autonomy", "agents/guard-limits-spec"]
+        },
+        {
+          "label": "Connect your tools",
+          "items": ["agents/use-with-your-coding-assistant", "agents/mcp-wrap", "agents/integrations", "agents/works-with", "agents/enterprise-vpc"]
+        },
+        { "label": "Records and certificates", "collapsed": true, "items": ["agents/evidence", "agents/issue-a-certificate", "agents/verify-records"] },
+        {
+          "label": "Agents for shops",
+          "collapsed": true,
           "items": [
             "agents/agent-templates",
             "agents/set-up-a-shop",
             "agents/check-before-live",
-            "agents/deploy-on-your-server",
-            "agents/versions-per-client",
             "agents/owner-approvals",
             "agents/discounts",
             "agents/credit-book",
             "agents/keep-one-for-me",
             "agents/customer-alerts",
             "agents/monthly-report",
+            "agents/versions-per-client",
             "agents/unfinished-work-and-handover",
-            "agents/plans-and-prices",
-            "agents/shop-troubleshooting"
+            "agents/shop-troubleshooting",
+            "agents/plans-and-prices"
           ]
         },
         {
-          "label": "Deploy",
+          "label": "Put it on a server",
+          "collapsed": true,
           "items": [
-            "agents/enterprise-vpc",
+            "agents/deploy-on-your-server",
+            "agents/deploy/ubuntu-server",
             "agents/deploy/digitalocean",
             "agents/deploy/aws-lightsail",
             "agents/deploy/google-cloud",
-            "agents/deploy/hetzner",
-            "agents/deploy/ubuntu-server"
+            "agents/deploy/hetzner"
           ]
+        },
+        {
+          "label": "Ready-made templates",
+          "collapsed": true,
+          "autogenerate": "agents/templates",
+          "translations": { "hi": "एजेंट टेम्पलेट", "ml": "ഏജന്റ് ടെംപ്ലേറ്റുകൾ", "kn": "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು" }
         },
         {
           "label": "Selling guides",
+          "collapsed": true,
           "autogenerate": "agents/guides",
-          "translations": {
-            "hi": "बेचने की गाइड",
-            "ml": "വിൽപ്പന ഗൈഡുകൾ",
-            "kn": "ಮಾರಾಟ ಮಾರ್ಗದರ್ಶಿಗಳು"
-          }
+          "translations": { "hi": "बेचने की गाइड", "ml": "വിൽപ്പന ഗൈഡുകൾ", "kn": "ಮಾರಾಟ ಮಾರ್ಗದರ್ಶಿಗಳು" }
         },
-        {
-          "label": "Agent templates",
-          "autogenerate": "agents/templates",
-          "translations": {
-            "hi": "एजेंट टेम्पलेट",
-            "ml": "ഏജന്റ് ടെംപ്ലേറ്റുകൾ",
-            "kn": "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು"
-          }
-        },
-        {
-          "label": "Get started",
-          "items": [
-            "agents/introduction",
-            "agents/install",
-            "agents/quickstart"
-          ]
-        },
-        {
-          "label": "Concepts",
-          "items": [
-            "agents/concepts",
-            "agents/guard",
-            "agents/autonomy",
-            "agents/evidence"
-          ]
-        },
-        {
-          "label": "Guides",
-          "items": [
-            "agents/check-your-agent",
-            "agents/bench-and-improve",
-            "agents/integrations",
-            "agents/agent-checklist",
-            "agents/fix-and-keep-a-check",
-            "agents/use-with-your-coding-assistant",
-            "agents/mcp-wrap",
-            "agents/run-in-ci",
-            "agents/watch-with-guard",
-            "agents/approve-held-calls",
-            "agents/issue-a-certificate",
-            "agents/choose-a-model"
-          ]
-        },
-        {
-          "label": "Reference",
-          "items": [
-            "agents/packages",
-            "agents/guard-limits-spec",
-            "agents/works-with",
-            "agents/cli"
-          ]
-        },
-        {
-          "label": "Privacy, limits and help",
-          "items": [
-            "agents/privacy",
-            "agents/verify-records",
-            "agents/troubleshooting",
-            "agents/alpha-limits"
-          ]
-        }
+        { "label": "Look things up", "collapsed": true, "items": ["agents/cli", "agents/packages", "agents/troubleshooting", "agents/privacy", "agents/alpha-limits"] }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Geometer Memory",
+      "short": "Memory",
+      "path": "memory",
+      "start": "/memory/",
+      "accent": "copper",
+      "tagline": "See which facts and policies your AI had when it gave an answer.",
+      "links": [
+        { "label": "Quickstart", "href": "/memory/quickstart/" },
+        { "label": "What Memory keeps", "href": "/memory/data/" },
+        { "label": "Who may read and write", "href": "/memory/write-guard/" },
+        { "label": "Delete a person’s data", "href": "/memory/erasure/" },
+        { "label": "Check a signed record", "href": "/memory/verify/" }
+      ],
+      "groups": [
+        { "label": "Start here", "items": ["memory", "memory/install", "memory/quickstart", "memory/data"] },
+        { "label": "How it works", "items": ["memory/taxonomy", "memory/write-guard", "memory/action-checks", "memory/geometerdb"] },
+        { "label": "Privacy and records", "items": ["memory/privacy-modes", "memory/erasure", "memory/verify"] }
       ]
     },
     {
@@ -160,258 +104,22 @@
       "short": "Trust",
       "path": "trust",
       "start": "/trust/",
-      "homeOrder": 3,
-      "tagline": "Compare privacy modes for saved data and AI chats, then check what each protects.",
       "accent": "teal",
-      "accent2": "gold",
+      "tagline": "Keep your customers’ saved data and AI chats private, and show who can read them.",
       "links": [
-        {
-          "label": "Install",
-          "href": "/trust/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/trust/quickstart/"
-        },
-        {
-          "label": "Vault",
-          "href": "/trust/vault/"
-        },
-        {
-          "label": "Sealed AI",
-          "href": "/trust/sealed-ai/"
-        },
-        {
-          "label": "Masked AI",
-          "href": "/trust/masked-ai/"
-        },
-        {
-          "label": "For AI assistants",
-          "href": "/trust/for-ai-assistants/"
-        },
-        {
-          "label": "For security teams",
-          "href": "/trust/for-security-teams/"
-        },
-        {
-          "label": "Financial Assurance Sidecar",
-          "href": "/trust/financial-assurance-sidecar/"
-        }
-      ],
-      "languages": [
-        "en"
+        { "label": "Quickstart", "href": "/trust/quickstart/" },
+        { "label": "Vault, for saved data", "href": "/trust/vault/" },
+        { "label": "Sealed AI, for private chats", "href": "/trust/sealed-ai/" },
+        { "label": "Masked AI, for GPT and Claude", "href": "/trust/masked-ai/" },
+        { "label": "For security teams", "href": "/trust/for-security-teams/" }
       ],
       "groups": [
-        {
-          "label": "Start",
-          "items": [
-            "trust",
-            "trust/install",
-            "trust/quickstart"
-          ]
-        },
-        {
-          "label": "Modes",
-          "items": [
-            "trust/vault",
-            "trust/sealed-ai",
-            "trust/masked-ai"
-          ]
-        },
-        {
-          "label": "Proof",
-          "items": [
-            "trust/proof-and-badge"
-          ]
-        },
-        {
-          "label": "Recipes",
-          "items": [
-            "trust/recipes/nextjs-supabase",
-            "trust/recipes/vite-supabase-edge",
-            "trust/recipes/firebase",
-            "trust/recipes/ai-builders"
-          ]
-        },
-        {
-          "label": "Reference",
-          "items": [
-            "trust/api-reference",
-            "trust/errors"
-          ]
-        },
-        {
-          "label": "For AI assistants",
-          "items": [
-            "trust/for-ai-assistants"
-          ]
-        },
-        {
-          "label": "For security teams",
-          "items": [
-            "trust/for-security-teams",
-            "trust/financial-assurance-sidecar"
-          ]
-        },
-        {
-          "label": "Limits",
-          "items": [
-            "trust/limits"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "markets",
-      "name": "Geometer Markets",
-      "short": "Markets",
-      "path": "markets",
-      "start": "/markets/",
-      "homeOrder": 5,
-      "tagline": "Test order limits in simulation, connect your broker and check the trading record.",
-      "accent": "ochre",
-      "accent2": "green",
-      "links": [
-        {
-          "label": "Install",
-          "href": "/markets/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/markets/quickstart/"
-        },
-        {
-          "label": "Limits and Order Guard",
-          "href": "/markets/limits/"
-        },
-        {
-          "label": "Static IPv6 address",
-          "href": "/markets/static-address/"
-        },
-        {
-          "label": "Strategies in Python",
-          "href": "/markets/strategies/"
-        },
-        {
-          "label": "Opt-in modules",
-          "href": "/markets/modules/"
-        },
-        {
-          "label": "Verify a record",
-          "href": "/markets/verify/"
-        }
-      ],
-      "languages": [
-        "en"
-      ],
-      "groups": [
-        {
-          "label": "Start",
-          "items": [
-            "markets",
-            "markets/install",
-            "markets/quickstart"
-          ]
-        },
-        {
-          "label": "Order Guard and address",
-          "items": [
-            "markets/limits",
-            "markets/static-address",
-            "markets/brokers"
-          ]
-        },
-        {
-          "label": "Framework and AI agents",
-          "items": [
-            "markets/strategies",
-            "markets/ai-agents",
-            "markets/modules"
-          ]
-        },
-        {
-          "label": "Proof and policy",
-          "items": [
-            "markets/verify",
-            "markets/what-it-does-not-do"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "memory",
-      "name": "Geometer Memory",
-      "short": "Memory",
-      "path": "memory",
-      "start": "/memory/quickstart/",
-      "homeOrder": 2,
-      "tagline": "Trace the facts and policies available to an agent when it answered a customer.",
-      "accent": "copper",
-      "accent2": "teal",
-      "links": [
-        {
-          "label": "Install",
-          "href": "/memory/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/memory/quickstart/"
-        },
-        {
-          "label": "What it keeps",
-          "href": "/memory/data/"
-        },
-        {
-          "label": "Taxonomy compiler",
-          "href": "/memory/taxonomy/"
-        },
-        {
-          "label": "Write & Read Guard",
-          "href": "/memory/write-guard/"
-        },
-        {
-          "label": "Privacy modes",
-          "href": "/memory/privacy-modes/"
-        },
-        {
-          "label": "Right to erasure",
-          "href": "/memory/erasure/"
-        },
-        {
-          "label": "Verify receipts",
-          "href": "/memory/verify/"
-        }
-      ],
-      "languages": [
-        "en"
-      ],
-      "groups": [
-        {
-          "label": "Start",
-          "items": [
-            "memory",
-            "memory/install",
-            "memory/quickstart",
-            "memory/data"
-          ]
-        },
-        {
-          "label": "Core architecture",
-          "items": [
-            "memory/taxonomy",
-            "memory/write-guard",
-            "memory/action-checks",
-            "memory/geometerdb"
-          ]
-        },
-        {
-          "label": "Privacy and proof",
-          "items": [
-            "memory/privacy-modes",
-            "memory/erasure",
-            "memory/verify"
-          ]
-        }
+        { "label": "Start here", "items": ["trust", "trust/install", "trust/quickstart"] },
+        { "label": "Three ways to protect data", "items": ["trust/vault", "trust/sealed-ai", "trust/masked-ai"] },
+        { "label": "Proof for your customers", "items": ["trust/proof-and-badge"] },
+        { "label": "Step by step for your tools", "items": ["trust/recipes/nextjs-supabase", "trust/recipes/vite-supabase-edge", "trust/recipes/firebase", "trust/recipes/ai-builders"] },
+        { "label": "For security teams", "items": ["trust/for-security-teams", "trust/financial-assurance-sidecar", "trust/limits"] },
+        { "label": "Look things up", "items": ["trust/api-reference", "trust/errors", "trust/for-ai-assistants"] }
       ]
     },
     {
@@ -420,47 +128,39 @@
       "short": "Commerce",
       "path": "commerce",
       "start": "/commerce/",
-      "homeOrder": 4,
-      "tagline": "Set refund and discount rules, review exceptions and verify a sale.",
       "accent": "blue",
-      "accent2": "green",
+      "tagline": "Let routine refunds and returns through. Unusual ones wait for you.",
       "links": [
-        {
-          "label": "Install",
-          "href": "/commerce/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/commerce/quickstart/"
-        },
-        {
-          "label": "Setup wizard & approvals",
-          "href": "/commerce/setup-wizard/"
-        },
-        {
-          "label": "Verify dispute packs",
-          "href": "/commerce/verify/"
-        }
-      ],
-      "languages": [
-        "en"
+        { "label": "Install", "href": "/commerce/install/" },
+        { "label": "Quickstart", "href": "/commerce/quickstart/" },
+        { "label": "Connect your store and set rules", "href": "/commerce/setup-wizard/" },
+        { "label": "Check a sale record", "href": "/commerce/verify/" }
       ],
       "groups": [
-        {
-          "label": "Start",
-          "items": [
-            "commerce",
-            "commerce/install",
-            "commerce/quickstart",
-            "commerce/setup-wizard"
-          ]
-        },
-        {
-          "label": "Proof",
-          "items": [
-            "commerce/verify"
-          ]
-        }
+        { "label": "Start here", "items": ["commerce", "commerce/install", "commerce/quickstart", "commerce/setup-wizard"] },
+        { "label": "Records", "items": ["commerce/verify"] }
+      ]
+    },
+    {
+      "id": "markets",
+      "name": "Geometer Markets",
+      "short": "Markets",
+      "path": "markets",
+      "start": "/markets/",
+      "accent": "ochre",
+      "tagline": "Refuse an order that breaks your limits before it reaches your broker.",
+      "links": [
+        { "label": "Quickstart", "href": "/markets/quickstart/" },
+        { "label": "Set order limits", "href": "/markets/limits/" },
+        { "label": "Get a fixed address", "href": "/markets/static-address/" },
+        { "label": "Write a strategy in Python", "href": "/markets/strategies/" },
+        { "label": "Check a trading record", "href": "/markets/verify/" }
+      ],
+      "groups": [
+        { "label": "Start here", "items": ["markets", "markets/install", "markets/quickstart"] },
+        { "label": "Limits, address and brokers", "items": ["markets/limits", "markets/static-address", "markets/brokers"] },
+        { "label": "Strategies and AI", "items": ["markets/strategies", "markets/ai-agents", "markets/modules"] },
+        { "label": "Records and what it does not do", "items": ["markets/verify", "markets/what-it-does-not-do"] }
       ]
     },
     {
@@ -469,47 +169,17 @@
       "short": "Quantum",
       "path": "quantum",
       "start": "/quantum/",
-      "homeOrder": 6,
-      "tagline": "Find vulnerable cryptography, plan upgrades and verify your migration report.",
-      "accent": "orchid",
-      "accent2": "violet",
+      "accent": "magenta",
+      "tagline": "Find old encryption in your systems and plan what to upgrade first.",
       "links": [
-        {
-          "label": "Install",
-          "href": "/quantum/install/"
-        },
-        {
-          "label": "Quickstart",
-          "href": "/quantum/quickstart/"
-        },
-        {
-          "label": "Enterprise & air-gap setup",
-          "href": "/quantum/enterprise-setup/"
-        },
-        {
-          "label": "Verify dual-signed packs",
-          "href": "/quantum/verify/"
-        }
-      ],
-      "languages": [
-        "en"
+        { "label": "Install", "href": "/quantum/install/" },
+        { "label": "Quickstart", "href": "/quantum/quickstart/" },
+        { "label": "Set up in your own network", "href": "/quantum/enterprise-setup/" },
+        { "label": "Check a signed progress report", "href": "/quantum/verify/" }
       ],
       "groups": [
-        {
-          "label": "Start",
-          "items": [
-            "quantum",
-            "quantum/install",
-            "quantum/quickstart",
-            "quantum/enterprise-setup"
-          ]
-        },
-        {
-          "label": "Proof",
-          "items": [
-            "quantum/verify"
-          ]
-        }
+        { "label": "Start here", "items": ["quantum", "quantum/install", "quantum/quickstart", "quantum/enterprise-setup"] },
+        { "label": "Records", "items": ["quantum/verify"] }
       ]
     }
   ]

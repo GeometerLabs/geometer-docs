@@ -7,7 +7,7 @@
 import { Icon } from "@astrojs/starlight/components";
 ---
 <starlight-theme-select>
-  <button type="button" class="geo-theme-toggle" aria-pressed="false" aria-label={Astro.locals.t("themeSelect.dark")}>
+  <button type="button" class="theme-toggle" aria-pressed="false" aria-label={Astro.locals.t("themeSelect.dark")}>
     <Icon name="moon" class="tt-moon" />
     <Icon name="sun" class="tt-sun" />
   </button>
@@ -18,9 +18,10 @@ import { Icon } from "@astrojs/starlight/components";
   const host = location.hostname;
   const shared = host === "geometer.dev" || host.endsWith(".geometer.dev");
   const chosen = () => document.cookie.match(/(?:^|;\s*)geometer-theme=(light|dark)(?:;|$)/)?.[1] ?? null;
+  const buttons = () => document.querySelectorAll(".theme-toggle");
   const show = () => {
     const dark = root.dataset.theme === "dark";
-    document.querySelectorAll(".geo-theme-toggle").forEach((b) => b.setAttribute("aria-pressed", String(dark)));
+    buttons().forEach((b) => b.setAttribute("aria-pressed", String(dark)));
   };
   function save(theme: "light" | "dark") {
     document.cookie = `geometer-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${shared ? "; Domain=geometer.dev" : ""}${location.protocol === "https:" ? "; Secure" : ""}`;
@@ -29,17 +30,9 @@ import { Icon } from "@astrojs/starlight/components";
     show();
   }
   show();
-  document.querySelectorAll(".geo-theme-toggle").forEach((b) => b.addEventListener("click", () => save(root.dataset.theme === "dark" ? "light" : "dark")));
+  buttons().forEach((b) => b.addEventListener("click", () => save(root.dataset.theme === "dark" ? "light" : "dark")));
   // Until the reader chooses, follow the system when it changes.
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
     if (!chosen()) { root.dataset.theme = e.matches ? "dark" : "light"; show(); }
   });
 </script>
-
-<style>
-  .geo-theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0.4rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--sl-color-gray-2); cursor: pointer; font-size: 1.15rem; }
-  .geo-theme-toggle:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
-  .geo-theme-toggle .tt-sun { display: none; }
-  :global(:root[data-theme="dark"]) .geo-theme-toggle .tt-sun { display: block; }
-  :global(:root[data-theme="dark"]) .geo-theme-toggle .tt-moon { display: none; }
-</style>

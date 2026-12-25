@@ -1,156 +1,359 @@
-/* Geometer docs look: the geometer.dev light look (ink, green accent, hairline lines, DM Sans), light by default with a dark option.
-   Tokens are the site's own (public-web src/styles/visual.css): ink #0d1321, line #e5e7ee, green #0f7a52. No glows, no gradients on the doc
-   pages; the home's product banners (below) are the one exception, to match geometer.dev's. */
+/* The look of docs.geometer.dev: "Draw the line", the design language of the product sites (public-web docs/design.md), set for reading.
+   A leaning line with a point stands beside every title, between a light and a deep field in the colours of the product you are in.
+   Everything around the text is quiet: ink on white, one width of about 72 characters, flat fields instead of boxes.
+   Straight things (fields, tables, code) have square corners; round things act (buttons, search, marks). No shadows, no gradients.
+
+   Starlight's own styles are in cascade layers, so every rule here wins without !important. Where a section below names a component, the
+   markup is in src/components/. The home page's own styles are in home.css. */
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
-@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-mono/400.css";
 
+/* 1. Values. Each colour is declared once as light-dark(light, dark); Starlight sets color-scheme from the reader's theme. */
+:root {
+  --canvas: light-dark(#ffffff, #0a0d16);
+  --ink: light-dark(#0d1321, #eef1f8);
+  --muted: light-dark(#465064, #b8bfd0);
+  --line: light-dark(#cfd3de, #343b52);
+  --on-rule: light-dark(#ffffff, #0d1321);
+  --ok: light-dark(#0a5c3d, #8af0c0);
+  --wait: light-dark(#6b4400, #f2c14e);
+  --no: light-dark(#a01c12, #ff8a73);
+  --lean: 0.1584; /* tan 9deg, the angle of the logo's steep line */
+  --edge: clamp(1.25rem, 3.4vw, 3.25rem); /* from the menu, or the window, to the text */
+}
+/* One family for each product, the same values as the product's own site (public-web src/styles/line.css): a light field, the line, a
+   deep field and a tint. A page takes the family of its section from the title's field; a tile on the home page names its own. */
+:root, [data-accent="violet"] { --zone: light-dark(#d8d4ff, #302b66); --rule: light-dark(#5a43d4, #b1b2fe); --after: light-dark(#2c1a86, #121038); --tint: light-dark(#f4f3ff, #131423); --pale: light-dark(#d8d4ff, #b1b2fe); }
+:root:has(.dh[data-accent="copper"]), [data-accent="copper"] { --zone: light-dark(#ffccb6, #5b2000); --rule: light-dark(#a24102, #faa178); --after: light-dark(#672600, #2d0a00); --tint: light-dark(#fef1ec, #21110a); --pale: light-dark(#ffccb6, #faa178); }
+:root:has(.dh[data-accent="teal"]), [data-accent="teal"] { --zone: light-dark(#93eaf4, #013d43); --rule: light-dark(#06717a, #40d0df); --after: light-dark(#00464d, #001c1f); --tint: light-dark(#e9f8fa, #031a1d); --pale: light-dark(#93eaf4, #40d0df); }
+:root:has(.dh[data-accent="blue"]), [data-accent="blue"] { --zone: light-dark(#c3dbfe, #0d3467); --rule: light-dark(#005ec5, #8ebdfe); --after: light-dark(#003a7e, #001538); --tint: light-dark(#eff5fe, #0d1624); --pale: light-dark(#c3dbfe, #8ebdfe); }
+:root:has(.dh[data-accent="ochre"]), [data-accent="ochre"] { --zone: light-dark(#f1d798, #443300); --rule: light-dark(#7b5f01, #dbb658); --after: light-dark(#4d3a00, #201500); --tint: light-dark(#f9f4e9, #1c1505); --pale: light-dark(#f1d798, #dbb658); }
+:root:has(.dh[data-accent="magenta"]), [data-accent="magenta"] { --zone: light-dark(#fec4ef, #531d48); --rule: light-dark(#a5148f, #eb9cd8); --after: light-dark(#6b005c, #2a0524); --tint: light-dark(#fcf1f9, #1f111b); --pale: light-dark(#fec4ef, #eb9cd8); }
+
+/* Starlight's variables, pointed at the values above, so its own parts (search, menus, badges) follow without a rule for each. */
 :root {
   /* DM Sans for Latin; Hindi, Malayalam and Kannada fall to the best script font each system ships. */
   --sl-font: "DM Sans", system-ui, "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Malayalam", "Kailasa", "Noto Sans Kannada", "Tunga", sans-serif;
-  --sl-text-body: 1.0625rem; /* 17px */
-  --sl-line-height: 1.6;
-  --sl-content-width: 46rem;
+  --sl-font-mono: "DM Mono";
+  --sl-color-white: var(--ink); --sl-color-black: var(--canvas); --sl-color-bg: var(--canvas); --sl-color-text: var(--ink);
+  --sl-color-gray-1: var(--ink); --sl-color-gray-2: var(--ink); --sl-color-gray-3: var(--muted); --sl-color-gray-4: var(--muted); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--tint); --sl-color-gray-7: var(--tint);
+  --sl-color-accent: var(--rule); --sl-color-accent-high: var(--rule); --sl-color-accent-low: var(--zone); --sl-color-text-accent: var(--rule); --sl-color-text-invert: var(--on-rule); --sl-color-bg-accent: var(--rule);
+  --sl-color-bg-nav: var(--canvas); --sl-color-bg-sidebar: var(--tint); --sl-color-bg-inline-code: var(--tint); --sl-color-hairline: var(--line); --sl-color-hairline-light: var(--line); --sl-color-hairline-shade: var(--line);
+  --sl-color-backdrop-overlay: rgb(13 19 33 / 0.6);
+  --sl-shadow-sm: none; --sl-shadow-md: none; --sl-shadow-lg: none;
+  --sl-text-2xs: 0.875rem; --sl-text-xs: 0.9375rem; --sl-text-sm: 1rem; --sl-text-code: 0.9375rem; --sl-text-code-sm: 0.875em;
+  --sl-text-h1: clamp(2.125rem, 1.35rem + 2.3vw, 3rem); --sl-text-h2: 1.75rem; --sl-text-h3: 1.375rem; --sl-text-h4: 1.1875rem; --sl-text-h5: 1.125rem;
+  --sl-line-height: 1.6; --sl-line-height-headings: 1.18;
+  --sl-nav-height: 4.25rem; --sl-nav-pad-x: 1.5rem; --sl-nav-pad-y: 0rem;
+  --sl-sidebar-width: 19rem; --sl-content-gap-y: 1.15rem;
+  --sl-main-pad: 0; --sl-menu-button-size: 2.75rem;
 }
-/* Indic scripts have taller marks: more room between lines. */
-:root:lang(hi), :root:lang(ml), :root:lang(kn) { --sl-line-height: 1.7; }
+@media (max-width: 49.99rem) { :root { --sl-nav-height: 4rem; --sl-nav-pad-x: 1.25rem; } }
 
-:root, :root[data-theme="dark"] {
-  --sl-color-accent-low: #0e2a1f;
-  --sl-color-accent: #16b47a;
-  --sl-color-accent-high: #8af0c0;
-  --sl-color-black: #0a0d16;
-  --sl-color-gray-6: #111522;
-  --sl-color-gray-5: #1d2233;
-  --sl-color-gray-4: #2b3247;
-}
-:root[data-theme="light"] {
-  --sl-color-accent-low: #e9f8f0;
-  --sl-color-accent: #0f7a52;
-  --sl-color-accent-high: #0a5c3d;
-  --sl-color-white: #0d1321;
-  --sl-color-gray-1: #2a3245;
-  --sl-color-gray-2: #465064;
-  --sl-color-gray-3: #505b70;
-  --sl-color-gray-4: #cfd3de;
-  --sl-color-gray-5: #e5e7ee;
-  --sl-color-gray-6: #f5f6fa;
-  --sl-color-gray-7: #f5f6fa;
-  --sl-color-black: #ffffff;
-  --sl-color-bg-nav: #ffffff;
-}
-.sl-markdown-content table { font-size: 0.95em; }
-.sl-markdown-content ul > li > span[id] { scroll-margin-top: 5rem; }
+/* 2. The base: focus, selection, headings. */
+body { letter-spacing: -0.005em; }
+::selection { background: var(--rule); color: var(--on-rule); }
+:is(a, button, summary, input, select):focus-visible { outline: 3px solid var(--rule); outline-offset: 3px; border-radius: 0; }
+h1, h2, h3, h4 { letter-spacing: -0.03em; text-wrap: balance; }
+:is(h1, h2, h3, h4):is(:lang(hi), :lang(ml), :lang(kn)) { letter-spacing: 0; line-height: 1.35; }
+/* A link that stands alone: a thick line under it instead of an arrow after it. */
+.act { display: inline-block; padding-block: 0.2em; color: var(--ink); font-weight: 600; text-decoration: underline 3px var(--rule); text-underline-offset: 0.36em; }
+.act:hover { text-decoration-thickness: 6px; }
 
-/* Print: Operators print guides. Only the page's own text, full width, no menus or buttons. */
-@media print {
-  header.header, .sidebar, .right-sidebar-container, starlight-menu-button, .pagination-links, footer, .sl-banner, starlight-theme-select, starlight-lang-select { display: none !important; }
-  :root { --sl-content-width: 100%; --sl-text-body: 11pt; --sl-color-bg: #fff; }
-  body, .main-pane, .sl-container, .content-panel { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
-  .main-frame { padding-top: 0 !important; padding-inline-start: 0 !important; }
-  h1, h2, h3 { break-after: avoid; }
-  table, pre, figure, blockquote, .starlight-aside { break-inside: avoid; }
-  pre { white-space: pre-wrap; border: 1px solid #999; }
-  a { color: #000; text-decoration: underline; }
-  .sl-markdown-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
-  @page { margin: 16mm; }
-}
-
-/* The palette's accents, for text on the page (public-web visual.css), same lightness in each theme so the products sit together:
-   light-mode text colours all sit near OKLCH L 0.50 (4.5:1 or more on white); dark-mode ones near L 0.78. */
-:root, :root[data-theme="dark"] {
-  --c-violet: #a898ff; --c-blue: #6ab0ff; --c-teal: #5fdbe3; --c-gold: #f2c14e; --c-green: #5ce3a5; --c-rose: #ff7d8e; --c-orchid: #e38bf0; --c-ochre: #e6be56; --c-copper: #fc9b70;
-}
-:root[data-theme="light"] {
-  --c-violet: #5b3fd6; --c-blue: #0f62c6; --c-teal: #0b6e78; --c-gold: #8a5a00; --c-green: #0f7a52; --c-rose: #b3263f; --c-orchid: #9333a8; --c-ochre: #7f5b00; --c-copper: #a93900;
-}
-/* Scope the display weight and warm canvas to the docs landing page. */
-@font-face {
-  font-family: "Docs Display";
-  src: url("@fontsource/dm-sans/files/dm-sans-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-:root[data-theme="light"] .main-frame:has(.product-bands) { background: #faf9f6; }
-main:has(.product-bands) .hero { padding-block: 2.5rem 1.5rem; }
-main:has(.product-bands) .hero :is(.stack, .copy) { align-items: flex-start; text-align: left; }
-main:has(.product-bands) .hero h1, .band-name, .band-go {
-  font-family: "Docs Display", var(--sl-font);
-  font-weight: 600;
-}
-main:has(.product-bands) .hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.08; letter-spacing: -0.045em; }
-main:has(.product-bands) .hero .tagline { max-width: none; font-size: clamp(1.0625rem, 1.65vw, 1.25rem); }
-
-/* Homepage cards use the same muted gradients as public-web/src/sites/apex/apex.css. */
-.product-bands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.375rem; margin: 0 0 2.5rem; }
-.product-band[data-accent="violet"] { --from: #28243e; --to: #49416f; }
-.product-band[data-accent="copper"] { --from: #382821; --to: #724832; }
-.product-band[data-accent="teal"] { --from: #162f32; --to: #295255; }
-.product-band[data-accent="blue"] { --from: #1e2a41; --to: #344f78; }
-.product-band[data-accent="ochre"] { --from: #312b1e; --to: #645330; }
-.product-band[data-accent="orchid"] { --from: #362236; --to: #644160; }
-.product-band[data-accent="gold"] { --from: #312b1e; --to: #645330; }
-.product-band[data-accent="green"] { --from: #162f26; --to: #295544; }
-.product-band[data-accent="rose"] { --from: #362227; --to: #643d47; }
-.product-band {
-  display: grid; align-content: start; gap: 1rem;
-  padding: 2rem; border-radius: 1rem; color: #f6f5ff;
-  background: linear-gradient(112deg, var(--from), var(--to));
-  box-shadow: 0 3px 6px -4px rgb(13 19 33 / 0.25);
-}
-.band-copy { display: grid; gap: 0.625rem; justify-items: start; }
-.band-name { margin: 0; font-size: clamp(1.9375rem, 3vw, 2.25rem); letter-spacing: -0.034em; line-height: 1.1; color: white; }
-.band-line { margin: 0; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
-.band-go { display: inline-flex; gap: 0.625rem; align-items: center; min-height: 44px; color: white; text-decoration: none; }
-.band-go:hover { text-decoration: underline; text-underline-offset: 4px; }
-.product-band a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-.band-links ul {
-  margin: 0; padding: 0; list-style: none; display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;
-}
-.band-links a {
-  display: flex; align-items: center; min-height: 44px; height: 100%;
-  font-size: 0.9375rem; font-weight: 500; line-height: 1.35; text-decoration: none;
-  padding: 0.5rem 0.75rem; border-radius: 0.5rem; color: white;
-  background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.15);
-}
-.band-links a:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.55); }
-.band-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-.band-more a { color: var(--c-violet); text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
-@media (max-width: 58rem) {
-  .product-bands { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .product-band { padding: 1.5rem 1.375rem; }
-  .band-line { font-size: 1rem; }
-  main:has(.product-bands) .hero { padding-block: 1.5rem 1rem; }
-}
-@media (max-width: 23rem) {
-  .band-links a { padding-inline: 0.5rem; overflow-wrap: anywhere; }
-}
-.product-card[data-accent="orchid"] { --a: var(--c-orchid); }
-.product-card[data-accent2="orchid"] { --a2: var(--c-orchid); }
-
-/* The header search box fills its column (owner, 9 Dec 2026: "the search bar should be longer"); Starlight caps it at 22rem. */
+/* 3. The header (Header, SiteTitle, HeaderLinks, ThemeSelect). */
+.page > .header { padding: 0 var(--sl-nav-pad-x); border-bottom: 2px solid var(--ink); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 100%; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink); font-size: 1.4375rem; font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+.brand, .brand a { text-decoration: none; }
+.brand a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
+.brand i, .brand sub { font-style: normal; color: var(--rule); }
+.wordmark { white-space: nowrap; }
+.wordmark sub { position: relative; bottom: -0.35em; margin-left: 0.2rem; font-size: 0.875rem; font-weight: 600; line-height: 0; letter-spacing: -0.01em; vertical-align: baseline; }
+.top-end { align-items: center; gap: 0.75rem; }
+.top-end label, .top-end select { color: var(--ink); font-size: 1rem; font-weight: 500; }
+.top-end select { width: 8.25rem; }
+@supports (field-sizing: content) { .top-end select { width: auto; field-sizing: content; } }
 @media (min-width: 50rem) {
-  .header button[data-open-modal] { max-width: 40rem; width: 100%; }
+  .top { display: grid; grid-template-columns: calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x) + var(--edge) - 1rem) minmax(0, 1fr) auto; }
+  .top button[data-open-modal] { width: 100%; max-width: 36rem; height: 2.75rem; padding: 0 0.6rem 0 1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--canvas); color: var(--muted); font-size: 1rem; }
+  .top button[data-open-modal]:hover { border-color: var(--rule); color: var(--ink); }
+  .top button > kbd { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--zone); color: var(--ink); font-size: 0.875rem; }
+}
+/* A page without a menu (the home page): the header stands on the page's own column. On a phone it keeps the theme button, which other
+   pages have in their menu. */
+:root:not([data-has-sidebar]) { & .page > .header { padding-inline: var(--edge); } @media (min-width: 50rem) { & .top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2.5rem; } } }
+@media (max-width: 49.99rem) {
+  .top { gap: 0.25rem; padding-right: calc(var(--sl-menu-button-size) + 0.25rem); } .top-search { margin-left: auto; } .top button[data-open-modal] { width: 2.75rem; height: 2.75rem; justify-content: center; }
+  :root:not([data-has-sidebar]) { & .top { padding: 0; } & .top-end { display: flex; } & .top-end > :not(starlight-theme-select) { display: none; } }
 }
 
-/* Task-first navigation strip above the product bands (Geometer 2.0 revamp). */
-.task-strip { margin: 0 0 2rem; display: grid; gap: 1rem; }
-.task-head h2 { margin: 0 0 0.25rem; font-family: "Docs Display", var(--sl-font); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; }
-.task-head p { margin: 0; color: var(--sl-color-gray-2); }
-.task-head a { color: var(--c-violet); text-underline-offset: 4px; }
-.task-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
-.task-card {
-  display: grid; gap: 0.35rem; align-content: start;
-  padding: 1.125rem 1.25rem; border-radius: 0.75rem;
-  background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-5);
+.links { display: flex; align-items: center; gap: 1.5rem; white-space: nowrap; }
+.links > a, .links summary { display: flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; color: var(--ink); font-size: 1rem; font-weight: 500; text-decoration: underline 3px transparent; text-underline-offset: 0.45em; cursor: pointer; list-style: none; }
+.links > a:hover, .links summary:hover, .links details[open] > summary { text-decoration-color: var(--rule); }
+.links summary::-webkit-details-marker, .switch > summary::-webkit-details-marker { display: none; }
+.links svg, .switch > summary svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.15s; }
+.links details[open] svg, .switch[open] > summary svg { rotate: 180deg; }
+.links details { position: relative; }
+.panel-menu { position: absolute; top: calc(100% + 0.55rem); right: -1rem; z-index: 20; min-width: 14rem; padding: 0.5rem 0; background: var(--canvas); border: 2px solid var(--ink); }
+.links-products .panel-menu { width: 26rem; }
+.panel-menu > a { display: block; padding: 0.55rem 1.25rem; color: var(--ink); text-decoration: none; }
+.panel-menu > a:hover, .sections a:hover { background: var(--zone); }
+.panel-menu > .panel-more { margin-top: 0.5rem; padding-top: 0.9rem; border-top: 2px solid var(--line); font-weight: 600; }
+
+/* The list of sections (SectionList), in the header's menu and in the switcher. */
+.sections { margin: 0; padding: 0; list-style: none; }
+.sections a { position: relative; display: block; padding: 0.55rem 1.25rem 0.6rem 3.1rem; color: var(--ink); line-height: 1.35; text-decoration: none; white-space: normal; }
+.sections a::before { content: ""; position: absolute; left: 1.35rem; top: 0.9rem; width: 0.85rem; height: 0.85rem; border: 4px solid var(--rule); border-radius: 50%; }
+.sections a[aria-current]::before { background: var(--rule); }
+.sections b { display: block; font-weight: 600; }
+.sections small { display: block; font-size: 0.9375rem; color: var(--muted); }
+
+.theme-toggle { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 1.15rem; cursor: pointer; }
+.theme-toggle:hover { background: var(--zone); }
+.theme-toggle .tt-sun, :root[data-theme="dark"] .theme-toggle .tt-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .tt-sun { display: block; }
+
+/* Search. */
+site-search dialog { border: 2px solid var(--ink); border-radius: 0; background: var(--canvas); }
+site-search dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+#starlight__search { --pagefind-ui-border-radius: 0; --pagefind-ui-border-width: 2px; --pagefind-ui-border: var(--ink); --pagefind-ui-tag: var(--zone); --pagefind-ui-primary: var(--ink); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--canvas); }
+
+/* 4. The menu (Sidebar): a flat field in the product's tint, the product on top, then its pages. */
+.sidebar-pane { background: var(--tint); border: 0; }
+.sidebar-content { padding: 0 0 2rem; gap: 0; }
+.switch { background: var(--tint); }
+.switch > summary { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 1.1rem 2.6rem 1.15rem 1.5rem; list-style: none; cursor: pointer; }
+/* The field behind the product's name ends on the leaning line. */
+.switch > summary::before { content: ""; position: absolute; z-index: -1; inset: 0 1.1rem 0 -2rem; background: var(--zone); border-right: 5px solid var(--rule); transform: skewX(-9deg); }
+.switch b { font-size: 1.5rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.04em; }
+.switch > summary small { grid-row: 2; font-size: 0.9375rem; line-height: 1.35; }
+.switch > summary svg { grid-area: 1 / 2 / 3 / 3; }
+.switch > summary:hover small { text-decoration: underline 2px var(--rule); text-underline-offset: 0.25em; }
+.switch .sections { padding: 0.5rem 0; background: var(--canvas); border-bottom: 2px solid var(--ink); }
+.sidebar-content ul { margin: 0; padding: 0; list-style: none; }
+.sidebar-content .top-level { padding: 1.25rem 0 1rem; }
+.sidebar-content .top-level > li + li { margin-top: 0.4rem; }
+.sidebar-content ul ul li { margin: 0; padding: 0; border: 0; }
+.sidebar-content .top-level summary { padding: 0.5rem 1.35rem 0.5rem 1.5rem; }
+.sidebar-content .top-level .large { font-size: 1rem; font-weight: 600; }
+.sidebar-content .caret { color: var(--muted); }
+.sidebar-content .top-level a { padding: 0.36rem 1rem 0.36rem 1.5rem; border-radius: 0; color: var(--ink); font-size: 1rem; line-height: 1.4; }
+.sidebar-content .top-level details { padding-bottom: 0.35rem; }
+.sidebar-content .top-level a:hover, .sidebar-content .top-level summary:hover { background: color-mix(in oklab, var(--zone) 55%, transparent); }
+.sidebar-content .top-level a[aria-current="page"] { background: var(--zone); color: var(--ink); font-weight: 600; box-shadow: inset 6px 0 0 var(--rule); }
+/* The phone menu's end: the header's links, the theme and the language. */
+.sidebar-content .mobile-preferences { margin: 0.5rem 1.25rem 0; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.sidebar-content .links { flex-direction: column; align-items: flex-start; gap: 0; }
+.sidebar-content .links-products { display: none; }
+.sidebar-content .panel-menu { position: static; border: 0; padding: 0; }
+button.sl-menu-button { border-radius: 999px; background: var(--canvas); color: var(--ink); border: 2px solid var(--ink); display: grid; place-items: center; }
+button.sl-menu-button:has(~ :popover-open) { background: var(--ink); color: var(--canvas); }
+@media (min-width: 50rem) { button.sl-menu-button { display: none; } }
+
+/* 5. The top of a page (PageTitle): title and lead on paper; beside them the leaning line, its point at the page's place in its group. */
+.dh { position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 24%); background: var(--canvas); }
+.dh-copy { display: grid; align-content: center; justify-items: start; min-height: 14.5rem; padding: 2.75rem 2rem 2.75rem var(--edge); }
+.dh h1 { max-width: 21ch; font-size: var(--sl-text-h1); font-weight: 600; line-height: 1.06; letter-spacing: -0.045em; overflow-wrap: break-word; }
+.dh h1:is(:lang(hi), :lang(ml), :lang(kn)) { max-width: 30ch; line-height: 1.3; letter-spacing: 0; }
+.dh-lead { max-width: 36em; margin-top: 1rem; font-size: 1.25rem; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+/* The leaning stroke between the product and the group is the logo's line, not a letter. */
+.dh-crumb { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; font-size: 1.0625rem; line-height: 1.4; }
+.dh-crumb a { color: var(--ink); font-weight: 600; text-decoration: underline 3px var(--rule); text-underline-offset: 0.36em; }
+.dh-crumb a:hover { text-decoration-thickness: 6px; }
+.dh-crumb span::before { content: ""; display: inline-block; width: 3px; height: 1.15em; margin: 0 0.8rem 0 0.85rem; background: var(--rule); vertical-align: -0.2em; transform: skewX(-9deg); }
+.dh-field { position: relative; }
+.dh-field span { position: absolute; inset: 0 -50vw 0 3rem; overflow: hidden; background: var(--zone); border-left: 6px solid var(--rule); transform: skewX(-9deg); transform-origin: 0 var(--y); }
+.dh-field i { position: absolute; inset: var(--y) 0 0; background: var(--after); border-top: 6px solid var(--rule); }
+.dh-field b { position: absolute; top: calc(var(--y) + 3px); left: calc(3rem + 3px); width: 2.25rem; height: 2.25rem; border: 6px solid var(--canvas); border-radius: 50%; background: var(--rule); translate: -50% -50%; }
+.dh-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.5rem; }
+.dh-facts dt { font-size: 0.9375rem; color: var(--muted); } .dh-facts dd { margin: 0; font-weight: 600; }
+.note-picture { max-width: calc(43rem + var(--edge)); margin: 2rem 0 0; padding-left: var(--edge); }
+.note-picture img { display: block; width: 100%; height: auto; } .note-picture figcaption, .note-picture a { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--muted); }
+/* Without a menu beside it the page has room on both sides. */
+:root:not([data-has-sidebar]) { --edge: max(1.25rem, calc((100vw - 1180px) / 2)); }
+@media (max-width: 49.99rem) {
+  .dh { display: block; background: var(--zone); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15.84vw * 0.5), 0 100%); }
+  .dh::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(15.84vw * 0.5 + 6px); background: var(--rule); clip-path: polygon(0 calc(100% - 6px), 100% 0, 100% 6px, 0 100%); }
+  .dh-copy { min-height: 0; padding: 1.75rem var(--edge) calc(1.75rem + 15.84vw * 0.5); }
+  .dh-lead { font-size: 1.125rem; color: var(--ink); }
+  .dh-field { display: none; }
 }
-.task-card-wide { grid-column: 1 / -1; }
-.task-step { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--c-violet); }
-.task-card h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
-.task-card h3 a { color: inherit; text-decoration: none; }
-.task-card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.task-card p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--sl-color-gray-2); }
-@media (max-width: 58rem) {
-  .task-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* 6. The text and the list of its headings (MarkdownContent, TableOfContents). */
+.doc { display: grid; grid-template-columns: minmax(0, 43rem); gap: 0 clamp(2rem, 4.5vw, 4.5rem); padding: 2.75rem var(--edge) 0; }
+@media (min-width: 72rem) { .doc:has(> .doc-toc) { grid-template-columns: minmax(0, 43rem) minmax(11rem, 15rem); } }
+.doc-toc { position: sticky; top: calc(var(--sl-nav-height) + 2rem); align-self: start; max-height: calc(100dvh - var(--sl-nav-height) - 4rem); overflow-y: auto; scrollbar-width: thin; padding: 0 0 0.5rem 0.55rem; }
+.doc-toc h2 { margin-bottom: 0.6rem; padding-left: 1.35rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
+.doc-toc nav > ul { position: relative; }
+.doc-toc nav > ul::before { content: ""; position: absolute; inset-block: 0.75rem; left: 0; width: 3px; background: var(--line); }
+.doc-toc a { position: relative; padding: 0.32rem 0 0.32rem calc(1.35rem + 0.9rem * var(--depth)); border-radius: 0; color: var(--muted); font-size: 1rem; line-height: 1.35; text-decoration: none; }
+.doc-toc a:hover { color: var(--ink); text-decoration: underline 2px var(--rule); text-underline-offset: 0.25em; }
+.doc-toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.doc-toc a[aria-current="true"]::before { content: ""; position: absolute; top: 0.52rem; left: -0.5rem; width: 1.15rem; height: 1.15rem; border: 4px solid var(--rule); border-radius: 50%; background: var(--canvas); }
+/* Narrow windows: the same list in a bar under the header. */
+mobile-starlight-toc nav { top: var(--sl-nav-height); border: 0; background: var(--canvas); }
+mobile-starlight-toc summary { padding-inline: var(--edge); border-bottom: 2px solid var(--line); font-size: 1rem; }
+mobile-starlight-toc .toggle { padding: 0; border: 0; gap: 0.35rem; font-weight: 600; }
+mobile-starlight-toc .display-current { color: var(--muted); }
+mobile-starlight-toc .dropdown { border: 0; border-bottom: 2px solid var(--ink); background: var(--canvas); }
+mobile-starlight-toc .isMobile a { border-top: 0; padding: 0.55rem var(--edge) 0.55rem calc(var(--edge) + 1rem * var(--depth)); font-size: 1rem; }
+mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; background: var(--zone); }
+
+.sl-markdown-content { font-size: 1.125rem; line-height: 1.65; color: var(--ink); }
+.sl-markdown-content :is(p, li, dd):is(:lang(hi), :lang(ml), :lang(kn)), :root:is(:lang(hi), :lang(ml), :lang(kn)) .sl-markdown-content:lang(en) { line-height: 1.65; }
+.sl-markdown-content:lang(hi), .sl-markdown-content:lang(ml), .sl-markdown-content:lang(kn) { line-height: 1.8; }
+.sl-markdown-content p { text-wrap: pretty; }
+.sl-markdown-content strong { font-weight: 600; }
+/* A line in ink opens each part of a page, so the eye finds the parts while it scrolls. */
+.sl-markdown-content > :is(.sl-heading-wrapper.level-h2, h2) { margin-top: 3.25rem; padding-top: 1.15rem; border-top: 2px solid var(--ink); }
+.sl-markdown-content > :is(.sl-heading-wrapper.level-h3, h3) { margin-top: 2.25rem; }
+.sl-markdown-content > :is(.sl-heading-wrapper.level-h4, h4) { margin-top: 1.75rem; }
+.sl-markdown-content > :is(.sl-heading-wrapper, h2):first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sl-markdown-content :is(.level-h2, h2) + *, .sl-markdown-content :is(.level-h3, h3) + * { margin-top: 0.75rem; }
+.sl-markdown-content :is(h2, h3, h4, h5, h6):not(:where(.not-content *)) { font-weight: 600; }
+.sl-markdown-content .sl-anchor-link { color: var(--rule); }
+
+.sl-markdown-content a:not(:where(.not-content *), .act, .sl-anchor-link) { color: inherit; text-decoration: underline 2px var(--rule); text-underline-offset: 0.2em; }
+.sl-markdown-content a:hover:not(:where(.not-content *), .act, .sl-anchor-link) { color: inherit; text-decoration-thickness: 4px; }
+.sl-markdown-content code:not(:where(.not-content *)) { padding: 0.12em 0.32em; margin: 0; background: color-mix(in oklab, var(--zone) 42%, var(--canvas)); font-size: 0.875em; letter-spacing: 0; overflow-wrap: anywhere; }
+.sl-markdown-content :is(h2, h3, h4) code:not(:where(.not-content *)) { font-size: 0.86em; }
+
+/* Lists. A numbered list is a way to go: its numbers are the points of one line. */
+.sl-markdown-content :is(ul, ol):not(:where(.not-content *)) { padding-left: 1.35rem; }
+.sl-markdown-content li + li:not(:where(.not-content *)) { margin-top: 0.5rem; }
+.sl-markdown-content li::marker { color: var(--rule); }
+.sl-markdown-content > ol:not(:where(.not-content *)) { padding: 0; list-style: none; }
+.sl-markdown-content > ol > li { position: relative; margin: 0; padding: 0 0 1.35rem 3.5rem; min-height: 3.35rem; }
+.sl-markdown-content > ol > li + li:not(:where(.not-content *)) { margin: 0; }
+.sl-markdown-content > ol > li:last-child { padding-bottom: 0; }
+.sl-markdown-content > ol > li::before { content: counter(list-item); position: absolute; z-index: 1; top: -0.2rem; left: 0; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 4px solid var(--rule); border-radius: 50%; background: var(--canvas); font-size: 1rem; font-weight: 600; line-height: 1; }
+.sl-markdown-content > ol > li:not(:last-child)::after { content: ""; position: absolute; top: 2rem; bottom: 0; left: calc(1.175rem - 2px); width: 4px; background: var(--rule); }
+
+/* Callouts (:::note, :::tip, :::caution, :::danger). The mark says which kind it is, as on the product sites: a point in a ring to know,
+   a full disc for a good way, a half disc for a line you should not cross without thinking, a barred ring for something that breaks. */
+.starlight-aside { --mark: var(--rule); padding: 1.15rem 1.4rem 1.3rem; border: 0; background: var(--tint); color: var(--ink); }
+.starlight-aside--tip { --mark: var(--ok); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h28v28H0z'/%3E%3Cpath d='m8 14.6 4.1 4.1 7.9-8.8' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='13' mask='url(%23m)'/%3E%3C/svg%3E"); }
+.starlight-aside--note { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Ccircle cx='14' cy='14' r='5.5'/%3E%3C/svg%3E"); }
+.starlight-aside--caution { --mark: var(--wait); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Cpath d='M14 1a13 13 0 0 0 0 26Z'/%3E%3C/svg%3E"); }
+.starlight-aside--danger { --mark: var(--no); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Ccircle cx='14' cy='14' r='11.7'/%3E%3Cpath d='m5.7 22.3 16.6-16.6'/%3E%3C/svg%3E"); }
+.starlight-aside--caution, .starlight-aside--danger { background: color-mix(in oklab, var(--zone) 55%, var(--canvas)); }
+.starlight-aside__icon { display: none; }
+.starlight-aside__title { gap: 0.7rem; color: var(--ink); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
+.starlight-aside__title::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; background: var(--mark); -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
+.starlight-aside__title + .starlight-aside__content { margin-top: 0.45rem; }
+.sl-markdown-content .starlight-aside a:not(:where(.not-content *)) { color: inherit; }
+
+/* Someone's own words, such as what to say in a shop. */
+.sl-markdown-content blockquote:not(:where(.not-content *)) { padding: 1rem 1.35rem 1.1rem; border: 0; background: var(--tint); }
+
+/* Tables: ink above and below, a quiet line between rows, no box. The wrapper and the cells' data-label come from
+   src/plugins/geometer-markdown.mjs; on a phone each row becomes its own short list and the label names the cell. */
+.table { max-width: 100%; overflow-x: auto; }
+.sl-markdown-content .table > table { display: table; width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.5; }
+.sl-markdown-content .table :is(th, td) { padding: 0.8rem 1.35rem 0.85rem 0; border-bottom: 2px solid var(--line); vertical-align: top; }
+.sl-markdown-content .table :is(th, td):last-child { padding-right: 0; }
+.sl-markdown-content .table th { border-bottom-color: var(--ink); font-weight: 600; line-height: 1.35; vertical-align: bottom; }
+.sl-markdown-content .table tbody tr:last-child > * { border-bottom-color: var(--ink); }
+.sl-markdown-content .table td:first-child { font-weight: 500; }
+@media (max-width: 43rem) {
+  .sl-markdown-content .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sl-markdown-content .table > table, .table :is(tbody, tr) { display: block; }
+  .sl-markdown-content .table tr { padding: 0.9rem 0 1rem; border-top: 2px solid var(--line); }
+  .sl-markdown-content .table tr:first-child { border-top-color: var(--ink); } .sl-markdown-content .table tr:last-child { border-bottom: 2px solid var(--ink); }
+  .sl-markdown-content .table td { display: block; padding: 0; border: 0; }
+  .sl-markdown-content .table td:first-child { font-size: 1.125rem; font-weight: 600; }
+  .sl-markdown-content .table td + td { margin-top: 0.45rem; }
+  .table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+  .table td:empty { display: none; }
+}
+
+/* Questions that open. The ring fills when it is open, as on the product sites. */
+.sl-markdown-content details:not(:where(.not-content *)) { padding: 0; border: 0; border-top: 2px solid var(--ink); }
+.sl-markdown-content details + details:not(:where(.not-content *)) { margin-top: 0; }
+.sl-markdown-content details:not(:has(+ details)):not(:where(.not-content *)) { border-bottom: 2px solid var(--ink); }
+.sl-markdown-content summary:not(:where(.not-content *)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; margin: 0; padding: 1rem 0.4rem 1rem 0; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; }
+.sl-markdown-content summary:not(:where(.not-content *))::before { display: none; }
+.sl-markdown-content summary:not(:where(.not-content *))::after { content: ""; width: 1.3rem; height: 1.3rem; border: 5px solid var(--rule); border-radius: 50%; }
+.sl-markdown-content details[open] > summary:not(:where(.not-content *)) { margin-bottom: 0.25rem; }
+.sl-markdown-content details[open] > summary:not(:where(.not-content *))::after { background: var(--rule); }
+.sl-markdown-content details[open]:not(:where(.not-content *)) { padding-bottom: 1.25rem; }
+.sl-markdown-content hr:not(:where(.not-content *)) { margin-block: 2.5rem; border-bottom: 2px solid var(--line); }
+
+/* Code stands on the deep field in both themes (astro.config.mjs sets the parts Expressive Code draws itself). */
+.sl-markdown-content .expressive-code, .sl-markdown-content > pre { margin-block: 1.35rem; }
+.expressive-code .frame.is-terminal:not(.has-title) .header { display: none; }
+.expressive-code .frame .header::before { display: none; }
+.expressive-code .frame .title { padding: 0.8rem 1.25rem 0; font-family: var(--__sl-font); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.expressive-code .frame.is-terminal .header { justify-content: flex-start; }
+.expressive-code .copy button { border-radius: 999px; }
+
+/* 7. What follows the text: all pages of a section, a Note's sources, the next page, the end. */
+.pages { margin-top: 3.5rem; padding-top: 1.15rem; border-top: 2px solid var(--ink); }
+.pages h2 { font-size: var(--sl-text-h2); font-weight: 600; }
+.pages > div { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 0.5rem 2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--line); }
+.pages h2 + div { border-top: 0; padding-top: 0; }
+.pages h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
+.pages ul { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.pages a { font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--ink); text-decoration: underline 3px var(--rule); text-underline-offset: 0.3em; }
+.pages a:hover { text-decoration-thickness: 6px; }
+.pages p { margin-top: 0.35rem; color: var(--muted); line-height: 1.5; }
+.sl-markdown-content.note-after { margin-top: 3rem; }
+.note-ending { padding: 1.6rem 1.75rem 1.75rem; background: var(--zone); }
+.note-ending h2 { font-size: 1.5rem; }
+.notes-list { margin: 2rem 0 0; padding: 0; list-style: none; border-bottom: 2px solid var(--ink); }
+.notes-list li { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 0.5rem 2rem; padding: 1.35rem 0 1.5rem; border-top: 2px solid var(--ink); }
+.notes-list h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+.notes-list a { color: var(--ink); text-decoration: none; } .notes-list a:hover { text-decoration: underline 3px var(--rule); text-underline-offset: 0.25em; }
+.notes-list div p { margin-top: 0.4rem; color: var(--muted); line-height: 1.5; }
+.notes-meta { display: grid; align-content: start; font-size: 1rem; line-height: 1.5; } .notes-meta span { font-weight: 600; } .notes-meta time { color: var(--muted); }
+
+.doc-end { display: grid; gap: 1.5rem; max-width: calc(43rem + 2 * var(--edge)); margin-top: 4rem; padding: 0 var(--edge); }
+.doc-end-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 3rem; } .doc-end-facts:empty { display: none; }
+.pagination-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; overflow: clip; }
+.pagination-links:empty { display: none; }
+.pagination-links a { position: relative; isolation: isolate; display: grid; align-content: start; justify-content: start; padding: 1.35rem 2rem 1.5rem 1.5rem; border: 0; color: var(--ink); text-align: left; }
+.pagination-links a::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 -4rem; background: var(--tint); transform: skewX(-9deg); }
+.pagination-links [rel="next"]::before { inset: 0 -4rem 0 0; background: var(--zone); }
+.pagination-links [rel="next"] { grid-column: 2; padding: 1.35rem 1.5rem 1.5rem 2.6rem; }
+.pagination-links svg, .pagination-links br { display: none; }
+.pagination-links .link-title { display: block; margin-top: 0.15rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; text-decoration: underline 3px transparent; text-underline-offset: 0.25em; }
+.pagination-links a:hover .link-title { text-decoration-color: var(--rule); }
+
+/* The deep field that ends every Geometer page. */
+.site-end { --ink: #fff; --rule: var(--pale); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr); gap: 2rem 3rem; margin-top: 4.5rem; padding: 3rem var(--edge) 3.25rem; background: var(--after); color: #fff; }
+.site-end-say p { max-width: 22em; margin-top: 0.75rem; line-height: 1.5; } .site-end a { color: #fff; } .site-end-say p a { text-decoration: underline 2px var(--pale); text-underline-offset: 0.2em; }
+.site-end nav b { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.site-end ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.1rem 1rem; margin: 0; padding: 0; list-style: none; }
+.site-end nav a { display: inline-block; padding: 0.2rem 0; text-decoration: none; } .site-end nav a:hover { text-decoration: underline 3px var(--pale); text-underline-offset: 0.3em; }
+.site-end :focus-visible { outline-color: var(--pale); }
+
+/* Other notices Starlight can show, such as "this page is not translated yet". */
+.panel > .sl-flex { margin: 1.5rem var(--edge) 0; padding: 0.9rem 1.25rem; border: 0; background: var(--zone); color: var(--ink); max-width: 43rem; }
+
+@media (max-width: 49.99rem) {
+  .doc { padding-top: 1.75rem; }
+  .sl-markdown-content { font-size: 1.0625rem; }
+  .sl-markdown-content > ol > li { padding-left: 3rem; }
+  .pages > div, .notes-list li { grid-template-columns: minmax(0, 1fr); }
+  .pagination-links { grid-template-columns: minmax(0, 1fr); }
+  .pagination-links [rel="next"] { grid-column: 1; padding-left: 1.5rem; } .pagination-links a::before, .pagination-links [rel="next"]::before { inset: 0; transform: none; }
+  .site-end { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* 8. Print: Operators print guides. Only the page's own text, full width, no menus, fields or buttons. */
+@media print {
+  .page > .header, .sidebar, .sl-banner, .dh-field, .site-end, .doc-end { display: none !important; }
+  :root { color-scheme: light; --canvas: #fff; --edge: 0rem; }
+  body { background: #fff; color: #000; }
+  .dh, .doc { display: block; padding: 0; background: none; clip-path: none; } .dh::after { display: none; }
+  .dh-copy { min-height: 0; padding: 0 0 1rem; }
+  .sl-markdown-content { font-size: 11pt; line-height: 1.5; }
+  .main-frame { padding: 0 !important; }
+  table, pre, figure, blockquote, .starlight-aside { break-inside: avoid; }
+  .sl-markdown-content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+  .expressive-code pre { background: none !important; color: #000; border: 1px solid #999 !important; white-space: pre-wrap; } .expressive-code pre * { color: #000 !important; }
+  @page { margin: 16mm; }
 }
