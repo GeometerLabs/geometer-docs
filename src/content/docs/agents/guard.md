@@ -3,24 +3,24 @@ title: "Guard, the check before an action"
 description: "Guard stands between your agent and its tools. It blocks actions that break a rule, holds large ones for approval, and writes down every decision."
 ---
 
-Guard sits between your agents and the tools they call, such as a payment service. It checks each call against your rules before the call is sent, and holds a call that needs a person until someone approves or denies it.
+Guard sits between your agents and the tools they call, such as a payment service. It checks each call against your rules before the call is sent, and holds a call that needs approval until someone approves or declines it.
 
 ## What Guard is {#what}
 
-Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed. Guard is for production, and it protects only the calls that go through it.
+Guard is a separate program, `geo-guard`, that runs on your computer. Guard keeps running after the command that started it ends. Your agents send their tool calls to Guard instead of straight to the tool, and Guard passes each call on to the real tool. Before it does, it checks the call against the rules you have reviewed.
 
 :::tip[Watch first, then block]
 Guard is for production. Start with Guard watching, read what it would have blocked, then switch it to blocking. Guard protects only the calls that go through it. See [what has and has not been tested](/agents/alpha-limits/#guard).
 :::
 
-## Watching first, then stopping {#modes}
+## Watching first, then blocking {#modes}
 
 Guard has two modes, and it starts in the first.
 
-- **Watching.** When you set Guard up, it only watches. Every call to the tools it knows still goes through, and Guard writes down what it would have blocked or held. This shows you the effect of your rules on the traffic from your test systems before anything is refused.
+- **Watching.** When you set Guard up, it only watches. Every call to the tools it knows still goes through, and Guard writes down what it would have blocked or held. This shows you the effect of your rules on your agent's calls before anything is refused.
 - **Blocking calls.** A separate decision that you confirm yourself, after you have seen what Guard would have blocked. Guard then refuses calls that break your rules before they are sent, and holds large ones until a person approves them. If Guard cannot decide, it refuses the call unless you chose otherwise.
 
-Geometer never switches Guard to stopping on its own. You do it with `geo guard promote --confirm-production`, and then restart Guard to apply it.
+Geometer never switches Guard to blocking on its own. You do it with `geo guard promote --confirm-production`, and then restart Guard to apply it.
 
 ## What Guard sees {#sees}
 
@@ -101,7 +101,7 @@ The entry holds digests, not values. To keep the arguments and the reply as well
 
 ## Your decisions are recorded {#record}
 
-Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and stopping calls in production. Guard's decisions also go into the Prove record. See [Records and certificates](/agents/evidence/). The names you type are stored as typed. This computer has no accounts, so Geometer cannot check who you are.
+Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and blocking calls in production. Guard's decisions also go into the Prove record. See [Records and certificates](/agents/evidence/). The names you type are stored as typed. This computer has no accounts, so Geometer cannot check who you are.
 
 ## Next {#next}
 

@@ -3,7 +3,7 @@ title: "Owner approvals on WhatsApp"
 description: "A refund above the limit needs the owner’s approval on WhatsApp. See what needs approval, and what Guard refuses."
 ---
 
-When a decision is the owner's, the agent does not take it. Guard holds the call, the owner is asked once on WhatsApp, and one reply releases it or denies it.
+When a decision is the owner's, the agent does not take it. Guard holds the call, the owner is asked once on WhatsApp, and one reply approves or declines it.
 
 ## How it works {#flow}
 

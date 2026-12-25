@@ -3,7 +3,7 @@ title: "Approve or decline a waiting action"
 description: "See what Guard is holding. Approve it once, or decline it. Add people who may approve, and add exceptions."
 ---
 
-When a rule says a call needs a person, Guard holds it. This guide shows what you see and what each choice does, and how to say who may approve.
+When a rule says a call needs approval, Guard holds it. This guide shows what you see and what each choice does, and how to say who may approve.
 
 ## See what is waiting {#see}
 
