@@ -58,7 +58,7 @@ Geometer keeps a list on your computer of how every model did. Each run through 
 
 The file holds plain counts and no scores. It never holds your API keys, your prompts or your customers' data.
 
-To see the totals in a terminal, run `geo model stats` (add `--json` for data). In [Geometer Studio](/agents/quickstart/#geometer-studio) (`npx -y @geometer/cli studio`), open **Plug-and-Play Models & Auto-Bench** to see every model you have connected. There you can also export a comparison page (the Decision Sheet) in one click.
+To see the totals in a terminal, run `geo model stats` (add `--json` for data). In [Geometer Studio](/agents/studio/#ask) (`npx -y @geometer/cli studio`), open **Models** under the board to compare models on your own practice cases. The step **Overview** has a comparison page (the Decision Sheet) that you can print.
 
 <details>
 <summary>In technical terms</summary>

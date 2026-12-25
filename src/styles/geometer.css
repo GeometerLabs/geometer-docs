@@ -179,6 +179,8 @@ button.sl-menu-button:has(~ :popover-open) { background: var(--ink); color: var(
 .dh-field b { position: absolute; top: calc(var(--y) + 3px); left: calc(3rem + 3px); width: 2.25rem; height: 2.25rem; border: 6px solid var(--canvas); border-radius: 50%; background: var(--rule); translate: -50% -50%; }
 .dh-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.5rem; }
 .dh-facts dt { font-size: 0.9375rem; color: var(--muted); } .dh-facts dd { margin: 0; font-weight: 600; }
+/* A picture of a program. It has a light and a dark version, and Starlight hides one of them: no “display” here. */
+.shot { margin-block: 1.75rem; } .shot img { width: 100%; vertical-align: top; height: auto; border: 2px solid var(--ink); } .shot figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--muted); }
 .note-picture { max-width: calc(43rem + var(--edge)); margin: 2rem 0 0; padding-left: var(--edge); }
 .note-picture img { display: block; width: 100%; height: auto; } .note-picture figcaption, .note-picture a { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--muted); }
 /* Without a menu beside it the page has room on both sides. */

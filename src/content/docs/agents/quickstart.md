@@ -6,7 +6,7 @@ description: "Try the demo in about 20 seconds, then check your own project and 
 There are three ways to start. Each one works without the others.
 
 1. [Run the demo](#zero-key-demo). It needs no account, no keys and no Docker.
-2. [Open Studio](#geometer-studio), a page on your own computer where you see and change the rules.
+2. [Open Studio](#geometer-studio), a page on your own computer where you draw a system and its rules.
 3. [Check your own project](#before), fix what breaks, and keep the check.
 
 ## Run the demo {#zero-key-demo}
@@ -48,25 +48,9 @@ The demo writes two files to the folder `.geometer/demo/`. `geometer.charter.yam
 npx -y @geometer/cli studio
 ```
 
-Studio is a page that runs on your own computer. You sign in nowhere, and the page loads nothing from other websites. It reads the rules file in your project folder. If there is none, it starts with an example.
+Studio is a page that runs on your own computer. You draw what AI reads, where it works and what it may do. Studio shows every rule and limit, and tests the design after every change. You can start from a finished example, or answer five short questions.
 
-| Part of the page | What you do there |
-| --- | --- |
-| **Control Deck** | See your rules and how far they are tested, and try one action against them. |
-| **Charter Blueprint** | Write what AI may do alone, what needs a person and what it must never do. |
-| **Play Mode Chaos Lab** | Make things go wrong on purpose, and follow what Guard does, step by step. |
-| **Plug-and-Play Models & Auto-Bench** | Connect AI models, and compare what they did and what they cost on your rules. |
-| **Live Guard & Approvals** | See which actions wait, and approve or refuse them. |
-| **G1–G4 Proof & Export** | Save a report to print or to share. |
-
-Studio does not build workflows. It works beside the assistant or the agent that you already use.
-
-<details>
-<summary>Options for the studio command</summary>
-
-Give a project folder after the command, or `--charter <FILE>` for one rules file. `--port <PORT>` changes the port (8090 if you leave it out), and `--no-open` keeps the browser closed. Studio listens only on `127.0.0.1`. Keys for AI models are kept in the macOS Keychain or in a file that only you can read, and the page never shows them again. See [Connect an AI model](/agents/choose-a-model/) and [Compare AI models on your own work](/agents/bench-and-improve/).
-
-</details>
+[Design a system in Studio](/agents/studio/) shows each step with pictures.
 
 ## Before you check your own project {#before}
 

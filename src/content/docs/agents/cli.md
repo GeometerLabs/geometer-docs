@@ -82,7 +82,7 @@ Runs a demo of about 20 seconds on your computer, with no keys. It shows the Cha
 geo studio [PATH] [--charter FILE] [--port 8090] [--no-open]
 ```
 
-Opens **Geometer Studio**, an open-source (Apache-2.0) page on your own computer (`127.0.0.1`, strict CSP, no cloud sign-in). There you edit the Charter, try things going wrong, compare models, preview Guard and approvals and export proof files offline. See [Local Geometer Studio](/agents/quickstart/#geometer-studio).
+Opens **Geometer Studio**, an open-source (Apache-2.0) page on your own computer (`127.0.0.1`, strict CSP, no cloud sign-in). There you draw a system that uses AI, see its rules and limits, test the design and compare models. It writes `geometer.project.json` and `geometer.charter.yaml` to your project folder. See [Design a system in Studio](/agents/studio/).
 
 ### geo bench {#geo-bench}
 

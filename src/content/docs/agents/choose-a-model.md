@@ -66,7 +66,7 @@ geo model stats --json
 
 A model that runs on somebody else's computer is used only after you say yes. Your key to that service is kept in a locked place on your computer. You can take both back at any time.
 
-- **Say yes once or each time.** Save it with `geo model use` or [Geometer Studio](/agents/quickstart/#geometer-studio), give `--allow-hosted-model` for one command, or set `GEO_MODEL_CONSENT=proposals,check` in CI. The yes is for one provider address and one use: `proposals` (suggesting rules) or `check`. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` or `localhost`) need none.
+- **Say yes once or each time.** Save it with `geo model use` or [Geometer Studio](/agents/studio/#ask), give `--allow-hosted-model` for one command, or set `GEO_MODEL_CONSENT=proposals,check` in CI. The yes is for one provider address and one use: `proposals` (suggesting rules) or `check`. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` or `localhost`) need none.
 - **Where the key is kept.** On a Mac, in the login Keychain. On Linux, in a file that only you can read. Keys are never written into settings files, never accepted as a plain command argument, and never sent back by `geo studio`.
 
 <details>
@@ -166,6 +166,6 @@ Options on the command itself, such as `--model`, `--to` and `--allow-hosted-mod
 ## Next {#next}
 
 - [Compare AI models on your own work](/agents/bench-and-improve/) (`geo bench --model`, `model-benchmarks.jsonl`, `geo review export`, and `geo improve`.)
-- [Local Geometer Studio](/agents/quickstart/#geometer-studio) (Manage keys, consent and live comparisons in a page on `127.0.0.1`.)
+- [Design a system in Studio](/agents/studio/) (Compare models on your own practice cases, in a page on your computer.)
 - [Privacy and security](/agents/privacy/) (What uses the network and what does not.)
 - [Check your agent](/agents/check-your-agent/) (Model-change and stability checks.)

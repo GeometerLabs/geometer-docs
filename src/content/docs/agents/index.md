@@ -19,6 +19,7 @@ It works in three parts, and you can use one without the others.
 | You want to | Open this page |
 | --- | --- |
 | See it work, with nothing to set up | [The demo](/agents/quickstart/#zero-key-demo) |
+| Draw a system and see its rules | [Design a system in Studio](/agents/studio/) |
 | Test an agent that you already have | [Check your agent](/agents/check-your-agent/) |
 | Stop an agent from doing something | [Guard, the check before an action](/agents/guard/) |
 | Run an agent for a shop | [Set up a shop](/agents/set-up-a-shop/) |

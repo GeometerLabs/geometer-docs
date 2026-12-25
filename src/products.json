@@ -11,6 +11,7 @@
       "tagline": "Decide what AI does alone, what waits for a person and what it must never do.",
       "links": [
         { "label": "Quickstart", "href": "/agents/quickstart/" },
+        { "label": "Design a system in Studio", "href": "/agents/studio/" },
         { "label": "Check your agent", "href": "/agents/check-your-agent/" },
         { "label": "Guard, the check before an action", "href": "/agents/guard/" },
         { "label": "Set up a shop", "href": "/agents/set-up-a-shop/" },
@@ -18,7 +19,7 @@
         { "label": "Ready-made templates", "href": "/agents/templates/" }
       ],
       "groups": [
-        { "label": "Start here", "items": ["agents", "agents/introduction", "agents/install", "agents/quickstart", "agents/concepts"] },
+        { "label": "Start here", "items": ["agents", "agents/introduction", "agents/install", "agents/quickstart", "agents/studio", "agents/concepts"] },
         {
           "label": "Test your agent",
           "items": ["agents/check-your-agent", "agents/agent-checklist", "agents/fix-and-keep-a-check", "agents/run-in-ci", "agents/choose-a-model", "agents/bench-and-improve"]
