@@ -13,9 +13,9 @@ For Operators who run Geometer's templates on Geometer's servers. AI is included
 
 | Plan | Price | For | Messages included |
 | --- | --- | --- | --- |
-| Basic | {{plan.basic.fee}} | Bookings, reminders and prices held. No money moves | {{plan.basic.allowance}} |
-| Business | {{plan.business.fee}} | Adds deposits, refunds, fee collection or order advances, with the owner's OK above the limit, and the monthly report. Up to two templates at one shop | {{plan.business.allowance}} |
-| Operations | {{plan.operations.fee}} | One shop running three or more templates together, a shop with branches, or one that's usually above {{plan.business.allowance}} messages | {{plan.operations.allowance}} |
+| Basic | {{plan.basic.fee}} | One template, for bookings or reminders. It keeps to the shop's prices. No money moves | {{plan.basic.allowance}} |
+| Business | {{plan.business.fee}} | Adds deposits, refunds, fees and orders, with the owner's OK above the limit, and the monthly report. Up to {{plan.business.parts}} templates at one shop | {{plan.business.allowance}} |
+| Operations | {{plan.operations.fee}} | One shop with more than {{plan.business.parts}} templates, a shop with branches, or one that's usually above {{plan.business.allowance}} messages | {{plan.operations.allowance}} |
 
 A message is one customer message the agent handles. Bookings with deposits, Fees and Orders are Business. A shop with no money moving is Basic. Each branch is its own shop. The Operator sets the price they charge the shop.
 
@@ -37,10 +37,10 @@ For builders who run agents on their own server, with their own AI key and their
 
 | Licence | Price | What it covers |
 | --- | --- | --- |
-| Builder licence | {{licence.builder.fee}}, flat | All of that client business's agents, Geometer's templates or your own: Guard, the signed licence, alerts from outside your server, the monthly report under your name, crash tests and updates |
+| Builder licence | {{licence.builder.fee}}, flat | Up to {{licence.builder.fair-use.agents}} agents of that client business, Geometer's templates or your own. You get Guard, the signed licence, an alert when your server stops answering, the monthly report under your name, crash tests and updates |
 
 - **What counts:** one client business at one location that was live on 15 or more days of the month. Its agents share one licence.
-- **Fair use:** up to {{licence.builder.fair-use.agents}} agents and {{licence.builder.fair-use.actions}} guarded actions a month for one client business. A small company running its own agents takes the same licence within the same limits. Above them, or for enterprise needs, write to hello@geometer.dev about a Guard contract.
+- **Fair use:** up to {{licence.builder.fair-use.agents}} agents and {{licence.builder.fair-use.actions}} checked actions a month for one client business. A company running its own agents takes the same licence within the same limits. Above them, write to hello@geometer.dev about a contract.
 - **Not included:** no message allowance and no balance. Your server, AI key and WhatsApp are your own, and so are their bills. There's no volume discount.
 
 ## Two examples {#example}
@@ -61,6 +61,6 @@ A builder looks after three client businesses. One of them, a salon, runs two ag
 
 - One shop can run several template parts on its one WhatsApp number. The higher plans are for that.
 - The prices are Geometer's price to the Operator or builder, before GST.
-- There's no discount on either list. The first {{innovator.places}} builders and Operators with a shop live get the Innovator badge and a vote on the next template.
+- There's no discount on either list. The first {{innovator.places}} builders and Operators with a shop live get the Innovator badge and a vote on the next ready-made template.
 - Any change to these prices is shown on the pricing page before it applies to anyone.
 - Every price, allowance and limit on this page is filled in from Geometer's dated price list in force ({{date}}), the same list the pricing page reads.

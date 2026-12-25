@@ -18,7 +18,7 @@
 .hh-stage a { display: block; margin-left: calc(var(--x) + 2.6rem); padding: 0.4rem 1.5rem 0.4rem 0; color: var(--ink); text-decoration: none; }
 .hh-stage b { font-size: 1.3125rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; text-decoration: underline 3px var(--rule); text-underline-offset: 0.25em; }
 .hh-stage a:hover b { text-decoration-thickness: 6px; }
-.hh-stage span { display: block; max-width: 25em; margin-top: 0.3rem; line-height: 1.4; }
+.hh-stage span { display: block; max-width: 25em; margin-top: 0.3rem; line-height: 1.4; text-wrap: balance; }
 
 .hs { padding: 5rem var(--edge) 0; }
 .hs > h2 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.042em; }
