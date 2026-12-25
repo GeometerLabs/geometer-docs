@@ -9,7 +9,7 @@ The format is `geometer-markets-attest/1`, an append-only hash chain. "Append-on
 
 ## A separate record for each account and kind of trading {#one-chain-per-account-and-mode}
 
-Live trading, pretend orders and tests on past prices each get their own record, for each account. So a pretend order can never be slipped into your live record. The record sits in a folder like this:
+Live trading, simulated orders and tests on past prices each get their own record, for each account. So a simulated order can never be slipped into your live record. The record sits in a folder like this:
 
 ```text
 records/default/live/

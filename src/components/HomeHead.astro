@@ -1,26 +1,48 @@
 ---
-// The top of the docs home page. The leaning line of every Geometer page is the way through these docs here: five steps hang from it, in
-// the order a reader takes them, and each is a link.
-import { Code } from "@astrojs/starlight/components";
-const steps = [
-  { name: "Try the demo", text: "See an AI get stopped when it breaks a rule.", href: "/agents/quickstart/#zero-key-demo" },
-  { name: "Write your rules", text: "Say what AI may do, what needs a person and what it must never do.", href: "/standard/charter/" },
-  { name: "Test your AI", text: "Run it while things go wrong, before a customer meets the problem.", href: "/agents/check-your-agent/" },
-  { name: "Check every action", text: "Guard compares each action with your rules, and holds or stops it.", href: "/agents/guard/" },
-  { name: "Check the record", text: "Anyone you choose can check that nobody changed it.", href: "/agents/verify-records/" },
+// The top of the docs home page. Two starting points of the same size stand on the two sides of the leaning line: business users, who
+// begin in the browser, and developers, who begin in a terminal. Neither has to read past the other's words (outside review, 25 Dec 2026).
+const starts = [
+  {
+    id: "business",
+    name: "For business users",
+    lead: "You start in your browser, and install nothing.",
+    links: [
+      ["Explore a working example", "Set a limit for ten refund requests, and see which ones need approval.", "https://agents.geometer.dev/workflows/refunds/"],
+      ["Write your first rules", "Choose a job. Decide what goes ahead, what needs approval and what is blocked.", "https://geometer.dev/#demo"],
+      ["Understand a report", "See what was tested, what was found and what was not checked.", "/notes/reading-a-geometer-certificate/"],
+      ["Review a decision", "See what a request for approval shows, and what each answer does.", "/agents/approve-held-calls/"],
+    ],
+  },
+  {
+    id: "developers",
+    name: "For developers",
+    lead: "You start on your own computer, with no account and no keys.",
+    links: [
+      ["Run the local demo", "It takes about 20 seconds.", "/agents/quickstart/#zero-key-demo", "npx -y @geometer/cli demo"],
+      ["Install Geometer", "Put the geo command on your computer or on your test server.", "/agents/install/"],
+      ["Connect your AI", "Send its actions through Guard, from MCP, REST, Temporal or LangGraph.", "/agents/integrations/"],
+      ["Test an integration", "Run your agent while things go wrong on purpose, and read what broke.", "/agents/check-your-agent/"],
+    ],
+  },
 ];
 ---
 <div class="hh" data-accent="violet">
   <div class="hh-copy">
     <h1 id="_top">How to use Geometer</h1>
-    <p class="dh-lead">Start on your own computer. The demo needs no account and no keys, and it takes about 20 seconds.</p>
-    <div class="hh-run"><Code code="npx -y @geometer/cli demo" lang="sh" title="Paste this in a terminal" /></div>
-    <p class="hh-other">Not a developer? <a href="#jobs">Start from your job</a>.</p>
+    <p class="dh-lead">Choose the side that fits you. Both lead to the same rules, checks and records.</p>
+    <p class="hh-jump"><a href="#developers">Go to the part for developers</a></p>
   </div>
-  <div class="hh-stage">
-    <div class="hh-ground" aria-hidden="true"></div>
-    <ol aria-label="The way through the docs">
-      {steps.map((s) => <li><a href={s.href}><b>{s.name}</b><span>{s.text}</span></a></li>)}
-    </ol>
+  <div class="hh-starts">
+    {starts.map(({ id, name, lead, links }) => (
+      <section id={id} class:list={["hh-start", { "is-deep": id === "developers" }]} aria-labelledby={`${id}-title`}>
+        <div>
+          <h2 id={`${id}-title`}>{name}</h2>
+          <p>{lead}</p>
+          <ul>
+            {links.map(([label, text, href, code]) => <li><a href={href}>{label}</a><p>{text}</p>{code ? <code>{code}</code> : null}</li>)}
+          </ul>
+        </div>
+      </section>
+    ))}
   </div>
 </div>

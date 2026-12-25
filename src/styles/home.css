@@ -1,34 +1,40 @@
-/* The docs home page (HomeHead.astro, Home.astro). Five steps hang from the leaning line of the light field; then pages by job; then the
-   six products as leaning tiles that share their edges and reach both sides of the window, as on geometer.dev. */
-.hh { position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); background: var(--canvas); }
-.hh-copy { align-self: center; padding: 3rem 2rem 3.5rem var(--edge); }
-.hh h1 { font-size: clamp(2.5rem, 4.55vw, 4.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
+/* The docs home page (HomeHead.astro, Home.astro). Two starting points share the leaning line; then the four steps on a line that lies down;
+   then the six products as leaning tiles that share their edges and reach both sides of the window, as on geometer.dev. */
+.hh { overflow: clip; background: var(--canvas); }
 .hh p { text-wrap: pretty; }
-.hh .dh-lead { max-width: 30em; margin-top: 1.4rem; }
-.hh-run { max-width: 27rem; margin-top: 1.75rem; }
-.hh-other { margin-top: 1.25rem; } .hh-other a { color: var(--ink); font-weight: 600; text-decoration: underline 3px var(--rule); text-underline-offset: 0.36em; }
+.hh-copy { padding: 2.75rem var(--edge) 2.5rem; }
+.hh h1 { font-size: clamp(2.5rem, 4.55vw, 4.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; }
+.hh .dh-lead { margin-top: 1.1rem; }
+.hh-jump { display: none; }
 
-/* The stage. Rows have one height, so each point sits on the line: the line moves left by --lean for each unit it falls. */
-.hh-stage { --top: 2.25rem; --row: 6rem; --edge-x: 8rem; position: relative; isolation: isolate; padding: var(--top) 0; }
-.hh-ground { position: absolute; z-index: -1; inset: 0 -50vw 0 var(--edge-x); background: var(--zone); border-left: 6px solid var(--rule); transform: skewX(-9deg); transform-origin: 0 0; }
-.hh-stage ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.hh-stage li { --i: 0; --x: calc(var(--edge-x) - var(--lean) * (var(--top) + var(--row) * (var(--i) + 0.5)) + 3px); position: relative; counter-increment: step; display: grid; align-content: center; height: var(--row); }
-.hh-stage li:nth-child(2) { --i: 1; } .hh-stage li:nth-child(3) { --i: 2; } .hh-stage li:nth-child(4) { --i: 3; } .hh-stage li:nth-child(5) { --i: 4; }
-.hh-stage li::before { content: counter(step); position: absolute; top: 50%; left: var(--x); display: grid; place-items: center; width: 3.35rem; height: 3.35rem; border: 5px solid var(--rule); border-radius: 50%; background: var(--canvas); font-size: 1.25rem; font-weight: 600; translate: -50% -50%; }
-.hh-stage a { display: block; margin-left: calc(var(--x) + 2.6rem); padding: 0.4rem 1.5rem 0.4rem 0; color: var(--ink); text-decoration: none; }
-.hh-stage b { font-size: 1.3125rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; text-decoration: underline 3px var(--rule); text-underline-offset: 0.25em; }
-.hh-stage a:hover b { text-decoration-thickness: 6px; }
-.hh-stage span { display: block; max-width: 25em; margin-top: 0.3rem; line-height: 1.4; text-wrap: balance; }
+/* Both sides have one size and one set of rows. The light one is for business users, the deep one for developers. */
+.hh-starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -5rem; transform: skewX(-9deg); }
+.hh-start { background: var(--zone); color: var(--ink); }
+.hh-start.is-deep { background: var(--after); border-left: 6px solid var(--rule); }
+.hh-start > div { padding: 2.5rem 3rem 3rem calc(var(--edge) + 5rem); transform: skewX(9deg); }
+.hh-start.is-deep > div { --ink: #fff; --muted: #fff; --rule: var(--pale); padding: 2.5rem calc(var(--edge) + 4rem) 3rem 4.5rem; color: #fff; }
+.hh-start h2 { font-size: clamp(1.75rem, 2.7vw, 2.375rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.045em; }
+.hh-start h2 + p { margin-top: 0.5rem; }
+.hh-start ul { margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.hh-start li { padding: 0.95rem 0 1rem; border-top: 2px solid currentColor; }
+.hh-start li > a { color: inherit; font-size: 1.3125rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; text-decoration: underline 3px var(--rule); text-underline-offset: 0.25em; } .hh-start li > a:hover { text-decoration-thickness: 6px; }
+.hh-start li p { max-width: 27em; margin-top: 0.4rem; line-height: 1.4; }
+.hh-start li code { display: block; padding: 0; background: none; color: inherit; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.hh-start.is-deep :focus-visible { outline-color: #fff; }
 
 .hs { padding: 5rem var(--edge) 0; }
 .hs > h2 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.042em; }
 .hs h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.25; }
-.hs-three, .hs-four { display: grid; gap: 2.25rem 2.5rem; margin-top: 2rem; }
-.hs-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hs-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.hs-three > div, .hs-four > div { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
+.hs-way ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2.25rem calc(var(--edge) * -1) 0 0; padding: 0; list-style: none; counter-reset: step; }
+.hs-way li { position: relative; padding: 2.6rem 2rem 0 0; counter-increment: step; }
+.hs-way li::before { content: ""; position: absolute; inset: 1.45rem 0 auto; height: 6px; background: var(--rule); }
+.hs-way li::after { content: counter(step); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border: 5px solid var(--rule); border-radius: 50%; background: var(--canvas); font-size: 1.1875rem; font-weight: 600; }
+.hs-way h3 { margin-top: 1.3rem; } .hs-way h3 a { color: var(--ink); text-decoration: underline 3px var(--rule); text-underline-offset: 0.25em; } .hs-way h3 a:hover { text-decoration-thickness: 6px; }
+.hs-way p { margin-top: 0.4rem; color: var(--muted); line-height: 1.45; }
+.hs-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 2.5rem; margin-top: 2rem; }
+.hs-three > div { padding-top: 0.9rem; border-top: 2px solid var(--ink); }
 .hs-three ul { margin: 0.6rem 0 0; padding: 0; list-style: none; }
 .hs-three a { display: inline-block; padding: 0.32rem 0; color: var(--ink); font-size: 1.0625rem; line-height: 1.4; text-decoration: underline 2px var(--rule); text-underline-offset: 0.25em; } .hs-three a:hover { text-decoration-thickness: 4px; }
-.hs-four p { margin: 0.35rem 0 0.6rem; color: var(--muted); }
 
 .hs-products { margin-top: 0.5rem; }
 .tiles { --gut: var(--edge); --third: calc((100vw - 2 * var(--gut)) / 3); overflow: clip; display: grid; grid-template-columns: calc(var(--gut) + var(--third) + 5rem) minmax(0, 1fr) calc(var(--gut) + var(--third) + 5rem); margin: 2.25rem -5rem 0; padding: 0; list-style: none; transform: skewX(-9deg); }
@@ -43,19 +49,20 @@
 .tile li a { display: inline-block; padding: 0.24rem 0; color: inherit; font-weight: 500; line-height: 1.35; text-decoration: underline 2px color-mix(in oklab, var(--rule) 55%, transparent); text-underline-offset: 0.25em; } .tile li a:hover { text-decoration: underline 3px var(--rule); }
 .tile :focus-visible { outline-color: var(--ink); }
 
-@media (max-width: 75rem) { .hh-stage { --edge-x: 7rem; } }
 @media (max-width: 62rem) {
-  .hh { display: block; }
-  .hh-copy { padding: 2.25rem var(--edge) 1.25rem; }
-  /* The line lies down across the page, and the steps stand under it. */
-  .hh-stage { --cut: min(15.84vw, 6rem); --row: auto; padding: calc(var(--cut) + 1rem) var(--edge) 2rem; background: var(--zone); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
-  .hh-stage::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--cut) + 6px); background: var(--rule); clip-path: polygon(0 var(--cut), 100% 0, 100% 6px, 0 100%); }
-  .hh-ground { display: none; }
-  .hh-stage li { height: auto; padding: 0.55rem 0 0.55rem 3.75rem; } .hh-stage li::before { left: 0; width: 2.6rem; height: 2.6rem; border-width: 4px; font-size: 1.0625rem; translate: 0 -50%; }
-  .hh-stage a { margin: 0; padding: 0; }
-  .hs { padding-top: 3.5rem; } .hs-three { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; } .hs-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hh-copy { padding: 2.25rem var(--edge) 1rem; }
+  /* One side stands below the other here, so the reader of the second one gets a link to it. */
+  .hh-jump { display: block; margin-top: 0.9rem; } .hh-jump a { color: var(--ink); font-weight: 600; text-decoration: underline 3px var(--rule); text-underline-offset: 0.36em; }
+  .hh-start { scroll-margin-top: 3rem; }
+  /* The line lies down across the page, and the two sides stand one above the other with the same edge as the tiles below. */
+  .hh-starts { --cut: min(15.84vw, 6rem); grid-template-columns: minmax(0, 1fr); margin: 0; transform: none; }
+  .hh-start { clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); } .hh-start + .hh-start { margin-top: calc(var(--cut) * -1); } .hh-start.is-deep { border: 0; }
+  .hh-start > div, .hh-start.is-deep > div { padding: calc(var(--cut) + 1rem) var(--edge) calc(var(--cut) + 1.25rem); transform: none; } .hh-start.is-deep > div { padding-bottom: 2.25rem; }
+  .hs { padding-top: 3.5rem; } .hs-three { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  /* The steps stand one below the other, and their line with them. */
+  .hs-way ol { grid-template-columns: minmax(0, 1fr); margin-right: 0; } .hs-way li { min-height: 5.75rem; padding: 0.35rem 0 1.4rem 4.6rem; } .hs-way h3 { margin: 0; }
+  .hs-way li::before { inset: 0 auto 0 calc(1.6rem - 3px); width: 6px; height: auto; } .hs-way li:last-child::before { bottom: auto; height: 1.6rem; }
   .tiles { --cut: min(15.84vw, 6rem); grid-template-columns: minmax(0, 1fr); margin: 1rem 0 0; transform: none; }
   .tile { clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); } .tile + .tile { margin-top: calc(var(--cut) * -1); }
   .tile > div, .tile:nth-child(3n + 1) > div, .tile:nth-child(3n) > div { padding: calc(var(--cut) + 1.25rem) var(--edge) calc(var(--cut) + 1.5rem); transform: none; }
 }
-@media (max-width: 30rem) { .hs-four { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }

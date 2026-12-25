@@ -1,16 +1,16 @@
 ---
 title: "Write a strategy in Python"
-description: "Write it once. Run the same code on past prices, then with pretend orders, then live."
+description: "Write it once. Run the same code on past prices, then with simulated orders, then live."
 ---
 
-You write a strategy once. The same code then runs on past prices (`backtest`), with pretend orders (`paper`) and live (`run`). Most people write it in Python. Go works too, and so does any language that reads and writes lines of JSON.
+You write a strategy once. The same code then runs on past prices (`backtest`), with simulated orders (`paper`) and live (`run`). Most people write it in Python. Go works too, and so does any language that reads and writes lines of JSON.
 
 ## Your script says how much it wants to hold {#target-positions-not-raw-orders}
 
 Your strategy does not write orders itself. It looks at the market and says what it wants to hold, for example 100 shares of one fund, or that nothing should change. The program compares this with what you already have, builds the orders and sends them through your limit checks. So a script that loops cannot go around the guard.
 
 - On past prices, the orders pass the same checks and the same `limits.json` as in live trading.
-- With pretend orders and live, every order goes to your running [Order Guard](/markets/limits/) with a local key. There is no back door around the guard.
+- With simulated orders and live, every order goes to your running [Order Guard](/markets/limits/) with a local key. There is no back door around the guard.
 
 <details>
 <summary>In technical terms</summary>
@@ -74,11 +74,11 @@ geometer-markets paper --strategy "python3 crossover.py" --guard http://127.0.0.
 geometer-markets run --strategy "python3 crossover.py" --guard http://127.0.0.1:7878
 ```
 
-## Make pretend orders behave more like real ones {#realistic-corepaperfill-simulation-flags}
+## Make simulated orders behave more like real ones {#realistic-corepaperfill-simulation-flags}
 
-A real market rounds prices, limits how far they may move and fills a little off your price. Three settings copy this in pretend trading (`paper` and `guard --paper`):
+A real market rounds prices, limits how far they may move and fills a little off your price. Three settings copy this in simulated trading (`paper` and `guard --paper`):
 
-- **`--paper-tick`:** rounds pretend fills to your instrument's smallest price step (for example `0.05`).
+- **`--paper-tick`:** rounds simulated fills to your instrument's smallest price step (for example `0.05`).
 - **`--paper-band-pct`:** checks prices against a band around the current price (for example `5` for a 5% band).
 - **`--paper-slippage-bps`:** moves each fill a little against you, in basis points, that is hundredths of a percent (for example `3`), on top of the dated brokerage and government charges.
 

@@ -1,25 +1,23 @@
 ---
-// The docs home page below its top: pages by the reader's job, the six products as leaning tiles in their own colours (the same tiles as
-// on geometer.dev, built from src/products.json), and what belongs to all of them.
+// The docs home page below its top (HomeHead.astro): the four steps every reader ends up taking, the six products as leaning tiles in their
+// own colours (the same tiles as on geometer.dev, built from src/products.json), and three more places to begin.
 import "../styles/home.css";
 import { products } from "../products.mjs";
-const jobs = [
+// The names of the steps are the ones of "How it works" on geometer.dev.
+const steps = [
+  { name: "Write your rules", text: "Define what goes ahead, what needs approval and what is blocked.", href: "/standard/charter/" },
+  { name: "Test the AI first", text: "Run it while things go wrong, before a customer meets the problem.", href: "/agents/check-your-agent/" },
+  { name: "Check every action", text: "Guard compares each action with your rules before it happens.", href: "/agents/guard/" },
+  { name: "Keep a record", text: "Each decision is signed, and anyone you choose can check it.", href: "/agents/evidence/" },
+];
+const more = [
   {
     who: "You run or support a shop",
     links: [
       ["Set up a shop", "/agents/set-up-a-shop/"],
-      ["What waits for the owner’s yes", "/agents/owner-approvals/"],
+      ["What needs the owner’s approval", "/agents/owner-approvals/"],
       ["What the monthly report shows", "/agents/monthly-report/"],
       ["Plans and prices", "/agents/plans-and-prices/"],
-    ],
-  },
-  {
-    who: "You build with AI",
-    links: [
-      ["Install Geometer", "/agents/install/"],
-      ["Use it from Claude Code or Cursor", "/agents/use-with-your-coding-assistant/"],
-      ["See what it works with", "/agents/works-with/"],
-      ["Look up a command", "/agents/cli/"],
     ],
   },
   {
@@ -31,26 +29,24 @@ const jobs = [
       ["What is not tested yet", "/agents/alpha-limits/"],
     ],
   },
-];
-const more = [
-  { name: "The open Standard", text: "The format for writing down what AI may do. Anyone may use it.", href: "/standard/", go: "Read the Standard" },
-  { name: "Notes", text: "Short pieces on how to check what AI does.", href: "/notes/", go: "Read the Notes" },
-  { name: "Blog", text: "Why we build this, and what we learn.", href: "https://geometer.dev/blog/", go: "Read the blog" },
-  { name: "A person", text: "Ask when a page does not answer your question.", href: "mailto:hello@geometer.dev", go: "Write to us" },
+  {
+    who: "You want the background",
+    links: [
+      ["The open Standard for the rules file", "/standard/"],
+      ["Notes on how to check what AI does", "/notes/"],
+      ["Our blog", "https://geometer.dev/blog/"],
+      ["Ask a person", "mailto:hello@geometer.dev"],
+    ],
+  },
 ];
 // Deep and light fields take turns, as on geometer.dev, so two neighbours never share a tone.
 const deep = new Set(["agents", "trust", "markets"]);
 ---
-<section class="hs" id="jobs" aria-labelledby="jobs-title">
-  <h2 id="jobs-title">Start from your job</h2>
-  <div class="hs-three">
-    {jobs.map((j) => (
-      <div>
-        <h3>{j.who}</h3>
-        <ul>{j.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
-      </div>
-    ))}
-  </div>
+<section class="hs hs-way" aria-labelledby="way-title">
+  <h2 id="way-title">The four steps, from a rule to a record</h2>
+  <ol>
+    {steps.map((s) => <li><h3><a href={s.href}>{s.name}</a></h3><p>{s.text}</p></li>)}
+  </ol>
 </section>
 <section class="hs-products" aria-labelledby="products-title">
   <div class="hs"><h2 id="products-title">Open a product</h2></div>
@@ -66,9 +62,14 @@ const deep = new Set(["agents", "trust", "markets"]);
     ))}
   </ul>
 </section>
-<section class="hs" aria-labelledby="more-title">
-  <h2 id="more-title">For every product</h2>
-  <div class="hs-four">
-    {more.map((m) => <div><h3>{m.name}</h3><p>{m.text}</p><a class="act" href={m.href}>{m.go}</a></div>)}
+<section class="hs" id="jobs" aria-labelledby="jobs-title">
+  <h2 id="jobs-title">More places to begin</h2>
+  <div class="hs-three">
+    {more.map((group) => (
+      <div>
+        <h3>{group.who}</h3>
+        <ul>{group.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </div>
+    ))}
   </div>
 </section>

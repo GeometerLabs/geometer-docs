@@ -6,7 +6,7 @@ description: "Try a strategy on hard market days, watch a live one, and see what
 The free part of Geometer Markets already tests, limits and records your orders. Four extra checks look harder.
 
 - **Stress Gauntlet** asks whether a strategy only fits the past.
-- **Drift Monitor** compares live trading with the same strategy on pretend orders.
+- **Drift Monitor** compares live trading with the same strategy on simulated orders.
 - **Portfolio Shock Lab** shows what a hard day would do to your options.
 - **Execution and Fee Audit** compares the fees that your broker took with the fees that should apply.
 
@@ -27,10 +27,10 @@ There are no per-module Docker containers, sidecar processes, extra images, or p
 
 | Module ID | Plan and price a month | Main commands | What you get |
 | --- | --- | --- | --- |
-| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `builder`, `report --pdf`, `verify`, `init`, `kill` | The strategy framework, pretend orders with `core/paperfill`, the Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), the guard for pretend orders, the signed record, the daily A4 PDF report, offline checking and `--demo` looks at all 4 add-ons. |
+| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `builder`, `report --pdf`, `verify`, `init`, `kill` | The strategy framework, simulated orders with `core/paperfill`, the Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), the guard for simulated orders, the signed record, the daily A4 PDF report, offline checking and `--demo` looks at all 4 add-ons. |
 | `guard` | Paid base: Personal ₹199/mo ($3/mo, 1 account) or Pro ₹599/mo ($9/mo, up to 5 accounts) | `guard`, `run`, `address`, `report`, `login`, `mcp` | The live guard, fixed IPv6 address set-up, the signed daily report (HTML, JSON and PDF), a licence refresh each morning when you sign in, and the Guard Console. |
 | `gauntlet` | Add-on: ₹99/mo ($2/mo) | `gauntlet`, `backtest --gauntlet` | Stress Gauntlet: walk-forward splits, CPCV overfitting checks, transaction-cost stress, market-regime splits and LORD FDR holdout accounting. |
-| `monitor` | Add-on: ₹99/mo ($2/mo) | `monitor` | Drift Monitor: compares live with pretend trading, watches for rising trading costs and switches to `no_new_risk` by itself. |
+| `monitor` | Add-on: ₹99/mo ($2/mo) | `monitor` | Drift Monitor: compares live with simulated trading, watches for rising trading costs and switches to `no_new_risk` by itself. |
 | `scenarios` | Add-on: ₹149/mo ($2/mo) | `scenarios` | Portfolio Shock Lab: reprices options (Black-76) under changes in price, volatility and time, replays past stressful periods, ranks what loses most and marks legs that could not be priced. |
 | `tca` | Add-on: ₹99/mo ($2/mo) | `tca`, `report` | Execution and Fee Audit: the price difference from arrival price, and a check of fees against your broker's contract note, also inside the signed daily report. |
 
@@ -38,7 +38,7 @@ There are no per-module Docker containers, sidecar processes, extra images, or p
 
 | Option | A month (INR / USD) | Notes |
 | --- | --- | --- |
-| **Free Core** | ₹0 / $0 forever | Unlimited tests on past prices, pretend trading with `paperfill`, your own fixed IPv6 set-up and `address proxy`, the Blank-Canvas Rule & Exit-Target Builder, the coding assistant instruction file (`init --skill`), the guard for pretend orders, daily A4 PDF reports (`report --pdf`), the signed record and offline `verify`, plus `--demo` looks at every add-on. |
+| **Free Core** | ₹0 / $0 forever | Unlimited tests on past prices, simulated trading with `paperfill`, your own fixed IPv6 set-up and `address proxy`, the Blank-Canvas Rule & Exit-Target Builder, the coding assistant instruction file (`init --skill`), the guard for simulated orders, daily A4 PDF reports (`report --pdf`), the signed record and offline `verify`, plus `--demo` looks at every add-on. |
 | **Order Guard, Personal** | ₹199/mo · $3/mo | 1 live broker account and 1 hosted fixed IPv6 address in Mumbai (or your own). |
 | **Order Guard, Pro** | ₹599/mo · $9/mo | Up to 5 live broker accounts and the hosted fixed address in Mumbai. Add-ons cover every account on the Pro plan. |
 | **Single add-ons** | ₹99–₹149/mo · $2/mo each | `gauntlet` ₹99/mo ($2/mo), `monitor` ₹99/mo ($2/mo), `scenarios` ₹149/mo ($2/mo), `tca` ₹99/mo ($2/mo). |
@@ -76,7 +76,7 @@ Every check works only on your own data, your own code and your own records. In 
 
 ### 1. Stress Gauntlet (`gauntlet`) {#1-stress-gauntlet-gauntlet}
 
-A strategy can look good on past prices only because it was tuned to them. Run this before you move a strategy to pretend or live orders. It also shows how much higher trading costs would hurt.
+A strategy can look good on past prices only because it was tuned to them. Run this before you move a strategy to simulated or live orders. It also shows how much higher trading costs would hurt.
 
 ```bash
 # Preview Stress Gauntlet offline on bundled synthetic data
@@ -114,7 +114,7 @@ What it checks:
 
 ### 2. Drift Monitor (`monitor`) {#2-drift-monitor-monitor}
 
-It runs the same strategy on pretend orders next to your live one. When live trading moves further away than you allow, it stops new risk for that strategy.
+It runs the same strategy on simulated orders next to your live one. When live trading moves further away than you allow, it stops new risk for that strategy.
 
 ```bash
 # Preview Drift Monitor offline on bundled synthetic parity data
@@ -124,7 +124,7 @@ geometer-markets monitor --demo
 geometer-markets monitor --input ./parity_snapshot.json
 ```
 
-- **Live against pretend:** it compares fills, how often orders fill and the results.
+- **Live against simulated:** it compares fills, how often orders fill and the results.
 - **Costs:** it watches live slippage and charges against what you expect, to see early that the market or broker is giving worse prices.
 - **The stop:** when your limit is crossed, it turns on `no_new_risk` for that strategy and writes a signed `stop_switch` entry. Cancelling and making positions smaller still work. Only you can turn it back to `normal` (`geometer-markets kill`).
 
@@ -188,7 +188,7 @@ It sends nothing to the internet. If your guard runs on a Mumbai server, open th
 On it you can:
 
 - **Change limits and watch how much is used** (Live Risk Budget Editor). Daily loss, order limits and price ranges, inside hard upper bounds. Every save writes `limits.json` and adds a signed `limits_change` entry.
-- **Go through the first live checklist** (Calm First-Live Safety Checklist) before you switch from `paper` to `run`: pretend trading checked, fixed address checked (`address check`), starting limits confirmed and stop switch tested.
+- **Go through the first live checklist** (Calm First-Live Safety Checklist) before you switch from `paper` to `run`: simulated trading checked, fixed address checked (`address check`), starting limits confirmed and stop switch tested.
 - **Get help when a broker stops answering** (Guided Timeout Recovery, `OUTCOME_UNKNOWN`). New positions stay locked while you check the order's `G...` tag in your broker's order book.
 - **Build a strategy with parts** (the Blank-Canvas Multi-Leg Rule & Exit-Target Builder): your own legs, loss limits and exits that only close positions (`geometer-markets builder --demo`). Percentage exits are blocked where the loss has no upper end.
 - **Download the daily report** as a PDF, with HTML and JSON: itemised charges, fee differences and your full 64-hex Ed25519 check status.
@@ -232,7 +232,7 @@ So you can move between a laptop and a Mumbai server.
 
 - **Personal plan:** `1` live broker account.
 - **Pro plan:** up to `5` live broker accounts.
-- `core` (tests on past prices, pretend orders, the guard for pretend orders, signed records, offline `verify`) stays free forever and needs no live broker account.
+- `core` (tests on past prices, simulated orders, the guard for simulated orders, signed records, offline `verify`) stays free forever and needs no live broker account.
 
 The licence holds only a hash of the broker account number, and nothing about your computer's hardware.
 
@@ -249,7 +249,7 @@ An ended plan, a removed add-on or a renewal server that is down **never** stops
 - Cancelling orders (`DELETE /v1/orders/{id}`) is always allowed.
 - The stop switch (`geometer-markets kill`) always works, in every scope and mode.
 - Writing the signed record and checking it offline with `geometer-markets verify` always work.
-- Pretend orders (`paper`), tests on past prices (`backtest`) and `--demo` looks always work.
+- Simulated orders (`paper`), tests on past prices (`backtest`) and `--demo` looks always work.
 
 ## Next steps {#next-steps}
 

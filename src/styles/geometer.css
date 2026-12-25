@@ -35,8 +35,8 @@
 :root:has(.dh[data-accent="copper"]), [data-accent="copper"] { --zone: light-dark(#ffccb6, #5b2000); --rule: light-dark(#a24102, #faa178); --after: light-dark(#672600, #2d0a00); --tint: light-dark(#fef1ec, #21110a); --pale: light-dark(#ffccb6, #faa178); }
 :root:has(.dh[data-accent="teal"]), [data-accent="teal"] { --zone: light-dark(#93eaf4, #013d43); --rule: light-dark(#06717a, #40d0df); --after: light-dark(#00464d, #001c1f); --tint: light-dark(#e9f8fa, #031a1d); --pale: light-dark(#93eaf4, #40d0df); }
 :root:has(.dh[data-accent="blue"]), [data-accent="blue"] { --zone: light-dark(#c3dbfe, #0d3467); --rule: light-dark(#005ec5, #8ebdfe); --after: light-dark(#003a7e, #001538); --tint: light-dark(#eff5fe, #0d1624); --pale: light-dark(#c3dbfe, #8ebdfe); }
-:root:has(.dh[data-accent="ochre"]), [data-accent="ochre"] { --zone: light-dark(#f1d798, #443300); --rule: light-dark(#7b5f01, #dbb658); --after: light-dark(#4d3a00, #201500); --tint: light-dark(#f9f4e9, #1c1505); --pale: light-dark(#f1d798, #dbb658); }
-:root:has(.dh[data-accent="magenta"]), [data-accent="magenta"] { --zone: light-dark(#fec4ef, #531d48); --rule: light-dark(#a5148f, #eb9cd8); --after: light-dark(#6b005c, #2a0524); --tint: light-dark(#fcf1f9, #1f111b); --pale: light-dark(#fec4ef, #eb9cd8); }
+:root:has(.dh[data-accent="bronze"]), [data-accent="bronze"] { --zone: light-dark(#f6e0b6, #432a01); --rule: light-dark(#7d5202, #dab568); --after: light-dark(#472c00, #221200); --tint: light-dark(#faf5eb, #1c150c); --pale: light-dark(#f6e0b6, #dab568); }
+:root:has(.dh[data-accent="plum"]), [data-accent="plum"] { --zone: light-dark(#f2cdee, #4c1747); --rule: light-dark(#8d3484, #dfa3d9); --after: light-dark(#55184f, #230c20); --tint: light-dark(#fcf3fa, #1c131a); --pale: light-dark(#f2cdee, #dfa3d9); }
 
 /* Starlight's variables, pointed at the values above, so its own parts (search, menus, badges) follow without a rule for each. */
 :root {

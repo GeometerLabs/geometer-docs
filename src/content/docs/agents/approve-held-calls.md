@@ -1,9 +1,28 @@
 ---
 title: "Approve or decline a waiting action"
-description: "See what Guard is holding. Approve it once, or decline it. Add people who may approve, and add exceptions."
+description: "What a request for approval shows, and what each answer does. Then who may approve, and how to add exceptions."
 ---
 
-When a rule says a call needs approval, Guard holds it. This guide shows what you see and what each choice does, and how to say who may approve.
+When one of your rules says that an action needs approval, Guard holds the action and asks the person you named. The first part of this page is for that person. The rest is for the person who looks after Guard.
+
+## If you are the person who decides {#decide}
+
+A request shows one exact action. For example, a shop owner gets this message:
+
+```text
+Approval needed: refund ₹1,800 for +919844444444 (Rohan Mehta, Nov 2026).
+Reply "approve K7M2QX" or "deny K7M2QX" within 24 hours.
+```
+
+| Your answer | What happens |
+| --- | --- |
+| Approve | This exact action goes ahead, once. If anything in it changes, it needs a new approval. |
+| Decline | The action does not happen. |
+| No answer | The request runs out, and the action does not happen. If you named a second person, that person is asked first. |
+
+Before you approve, read three things: what will happen, who it affects and the amount.
+
+A shop owner answers [on WhatsApp](/agents/owner-approvals/). A company that runs Geometer in its own cloud account answers [on a web page](/agents/enterprise-vpc/#workspace), which also shows the rule and what Guard could not see. On your own computer, you answer with the commands below.
 
 ## See what is waiting {#see}
 

@@ -14,8 +14,14 @@ You need Node.js. You sign in nowhere, and the page loads nothing from other web
 <figure class="shot">
 <img class="light:sl-hidden" src="/agents/studio/board-dark.webp" width="1360" height="850" alt="The board of a security system. Three leaning lines divide it into client systems, checks without AI, the AI, and people with results. Checks stand on each line." />
 <img class="dark:sl-hidden" src="/agents/studio/board-light.webp" width="1360" height="850" alt="The board of a security system. Three leaning lines divide it into client systems, checks without AI, the AI, and people with results. Checks stand on each line." />
-<figcaption>The example “Security scanning for many clients”, with made-up numbers.</figcaption>
+<figcaption>The example “Security scanning for many clients”, with sample data.</figcaption>
 </figure>
+
+## Start with a guided example {#start}
+
+Open one of the four examples. Studio first says what the system does, and then it follows one case through it, step by step. At each stop you read what happens there. Where the case crosses a line, you see which checks it must pass.
+
+This takes about two minutes, and you change nothing. After it, you can open any block and edit it. **Follow one case** under the board starts the walkthrough again.
 
 ## Read the board {#board}
 
@@ -29,39 +35,54 @@ A check stands on a line. **Everything that crosses the line meets its checks**,
 | Round block | Something that decides or acts, such as an AI or a person |
 | Block on a line | A check, with its rules and limits |
 
-Choose **Rules** or **Limits** under the board to see them on every block at the same time. Choose **Follow one case** to watch one piece of work go from the start to the end.
+Each check shows three small signs: how many of its rules let an action go ahead, how many need approval, and how many block it. Choose **Rules** or **Limits** under the board to read them on every block at the same time.
+
+Open a block, and the board moves closer to it. Its rules and limits stand on the right. The list of blocks on the left folds away when you need more room.
 
 ## Build your own in five steps {#steps}
 
-You can open a finished example and change it, or answer five short questions and let Studio draw your first board.
+You can change a finished example, or answer five short questions and let Studio draw your first board.
 
-1. **Rules.** Say what the system is for and who decides. Then write what goes ahead, what waits for a person and what is stopped.
+1. **Rules.** Describe what the system does and who approves. Then write what goes ahead, what needs approval and what is blocked.
 2. **AI and tests.** Drag in your data, the AI, the checks and the results, and connect them. Choose a model for each AI.
 3. **Memory.** Decide if AI remembers earlier decisions, for how long and for whom.
 4. **Products and plugins.** Answer seven questions, such as “Does one system serve many clients?” Each yes adds the blocks that you need, from Trust, Commerce, Markets, Quantum or a [plugin](/agents/plugins/).
-5. **Overview.** Read every rule and limit in one place, change them, and save.
+5. **Overview.** Review every rule and limit in one place, change them, and save.
 
 You can go back to any step at any time.
 
-## See what gets through {#tests}
+## Test the design {#tests}
 
-Studio sends problems over your board, such as orders hidden in a file, or a question that asks for the data of another client. A problem follows the wires until a check stops it, or until it reaches the end.
+Studio sends risks over your board, such as an order to AI that is hidden in a file, or a question that asks for the data of another client. A risk follows the wires until a check stops it. If no check stops it, the risk needs your attention.
 
-Switch a check off to see what it does for you. Here **Serious stays serious** is off, and a serious alert that AI played down reaches the records.
+The row under the board counts them, for example “13 risks stopped” or “12 stopped, 1 open”. Choose a risk to watch what happens.
+
+Switch a control off to see which risk it stops. Here the control **Only a person closes a serious alert** is off. A serious alert that AI marked as harmless now reaches the records.
 
 <figure class="shot">
-<img class="light:sl-hidden" src="/agents/studio/tests-dark.webp" width="1360" height="850" alt="A test on the board. A red mark stands before the block Records for each client, and a button offers to switch the missing check on again." />
-<img class="dark:sl-hidden" src="/agents/studio/tests-light.webp" width="1360" height="850" alt="A test on the board. A red mark stands before the block Records for each client, and a button offers to switch the missing check on again." />
+<img class="light:sl-hidden" src="/agents/studio/tests-dark.webp" width="1360" height="850" alt="A test on the board. A red mark stands before the block Records for each client, and a button offers to switch the missing control on again." />
+<img class="dark:sl-hidden" src="/agents/studio/tests-light.webp" width="1360" height="850" alt="A test on the board. A red mark stands before the block Records for each client, and a button offers to switch the missing control on again." />
 </figure>
 
-These are tests of a drawing. They show that a check is in the right place, and they do not show that the code behind it works. For that, [test your own agent](/agents/check-your-agent/).
+There are two tests, and you need both.
 
-## Ask the rules, and compare models {#ask}
+| Test | What it answers | Where it runs |
+| --- | --- | --- |
+| The design | Does each risk meet the right check? | In Studio, after every change |
+| The software | Does the real agent keep to the rules when a reply is lost or a step fails? | On your computer, with `geo check` |
+
+Studio does not run your code. A design in which every risk is stopped says nothing about the software. For that, [test your own agent](/agents/check-your-agent/).
+
+## Try an action, and compare models {#ask}
 
 Under the board there are two more tools.
 
-- **Ask the rules.** Write something that AI might do. Studio answers with the rule that decides, and what no rule covers waits for a person. You can keep a sentence as a practice case.
-- **Models.** Studio asks a model your practice cases and counts the right answers. You can estimate the price before you start. A model that a company runs for you is used only after you agree. See [Connect an AI model](/agents/choose-a-model/).
+- **Try an action.** Describe something that AI might do. Studio answers with the rule that decides. An action that no rule covers needs approval. You can save your question as a practice case, with the outcome that you expect.
+- **Compare models.** Studio asks a model your practice cases and counts the correct answers. You can estimate the cost before you start. Studio uses a model that another company runs only after you agree. See [Connect an AI model](/agents/choose-a-model/).
+
+## Review in a narrow window {#review}
+
+A board needs a large screen. In a window that is narrower than 760 pixels, Studio shows the same project as one column to read: the system in the order of a case, the tests, the problems and the rules. There you can follow a case, and change rules and limits. To add or connect blocks, make the window wider.
 
 ## Save it, and use it in your code {#files}
 
@@ -75,8 +96,8 @@ Studio writes two files to your project folder.
 Studio designs the system and checks the design. It does not run it. Your own code runs it, and Guard checks each action before it happens.
 
 <figure class="shot">
-<img class="light:sl-hidden" src="/agents/studio/overview-dark.webp" width="1360" height="850" alt="The overview of a project, with the person in charge, the board as a small picture, and a table of what goes ahead, waits and is stopped at each check." />
-<img class="dark:sl-hidden" src="/agents/studio/overview-light.webp" width="1360" height="850" alt="The overview of a project, with the person in charge, the board as a small picture, and a table of what goes ahead, waits and is stopped at each check." />
+<img class="light:sl-hidden" src="/agents/studio/overview-dark.webp" width="1360" height="850" alt="The overview of a project, with the person in charge, the board as a small picture, and a table of what goes ahead, needs approval and is blocked at each check." />
+<img class="dark:sl-hidden" src="/agents/studio/overview-light.webp" width="1360" height="850" alt="The overview of a project, with the person in charge, the board as a small picture, and a table of what goes ahead, needs approval and is blocked at each check." />
 </figure>
 
 <details>

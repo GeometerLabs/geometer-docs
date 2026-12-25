@@ -17,7 +17,7 @@ curl -fsSL https://markets.geometer.dev/install.sh | sh
 
 ## 0b. Or start with one command {#0b-guided-start-one-command}
 
-This is the fastest way to start on your own computer. It makes a folder for pretend orders, starts the guard and opens a page in your browser that walks you through the set-up.
+This is the fastest way to start on your own computer. It makes a folder for simulated orders, starts the guard and opens a page in your browser that walks you through the set-up.
 
 ```bash
 geometer-markets start
@@ -29,7 +29,7 @@ The page has five steps.
 2. **Terms.** Your acceptance is saved as a signed record. The terms never stop you from making a position smaller, cancelling an order or using the stop switch.
 3. **Choose.** Set your limits in a simple or a technical editor. It starts from the same fixed numbers for everybody, and you review and confirm them yourself.
 4. **Connect.** Sign in to your broker for the day, make keys for your scripts and check your fixed address.
-5. **Finish.** One click runs a first check with pretend orders. One order is approved and one is refused for breaking a limit. No real broker account or order is touched. Then you see your signed record and can download a one-page A4 PDF report.
+5. **Finish.** One click runs a first check with simulated orders. One order goes ahead, and one is blocked because it breaks a limit. No real broker account or order is touched. Then you see your signed record and can download a one-page A4 PDF report.
 
 <details>
 <summary>In technical terms</summary>
@@ -41,7 +41,7 @@ The page has five steps.
 
 </details>
 
-To connect Claude Desktop, Cursor, VS Code or Codex in one step, run the lines below. The AI tool gets a key with as few rights as possible, for pretend or live orders, and never an admin key. Your old settings file is kept as a `.bak` copy.
+To connect Claude Desktop, Cursor, VS Code or Codex in one step, run the lines below. The AI tool gets a key with as few rights as possible, for simulated or live orders, and never an admin key. Your old settings file is kept as a `.bak` copy.
 
 ```bash
 geometer-markets connect claude --dry-run
@@ -95,9 +95,9 @@ geometer-markets backtest \
 
 Run the exact same command a second time. Both runs print the identical SHA-256 digest, a long fingerprint of the result. The engine uses exact decimal math and a fixed clock, so nothing changes between runs.
 
-## 4. Start the guard for pretend orders {#4-start-the-local-order-guard-in-paper-mode}
+## 4. Start the guard for simulated orders {#4-start-the-local-order-guard-in-paper-mode}
 
-Open one terminal window and start the guard. It listens only on your own machine, on `127.0.0.1:7878`, and sends orders to a pretend market on your computer.
+Open one terminal window and start the guard. It listens only on your own machine, on `127.0.0.1:7878`, and sends orders to a simulated market on your computer.
 
 ```bash
 geometer-markets guard --data-dir .
@@ -112,7 +112,7 @@ curl -s http://127.0.0.1:7878/healthz
 
 ## 5. Run the script and see an order refused {#5-run-the-paper-bot-and-watch-a-limit-check}
 
-In a second terminal, with `GEOMETER_GUARD_KEY` set, run the script with pretend orders (`paper`):
+In a second terminal, with `GEOMETER_GUARD_KEY` set, run the script with simulated orders (`paper`):
 
 ```bash
 geometer-markets paper --strategy "python3 bot.py" --guard http://127.0.0.1:7878

@@ -18,7 +18,7 @@ geometer-markets init --skill --broker dhan
 
 The file tells the assistant to:
 
-- test with pretend orders (`--mode paper`) first
+- test with simulated orders (`--mode paper`) first
 - send order requests through the guard on `127.0.0.1:7878` (or through `address proxy` on `127.0.0.1:7881`), and keep market data direct
 - give every order its own `client_order_id`
 - never send an order again by itself when the outcome is not known (`OUTCOME_UNKNOWN`)
@@ -26,7 +26,7 @@ The file tells the assistant to:
 
 ## Connect your AI tool {#how-the-mcp-server-connects}
 
-One command makes a limited key for pretend orders (or for live, with `--mode live`) and adds the connection to your AI tool's settings. The old settings are kept as a `.bak` copy. This works for Claude Desktop, Cursor, VS Code and Codex.
+One command makes a limited key for simulated orders (or for live, with `--mode live`) and adds the connection to your AI tool's settings. The old settings are kept as a `.bak` copy. This works for Claude Desktop, Cursor, VS Code and Codex.
 
 ```bash
 geometer-markets connect claude --dry-run
@@ -76,7 +76,7 @@ The agent gets eight tools. It can look, try an order, place or cancel its own o
 
 Treat an AI agent as somebody you do not trust yet. Give it its own narrow set of limits.
 
-1. **Start with pretend orders (`gm_paper_...`).** Test the whole way through before you ever make a live key.
+1. **Start with simulated orders (`gm_paper_...`).** Test the whole way through before you ever make a live key.
 2. **Short allowed lists.** Put only the instruments that the agent needs into `allowed_symbols`, `allowed_products` and `allowed_segments`.
 3. **Low limits for one order and for the day.** Set small values for `max_order_qty`, `max_order_value_inr`, `max_daily_loss_inr` and `max_daily_trades`, and `allow_naked_short_options: false`.
 4. **A stop that only goes one way.** The agent can pause its own strategy (`no_new_risk` or `cancel_all`) if it notices something odd, and it **must** give a `reason`.

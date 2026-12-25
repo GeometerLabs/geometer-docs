@@ -43,11 +43,11 @@ Testing is free. You pay when you trade live. You can stop any month, and there 
 
 | Plan | Monthly | What you get |
 | --- | --- | --- |
-| **Free Core** (`core`) | ₹0 / $0 | Tests on past prices, pretend orders, the guard for pretend orders, the signed record, the evening page and a look at all four extra checks with sample data. |
+| **Free Core** (`core`) | ₹0 / $0 | Tests on past prices, simulated orders, the guard for simulated orders, the signed record, the evening page and a look at all four extra checks with sample data. |
 | **Order Guard, Personal** (`guard`) | ₹199 / $3 | One live broker account, with a hosted fixed address in Mumbai. |
 | **Order Guard, Pro** (`guard`) | ₹599 / $9 | Up to five live broker accounts, each with its own limits and stop switch, and the hosted address. |
 | **Stress Gauntlet** (`gauntlet`) | ₹99 / $2 | Tests whether a strategy only fits the past. |
-| **Drift Monitor** (`monitor`) | ₹99 / $2 | Compares live trading with the same strategy on pretend orders. |
+| **Drift Monitor** (`monitor`) | ₹99 / $2 | Compares live trading with the same strategy on simulated orders. |
 | **Portfolio Shock Lab** (`scenarios`) | ₹149 / $2 | Shows what a hard day would do to your options. |
 | **Execution and Fee Audit** (`tca`) | ₹99 / $2 | Compares the fees that your broker took with the fees that should apply. |
 | **All four extra checks** | ₹299 / $5 | The four checks above, together. |
@@ -63,7 +63,7 @@ Everything is in one program, `geometer-markets`, with a Python package and a Go
 | --- | --- | --- |
 | **Order Guard** | `guard`, `login`, `kill`, `mcp` | A local proxy on `127.0.0.1:7878`. It holds the daily broker session, applies `limits.json` and the order rate, gives each script its own local key, and stops new openings when a reply is missing (`OUTCOME_UNKNOWN`). |
 | **Fixed address** | `address`, `connect` | Sets up a server in Mumbai with a reserved IPv6 address on your own cloud account, binds the broker connection to that address, keeps to the weekly change rule, and uses IPv4 for brokers without IPv6. |
-| **Framework** | `backtest`, `paper`, `run`, `builder` | One deterministic Go engine that runs the same strategy code on past prices, on pretend orders (`core/paperfill`) and live, over `gm-strategy/1`. |
+| **Framework** | `backtest`, `paper`, `run`, `builder` | One deterministic Go engine that runs the same strategy code on past prices, on simulated orders (`core/paperfill`) and live, over `gm-strategy/1`. |
 | **Record and report** | `report`, `verify` | A hash chain with Ed25519 checkpoints and OpenTimestamps, an evening report as HTML, JSON or PDF (`report --pdf`), and an offline checker that anyone can run. |
 | **Extra checks and console** | `modules`, `gauntlet`, `monitor`, `scenarios`, `tca` | Built into the same program, with no extra containers. |
 

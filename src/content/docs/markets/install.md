@@ -146,7 +146,7 @@ or open System Settings, go to Privacy and Security, and choose Open Anyway next
 
 ## Free core and monthly plans {#licence}
 
-Testing is free: the strategy framework, tests on past prices, pretend orders, the guard for pretend orders, signed records and offline checking. The add-on checks and live trading need a monthly plan. The free and paid parts are listed on the [Markets overview](/markets/). Run `geometer-markets licence renew` to refresh a plan you already have.
+Testing is free: the strategy framework, tests on past prices, simulated orders, the guard for simulated orders, signed records and offline checking. The add-on checks and live trading need a monthly plan. The free and paid parts are listed on the [Markets overview](/markets/). Run `geometer-markets licence renew` to refresh a plan you already have.
 
 ## Update {#update}
 
@@ -187,7 +187,7 @@ geometer-markets init
 
 The wizard asks four plain questions:
 
-1. **Broker:** choose `paper` to start with pretend orders and no broker account, or pick your broker (`zerodha`, `upstox`, `dhan`, `angelone`, `composite`, `xts`, `noren`, `fyers` or `groww`).
+1. **Broker:** choose `paper` to start with simulated orders and no broker account, or pick your broker (`zerodha`, `upstox`, `dhan`, `angelone`, `composite`, `xts`, `noren`, `fyers` or `groww`).
 2. **Limits:** review and confirm the starting `limits.json` values. The wizard shows fixed, general starting numbers, marked as defaults that are not adjusted to you. You have to confirm or change them before it writes the file. It never works out limits from your money.
 3. **Where it runs:** `local` (this machine) or `server` (a cloud VM).
 4. **Starter language:** `python` or `go`.
@@ -210,5 +210,5 @@ The wizard prints two important values to your terminal:
 
 ## Next step {#next-step}
 
-- Follow the [Quickstart](/markets/quickstart/) to run your first test on past prices, a script with pretend orders and an offline record check in under 10 minutes.
+- Follow the [Quickstart](/markets/quickstart/) to run your first test on past prices, a script with simulated orders and an offline record check in under 10 minutes.
 - Run `geometer-markets modules` or read [Four extra checks, and the console](/markets/modules/) to preview `gauntlet`, `monitor`, `scenarios`, and `tca` with `--demo`, open the local Guard Console (`http://127.0.0.1:7879/admin`), or refresh a paid lease with `geometer-markets licence renew`.

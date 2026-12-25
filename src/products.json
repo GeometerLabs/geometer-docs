@@ -149,7 +149,7 @@
       "short": "Markets",
       "path": "markets",
       "start": "/markets/",
-      "accent": "ochre",
+      "accent": "bronze",
       "tagline": "Refuse an order that breaks your limits before it reaches your broker.",
       "links": [
         { "label": "Quickstart", "href": "/markets/quickstart/" },
@@ -171,7 +171,7 @@
       "short": "Quantum",
       "path": "quantum",
       "start": "/quantum/",
-      "accent": "magenta",
+      "accent": "plum",
       "tagline": "Find old encryption in your systems and plan what to upgrade first.",
       "links": [
         { "label": "Install", "href": "/quantum/install/" },

@@ -166,7 +166,7 @@ Privilege separation is enforced at the transport layer. Keys are `gm_live_<key_
 Your own controls are the commands in your terminal and a page called the Guard Console at `http://127.0.0.1:7879/admin`. The console has live meters, stop switches and three helpers:
 
 - **A limits editor** (Live Risk Budget Editor). Change daily loss limits, order limits and price ranges, inside hard upper bounds. Saving writes `limits.json` in one step and adds a signed `limits_change` entry to the record.
-- **A checklist before your first live order** (Calm First-Live Safety Checklist). It takes you through the practice with pretend orders, the fixed address check (`address check`), your starting limits and a live test of the stop switch.
+- **A checklist before your first live order** (Calm First-Live Safety Checklist). It takes you through the practice with simulated orders, the fixed address check (`address check`), your starting limits and a live test of the stop switch.
 - **Help when a broker stops answering** (Guided Timeout Recovery, `OUTCOME_UNKNOWN`). New positions stay locked while you check the order's `G...` tag in your broker's order book. Then the lock is lifted.
 
 See [Four extra checks, and the console](/markets/modules/) for the full console.

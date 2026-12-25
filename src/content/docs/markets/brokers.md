@@ -106,6 +106,6 @@ An order in the broker's book that the guard did not place is marked as an **out
 
 ## How many broker accounts each plan allows {#account-limits-by-plan}
 
-- **Free:** pretend orders and tests on past prices (`0` live broker accounts).
+- **Free:** simulated orders and tests on past prices (`0` live broker accounts).
 - **Personal:** `1` live broker account.
 - **Pro:** up to `5` live broker accounts (for family accounts or several brokers), with a `limits.json` for each account and year-end exports.
