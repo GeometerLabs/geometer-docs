@@ -1,6 +1,6 @@
 ---
-title: "Watch with Guard, then stop rule-breaking calls"
-description: "Set up Guard in watching mode, point an agent at it, read what it would have stopped, and decide whether to stop calls."
+title: "Let Guard watch first"
+description: "Guard only watches at the start. Read what it would have stopped, and then decide whether it should."
 ---
 
 Guard first only watches. You see what it would have stopped, and only then do you decide whether it should stop calls. This guide covers both steps.
@@ -9,7 +9,7 @@ Guard first only watches. You see what it would have stopped, and only then do y
 
 - Guard is for trying in development and staging. It has not been qualified for production traffic.
 - Guard's policy is built from the rules you have reviewed. Review them first with `geo rules review <ID> --accept`. A rule that Guard cannot decide from a single call is listed with the reason instead of being approximated.
-- Guard only sees calls that go through it. See [Guard](/agents/guard/#sees).
+- Guard only sees calls that go through it. See [Guard, the check before an action](/agents/guard/#sees).
 
 ## Set Guard up to watch {#setup}
 
@@ -34,7 +34,7 @@ Change the address your agent uses for that tool so that it calls Guard instead 
 
 `geo guard status` shows what Guard is doing and the calls it has seen. `geo prove incidents` lists Guard calls that were stopped, held or would have been stopped. `geo guard tools` lists the tools Guard has pinned and any that changed.
 
-Watching is also a record: Guard keeps what it would have done, and `geo status` says that Guard is on for the action. See [What Guard does for each tool](/agents/autonomy/).
+Watching is also a record: Guard keeps what it would have done, and `geo status` says that Guard is on for the action. See [What each tool may do now](/agents/autonomy/).
 
 ## Decide to stop rule-breaking calls {#stop}
 
@@ -56,5 +56,5 @@ The word "production" in the command is the name of Guard's stopping mode. It do
 - Settle calls whose outcome is uncertain from the provider's own records (`geo guard reconcile`). Nothing is sent again.
 - Back up Guard's store and evidence into a folder (`geo guard backup --to <folder>`).
 
-- [Approve or deny held calls](/agents/approve-held-calls/) (What to do when Guard holds a call.)
-- [What Guard does for each tool](/agents/autonomy/) (How to read what Guard does with each action.)
+- [Approve or refuse a waiting action](/agents/approve-held-calls/) (What to do when Guard holds a call.)
+- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)

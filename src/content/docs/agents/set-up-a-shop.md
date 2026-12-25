@@ -1,9 +1,9 @@
 ---
 title: "Set up a shop"
-description: "The 3-Screen Operator Quick Setup (six direct presets and collapsed Advanced drawer), the full five-step editor, languages, and plain-word limits."
+description: "Set up a shop in three screens, choose its languages and write its limits in plain words."
 ---
 
-You can set up a shop on a phone in **3 quick screens** using smart defaults, or open the full editor whenever you want every custom option. Every limit is one plain sentence, and only a person can change one.
+You can set up a shop on a phone in three short screens, with most settings already filled in. A full editor is there when you want to change everything. Every limit is one plain sentence, and only a person can change one.
 
 ## The panel {#panel}
 
@@ -17,28 +17,36 @@ geometer invite builder
 
 An Operator sees only the shops they serve. A builder sees every shop on their server.
 
-## First-run welcome, terms & live activation {#first-run}
+## The first time you open it {#first-run}
 
-The first time an Operator or builder opens the panel (or whenever the terms update), it walks through five clear steps — **Welcome**, **Terms** (with a Save/Print download and a signed record saved locally — never blocking emergency stops, refunds, or cancellations), **Choose**, **Connect**, and **Finish**. After clicking **Ready to go live**, the Checks screen shows live activation status (**Live now** with shop URL, counter QR link, and a one-click **Run first customer check** link, or **Activation queued** with automatic refresh).
+The first time an Operator or builder opens the panel, and whenever the terms change, it takes them through five steps.
 
-## Quick Setup (3 Steps — default for Operators) {#quick-setup}
+1. **Welcome.**
+2. **Terms.** You can save or print them, and a signed record is kept on your computer. This step never blocks an emergency stop, a refund or a cancellation.
+3. **Choose.**
+4. **Connect.**
+5. **Finish.**
 
-New Shop opens directly on **Quick Setup (3 Steps)** (`/setup/quick`) with **six direct functional presets** upfront:
+After you click **Ready to go live**, the Checks screen shows where things stand. It shows either **Live now**, with the shop's web address, a QR code link for the counter and a **Run first customer check** link, or **Activation queued**, which refreshes by itself.
 
-- **Invoice Follow-Up** — Chase open B2B bills with owner-approved reminder batches and payment tracking.
-- **Repair & Alteration Job Card** — Track drop-offs, estimates, extra-part approvals, and pickup alerts.
-- **Enrolment & Access Desk** — Match paid learners against verified payments before sending class links.
-- **Bookings & Deposits** — Time slots, deposit protection, and cancellation rules.
-- **Bakery Orders** — Advance orders, deposit holds, and next-day batch sheets.
-- **Tuition Fees** — Monthly dues reminders that stop once payment is recorded.
+## Quick set-up in three steps (the default for Operators) {#quick-setup}
 
-The three screens keep everyday onboarding short:
+New Shop opens on **Quick Setup (3 Steps)** (`/setup/quick`). It offers six ready-made kinds of job.
 
-1. **Step 1 — Job & basics:** Pick one of the 6 presets (smart defaults load automatically), enter Shop Name, Owner Phone/WhatsApp, Payment Method (instant UPI with zero gateway fee, or Razorpay), and 2–3 plain limits Guard enforces outside the AI.
-2. **Step 2 — WhatsApp & ping:** Launch immediately on **Web + UPI only** (shop web page + counter QR) or connect Gupshup self-serve / Meta Cloud API using the exact prefilled webhook URL and **Save & run test ping**.
-3. **Step 3 — Test & go live:** Review the **1 happy check + 1 blocked/held check** summary, run the automated test check, and click **Go live**.
+- **Invoice Follow-Up.** Chases unpaid bills from business customers. The owner approves each batch of reminders, and payments are tracked.
+- **Repair & Alteration Job Card.** Keeps track of items dropped off, estimates, approvals for extra parts and pickup messages.
+- **Enrolment & Access Desk.** Checks that a learner has really paid before the class link is sent.
+- **Bookings & Deposits.** Time slots, deposits and cancellation rules.
+- **Bakery Orders.** Orders placed ahead, held deposits and a baking list for the next day.
+- **Tuition Fees.** Monthly fee reminders that stop once the payment is recorded.
 
-Custom character packs, voice tuning, per-shop monthly budget overrides, raw settings JSON previews, and the full multi-step editor live inside a **collapsed Advanced settings drawer** so they never clutter everyday setup.
+Then there are three screens.
+
+1. **Job and basics.** Pick one of the six kinds of job, and the usual settings load. Enter the shop name, the owner's phone or WhatsApp number, how customers pay (instant UPI, with no gateway fee, or Razorpay) and two or three plain limits. Guard, a separate program that checks each action, enforces them outside the AI.
+2. **WhatsApp and test message.** You can start with **Web + UPI only**, which is a shop web page and a QR code for the counter. Or connect WhatsApp through Gupshup self-serve or the Meta Cloud API, paste in the webhook address that is filled in for you, and press **Save & run test ping**.
+3. **Test and go live.** Read the summary of one check that should pass and one that should be blocked or held. Run the automatic test, and click **Go live**.
+
+Character packs, voice settings, a monthly budget for one shop, previews of the raw settings file and the full editor are kept in a closed **Advanced settings** drawer, so everyday set-up stays short.
 
 ## The full five-step editor {#steps}
 
@@ -80,8 +88,8 @@ To widen one, an Operator or builder signed in to the panel changes the setting 
 
 A refund above the refund limit is a different case. The limit stays, and the owner approves that one refund on WhatsApp. [Owner approvals](/agents/owner-approvals/) shows how.
 
-Editing settings in the panel does not move the shop to a new template version. Only `update` and `rollback` do that. See [Versions per client](/agents/versions-per-client/).
+Editing settings in the panel does not move the shop to a new template version. Only `update` and `rollback` do that. See [Versions for each client](/agents/versions-per-client/).
 
 ## After the five steps {#after}
 
-"Ready to go live" makes the go-live certificate. It does not switch anything on. The deployer puts the shop live. See [Deploy on your server](/agents/deploy-on-your-server/).
+"Ready to go live" makes the go-live certificate. It does not switch anything on. The deployer puts the shop live. See [Put Geometer on your own server](/agents/deploy-on-your-server/).

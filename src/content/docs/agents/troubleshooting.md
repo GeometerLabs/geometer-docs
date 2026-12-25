@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting and FAQ"
-description: "Fixes for Docker, projects with no tasks, wrapped MCP servers, frameworks and disk space, plus common questions."
+description: "Help with Docker, projects that show no tasks, MCP servers, frameworks and disk space, and answers to common questions."
 ---
 
 Most problems are Docker not being ready or a project Geometer cannot find an agent in. Start with `geo doctor`: it names what is wrong in plain words and repairs what it can.
@@ -28,7 +28,7 @@ Geometer says which of these it found: Docker is not installed, not running, old
 - **"Docker is ready, but `geo` could not start the command again."** Docker is now running, and only the second start of your command failed. Run the same command once more.
 - **Nothing asked, just an exit code of 3.** In a script, in CI or without a terminal, Geometer never asks and never installs. It prints the message with the one thing to do. See [Install](/agents/install/#docker).
 - **After installing Colima.** Geometer finds Colima's socket and Homebrew's folder when it starts, so the next check after an install can use it. If it does not, open a new terminal and run the command again.
-- **`geo ci` exits with 3 and names Docker.** The runner has no usable Docker. In a Docker-image CI step, check that the socket is mounted. See [Run kept checks in CI](/agents/run-in-ci/).
+- **`geo ci` exits with 3 and names Docker.** The runner has no usable Docker. In a Docker-image CI step, check that the socket is mounted. See [Run your checks on every change](/agents/run-in-ci/).
 
 ## A wrapped MCP server, a try or a recording says no {#mcp}
 
@@ -49,7 +49,7 @@ Geometer says which of these it found: Docker is not installed, not running, old
 
 ## A framework agent: not found, "not tested" or "not observed" {#frameworks}
 
-[Works with](/agents/works-with/) says, framework by framework, whether Geometer sees an agent's tools: **Supported**, **Partial** or **Not yet**.
+[What Geometer works with](/agents/works-with/) says, framework by framework, whether Geometer sees an agent's tools: **Supported**, **Partial** or **Not yet**.
 
 - **The report says the hook was not tested with this version of the framework.** The agent ran, and Geometer watched its tools, but only the versions listed on Works with were tested. The line says how complete the capture is. Treat the result as less certain.
 - **The report lists tools as "Not observed".** Hosted tools (a provider's web search or code execution), tools the application answers and, for the Claude Agent SDK, the built-in tools of the Claude Code process are not seen. Only function tools that run in your agent's process, and web and MCP calls, are.
@@ -113,7 +113,7 @@ If you went back to an older version and see "These Geometer records were made b
 - **Do I need an account, a model or an internet connection?**: You need no account and no model. You need a connection the first time, to download container images and your project's dependencies.
 - **Does Geometer change my files?**: Only when you keep a check: it writes a file under `.geometer/regressions/`. Opening a project and running checks do not change it.
 - **Is "No problems found within these limits" a pass?**: No. It means nothing broke in the runs that were tried. Read **What was not checked**.
-- **What agents does it work with?**: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [Works with](/agents/works-with/), each marked Supported, Partial or Not yet. Geometer has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
+- **What agents does it work with?**: Agents whose tools Geometer can find and simulate, for the frameworks and protocols on [What Geometer works with](/agents/works-with/), each marked Supported, Partial or Not yet. Geometer has been used on sample agents, on agents written for each framework and by its own team. If your agent is not found, Geometer says what is missing.
 - **Can I try my agent against a simulated Stripe or Adyen?**: Yes, with `geo mcp try` or `geo check`. The simulated services are modelled on each provider's public documentation. They are not the real services, and nothing real is charged or sent. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 - **Can I use Guard in front of live customers' money?**: Not yet. Guard is for development and staging in this release.
 - **Who signs a certificate?**: Your own computer, with a key it made. That shows nobody changed the file, not who issued it.

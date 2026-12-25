@@ -1,20 +1,20 @@
 ---
-title: "Deploy on AWS Lightsail"
-description: "Make an AWS Lightsail Ubuntu instance in Mumbai, open the ports, attach a static IP and run the one install command."
+title: "Set up on AWS Lightsail"
+description: "Make a small server in Mumbai, open its ports, give it a fixed address and run one install command."
 ---
 
 :::caution[Not yet tried end to end]
 Written from the provider's documentation; not yet tried end to end. If a step differs on your screen, the provider's own page (linked below) is right, and the Geometer steps after it stay the same.
 :::
 
-This guide takes you from nothing to a Geometer server on AWS Lightsail. Geometer charges for assurance (Guard, the signed licence, alerts, the monthly report), not hosting: the server, its bill and your AI key and WhatsApp account are yours. The general steps and what the install does are in [Deploy on your server](/agents/deploy-on-your-server/).
+This guide takes you from nothing to a Geometer server on AWS Lightsail. Geometer charges for assurance (Guard, the signed licence, alerts, the monthly report), not hosting: the server, its bill and your AI key and WhatsApp account are yours. The general steps and what the install does are in [Put Geometer on your own server](/agents/deploy-on-your-server/).
 
 ## What you need {#need}
 
 - A Linux/Unix instance, **Ubuntu 24.04 (or 22.04), OS only**, in the **Mumbai (ap-south-1)** Region, on the plan with **2 vCPU and 4 GB of memory** or larger. That is the bundle's stated size for about ten shops. See [Lightsail pricing](https://aws.amazon.com/lightsail/pricing/) for what it costs; Geometer does not host it or bill for it.
 - A domain you control, where you can add an `A` record.
 - A Geometer account with a pairing code (step 1), and the release tag Geometer gave you.
-- Per shop and for the model, the keys listed in [Deploy on your server](/agents/deploy-on-your-server/#need).
+- Per shop and for the model, the keys listed in [Put Geometer on your own server](/agents/deploy-on-your-server/#need).
 
 ## 1. Get your pairing code {#pairing}
 
@@ -61,7 +61,7 @@ The Guard image is not in a public registry yet, so Geometer gives it to you as 
 3. On [geometer.dev/account](https://geometer.dev/account) the server appears under your servers once it is paired.
 4. Finish the panel's first run: the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
-If something is wrong: `geometer server logs` shows the server's containers, and [Deploy on your server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.
+If something is wrong: `geometer server logs` shows the server's containers, and [Put Geometer on your own server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.
 
 ## The provider's own pages {#provider}
 

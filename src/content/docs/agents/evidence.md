@@ -1,6 +1,6 @@
 ---
-title: "Prove and certificates"
-description: "How Geometer keeps a record of what it checked, how a certificate reports it, and the three gauges that say what a certificate does and does not show."
+title: "Records and certificates"
+description: "How Geometer keeps a record of what it checked, how a certificate reports it, and what a certificate does not show."
 ---
 
 Prove keeps a record of what Geometer checked and found, which you can export and show to others. A certificate is a signed report built from a finished check. Neither one says your agent is right. They say what was checked, and whether the record has changed since.
@@ -69,7 +69,7 @@ By default a report is signed with an Ed25519 key made on your computer. You can
 
 ### Checking a certificate {#checking}
 
-Anyone can check a certificate without Geometer. Take the report file and a key you trust, taken from the person who made the report by a route you trust. A key that came inside the report is never used, because anyone could have put it there. Checking shows whether the report is unchanged and who signed it. It does not run the check again, and it does not show that what it found is true. See [Verify records yourself](/agents/verify-records/) for the open verifier.
+Anyone can check a certificate without Geometer. Take the report file and a key you trust, taken from the person who made the report by a route you trust. A key that came inside the report is never used, because anyone could have put it there. Checking shows whether the report is unchanged and who signed it. It does not run the check again, and it does not show that what it found is true. See [Check a signed record yourself](/agents/verify-records/) for the open verifier.
 
 For example:
 
@@ -83,4 +83,4 @@ The first command saves this computer's public key and key log for the people wh
 ## Next {#next}
 
 - [Issue and share a certificate](/agents/issue-a-certificate/) (The step-by-step guide.)
-- [Verify records yourself](/agents/verify-records/) (Build the open verifier and check a pack or a certificate.)
+- [Check a signed record yourself](/agents/verify-records/) (Build the open verifier and check a pack or a certificate.)

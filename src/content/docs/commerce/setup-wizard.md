@@ -1,31 +1,40 @@
 ---
-title: "Guided setup wizard & Approvals Inbox"
-description: "Five-step merchant setup wizard, SKU Cost CSV upload, plain-English rule drafting, readiness checks, and local Approvals Inbox."
+title: "Connect your store and set rules"
+description: "Five steps in your browser. Connect a store, add your costs, and write your rules in plain words."
 ---
 
-The embedded Admin Console runs locally (`http://127.0.0.1:8081/console`) inside `geometer-commerce serve` and `geometer-commerce start`, protected by your operator token with no external scripts.
+After you start Commerce, a page opens on your own computer and takes you through five steps. When you have finished, the same page shows the orders and refunds that wait for your yes.
 
-## Five-step merchant setup wizard
+The page is part of `geometer-commerce start` and `geometer-commerce serve`, at `http://127.0.0.1:8081/console`. You need your own token to open it, and it loads nothing from other websites.
+
+## The five steps {#five-step-merchant-setup-wizard}
 
 ### Step 1: Welcome
-Plain-language overview of what Geometer Commerce does (second front door for AI shopping agents, 0% GMV commission, non-custodial) and what it never does.
+
+What Commerce does, and what it never does. It never holds your money, and it takes no share of a sale.
 
 ### Step 2: Terms
-Review, save, or print the combined terms, type your name, and tick to accept. Acceptance is saved in `config.json` and recorded as a signed record with the terms version and fingerprint; future terms updates never block refunds or dispute pack exports.
 
-### Step 3: Choose (mode, costs, margin floors & Terms)
-- Choose Shadow or Live mode, your store platform, and currency.
-- **Drag-and-drop SKU Cost CSV:** Upload `sku,unit_cost,min_margin` rows in normal currency and percentages; exact decimal math sets each item's minimum selling price.
-- **Lock your store terms:** Fetch your Terms & Return Policy URL and fingerprint it automatically.
-- **Draft My Rules:** Describe your rules in plain English. A built-in rule parser (no AI) previews the exact changes and saves nothing until you click **Confirm & Lock**.
+Read the terms, save or print them, type your name and accept. The version that you accepted goes into the signed record. If the terms change later, your refunds and your saved records keep working.
 
-### Step 4: Connect (store, payments & AI agents)
-- Connect **WooCommerce**, **Shopify**, **Medusa v2**, **Custom REST**, or the **Demo sandbox** with live **Test & Sync**, full catalogue loading, and automatic SKU cost matching.
-- Check your Stripe or Razorpay credentials, review storefront readiness, add trusted wallet issuers, and connect Claude, Cursor, or VS Code via `geometer-commerce connect`.
+### Step 3: Choose your rules {#step-3-choose-mode-costs-margin-floors--terms}
 
-### Step 5: Finish (first test sale & signed receipt)
-Run a **First Test Sale** (in an isolated sandbox without touching real store records or stock) plus a margin-floor refusal check, or run all 15 built-in crash tests. Inspect the **Signed Sale Receipt** (with one-click Dispute Pack and Daily PDF downloads), and switch from **Shadow** to **Live** only once every check passes.
+- **How to start.** In **Shadow** mode Commerce only watches and shows what it would do. In **Live** mode it acts. You also choose your store and your currency.
+- **Your costs.** Drop in a CSV file with one line for each item: `sku,unit_cost,min_margin`. Commerce works out the lowest price for each item.
+- **Your return terms.** Give the address of your terms page. Commerce saves the text as it is today, so a later sale is checked against the terms of that day.
+- **Your rules.** Write them as you would say them. A program without AI shows you the exact rule that it understood. Nothing is saved until you choose **Confirm & Lock**.
 
-## Approvals Inbox
+### Step 4: Connect {#step-4-connect-store-payments--ai-agents}
 
-When an AI shopper submits a cart above your approval threshold, the Guard pauses capture and lists the pending order in the Console's **Approvals Inbox**. Each card shows the order total, net amount after discounts and estimated payment fees, and the exact cart fingerprint — click **Approve Exact Cart** (one-time approval tied to that cart) or **Reject**.
+- **Your store.** Connect WooCommerce, Shopify, Medusa v2 or your own REST API, or start with the demo store. **Test & Sync** loads your products and finds the cost of each one.
+- **Payments and AI.** Check your Stripe or Razorpay account, add the wallets that you trust, and connect Claude, Cursor or VS Code.
+
+### Step 5: Finish {#step-5-finish-first-test-sale--signed-receipt}
+
+Make a **First Test Sale**. It does not touch your real store or stock. You also see one sale refused, because it goes below your lowest price. Then open the signed record of the sale. Change from **Shadow** to **Live** when every check has passed.
+
+## Orders that wait for you {#approvals-inbox}
+
+An AI shopper sends a cart that is larger than your limit. Commerce takes no payment yet and puts the order in the **Approvals Inbox**. You see the total, and what is left after discounts and fees.
+
+Choose **Approve Exact Cart** or **Reject**. Your yes counts once, and only for that cart. If the shopper changes the cart, it needs a new yes.

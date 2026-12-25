@@ -1,17 +1,17 @@
 ---
-title: "Enterprise & air-gap setup"
-description: "Deploy Geometer Quantum with Docker Compose or Helm, automatic PostgreSQL RLS bootstrap, OIDC auto-discovery, CI policy gates, and offline air-gap bundles."
+title: "Set up in your own network"
+description: "Run Quantum for several teams, with your company’s sign-in and your own database, also where there is no internet."
 ---
 
-For multi-team and regulated deployments, `geometer-quantum serve` runs against PostgreSQL 16 with row-level access controls and company SSO sign-in.
+One person can use Quantum on a laptop. When several teams use it, you run it on a server, with your own PostgreSQL 16 database and your company’s sign-in. Each person sees only what they may see. The program for this is `geometer-quantum serve`.
 
-## 1. Unified Compose & Helm YAML configuration
+## 1. Write the settings file {#1-unified-compose--helm-yaml-configuration}
 
-Both `deploy/compose/quantum-server.example.yaml` and the Helm chart's `configmap.yaml` share the same YAML configuration format parsed directly by `geometer-quantum serve`, with environment variable expansion and automatic OIDC provider discovery (including custom CA bundles).
+You use one settings file for Docker Compose and for Helm. Start from `deploy/compose/quantum-server.example.yaml`, or from `configmap.yaml` in the Helm chart. The file can read values from environment variables. For your company’s sign-in you give the address of your OIDC provider, and Quantum finds the rest. Your own certificate files (CA bundles) work too.
 
-## 2. Automatic PostgreSQL setup and migrations
+## 2. Prepare the database {#2-automatic-postgresql-setup-and-migrations}
 
-All SQL migrations are embedded directly inside the `geometer-quantum` binary (and copied into the container image), so `db bootstrap` works from a single binary or a Helm `initContainer` (`database.bootstrap.enabled=true`), with `--migrations-dir` available as an optional override:
+One command makes the tables and the access rules in your PostgreSQL. With Helm it runs on its own when you set `database.bootstrap.enabled=true`.
 
 ```bash
 geometer-quantum db bootstrap \
@@ -20,11 +20,11 @@ geometer-quantum db bootstrap \
   --app-password-env QUANTUM_APP_DB_PASSWORD
 ```
 
-Use `--dry-run` to preview every SQL statement before execution.
+Add `--dry-run` to read every SQL statement before it runs. The statements are part of the program. If you keep your own copy, point to it with `--migrations-dir`.
 
-## 3. Wire CI policy gates
+## 3. Check new code {#3-wire-ci-policy-gates}
 
-`geometer-quantum gate check` accepts `--scope` and multiple changed file paths directly, matching the bundled GitHub Actions (`ci/github-action/action.yml`), GitLab CI (`ci/gitlab/quantum-gate.yml`), and pre-commit templates:
+This check stops a change that brings old encryption back. Ready-made files for GitHub Actions (`ci/github-action/action.yml`), GitLab CI (`ci/gitlab/quantum-gate.yml`) and pre-commit run it for you.
 
 ```bash
 geometer-quantum gate check \
@@ -35,9 +35,9 @@ geometer-quantum gate check \
   src/tls.go config/nginx.conf
 ```
 
-## 4. Package an offline air-gap bundle
+## 4. Install where there is no internet {#4-package-an-offline-air-gap-bundle}
 
-For air-gapped VPCs and regulated environments, package the binary, Helm chart, algorithm catalogue, `manifest.json`, and `SHA256SUMS` into one verifiable archive:
+One command packs the program, the Helm chart and the list of encryption methods into one file. The file also holds `manifest.json` and `SHA256SUMS`, so you can check it after you have carried it over.
 
 ```bash
 geometer-quantum airgap-bundle --out geometer-quantum-airgap.tar.gz

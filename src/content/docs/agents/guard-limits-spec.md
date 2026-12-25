@@ -1,6 +1,6 @@
 ---
-title: "The Guard limits spec"
-description: "What a Guard limits spec is, how its routes, rules and limits are read, a short worked example, and how to write one for your own API."
+title: "Write limits for your own API"
+description: "How Guard reads a limits file, what each rule means, and a short example to start from."
 ---
 
 A limits spec is the small file that says what one Guard may let through to one service. This page shows how it is built, with one example, and how to write one for an API of your own.
@@ -65,7 +65,7 @@ This is part of the spec the companies kit builds for a made-up refunds API. It 
 Read it as plain sentences:
 
 - A call to `POST /v1/refunds` is a `create_refund`. Its `amount` field must be between 1 and 50000. Anything outside is refused.
-- A refund above 10000 is held until a named person approves that exact call (see [Approve or deny held calls](/agents/approve-held-calls/)).
+- A refund above 10000 is held until a named person approves that exact call (see [Approve or refuse a waiting action](/agents/approve-held-calls/)).
 - A call to `POST /v1/transfers` is always refused, and the refusal names the rule.
 - All refunds together are capped at 200000 a day. A call that would go over is refused before it is sent.
 - Any other call, for example one to `/v1/customers`, matches no route and is refused as unlisted.
@@ -99,6 +99,6 @@ Guard has not been qualified for production traffic. Try a new spec on staging f
 
 ## Where to go next {#more}
 
-- [Guard](/agents/guard/) (what it checks and what it cannot see)
-- [Approve or deny held calls](/agents/approve-held-calls/) (the person in the middle)
+- [Guard, the check before an action](/agents/guard/) (what it checks and what it cannot see)
+- [Approve or refuse a waiting action](/agents/approve-held-calls/) (the person in the middle)
 - [Watch with Guard](/agents/watch-with-guard/) (try rules before they stop anything)

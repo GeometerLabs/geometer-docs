@@ -1,6 +1,6 @@
 ---
 title: "Fix a problem and keep the check"
-description: "Replay a problem, change your code, check the fix against the recorded run and nearby cases, and keep the check in your project for CI."
+description: "Replay a problem, change your code, check the fix, and keep the check so that you see it if the problem comes back."
 ---
 
 A problem you can repeat exactly is a problem you can fix and check again. This guide follows one problem from replay to a kept check that your CI runs.
@@ -65,11 +65,11 @@ The example allows the node `retry` an outcome of `rejection` that it did not sh
 geo regression run
 ```
 
-This re-executes your kept checks on the current checkout. It exits with 1 when any is reproduced, and 2 when any is inconclusive or incompatible. `geo ci` runs the same kept checks after its automatic plan. See [Run kept checks in CI](/agents/run-in-ci/).
+This re-executes your kept checks on the current checkout. It exits with 1 when any is reproduced, and 2 when any is inconclusive or incompatible. `geo ci` runs the same kept checks after its automatic plan. See [Run your checks on every change](/agents/run-in-ci/).
 
 ## After a kept check {#after}
 
 Keeping a check changes your project's files, so the project's version changes. Geometer treats the version without kept checks as the same version for a certificate, so keeping a check does not flip an issued certificate to "changed".
 
-- [Run kept checks in CI](/agents/run-in-ci/) (Make the kept check run on every change.)
+- [Run your checks on every change](/agents/run-in-ci/) (Make the kept check run on every change.)
 - [Issue a certificate](/agents/issue-a-certificate/) (Report what you checked.)

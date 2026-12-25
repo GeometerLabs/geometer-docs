@@ -1,6 +1,6 @@
 ---
 title: "Check your agent"
-description: "Run a check on a project, follow it, read the result, and know what it covers, including model-change and constraint-stability checks."
+description: "Run your agent while things go wrong on purpose, and read what broke."
 ---
 
 A check runs your project in containers and tells you, step by step, what it is doing and what it found. This guide covers starting one, reading it and understanding what a clean result does and does not say.
@@ -12,7 +12,14 @@ A check runs your project in containers and tells you, step by step, what it is 
 3. Read what Geometer found. `geo onboard` lists agents, tasks, outside services, tests and the rules that apply. If it lists no agent task, or cannot start your app, it says what was missing. A check can still run your own tests, but it then covers only what those tests already cover.
 4. Look at the rules. `geo rules propose` lists them. Suggested rules count only once you review them with `geo rules review`.
 
-For more detail, run `geo inspect` for a read-only report of modules, toolchains, targets, ambiguities and gaps, or `geo onboard` for what Geometer works out about a project by itself and the one question it still has. Both read files and start nothing. Both name agents written with a framework (for example "OpenAI Agents SDK: Triage Agent and 7 others, in python-backend"), and so do `geo env plan --agents` and `geo check`: they all use the same detection. A Python or JavaScript backend in a subfolder (`python-backend/`, `server/`) is a part of the project of its own, unless the folder is tests, docs or examples. When a folder has lock files for two package managers, Geometer picks one by itself and says why: the `packageManager` field, then the folder's own scripts, then the README's install line, then a lock file that is clearly newer. It asks only when none of these decides, and then suggests one. Change a choice with `geo decide`.
+For more detail, run `geo inspect` (a report on the project's parts and what is missing) or `geo onboard` (what Geometer worked out by itself, and the one question it still has). Both only read files and start nothing.
+
+<details>
+<summary>In technical terms</summary>
+
+`geo inspect` is a read-only report of modules, toolchains, targets, ambiguities and gaps. Both commands name agents written with a framework (for example "OpenAI Agents SDK: Triage Agent and 7 others, in python-backend"), and so do `geo env plan --agents` and `geo check`: they all use the same detection. A Python or JavaScript backend in a subfolder (`python-backend/`, `server/`) is a part of the project of its own, unless the folder is tests, docs or examples. When a folder has lock files for two package managers, Geometer picks one by itself and says why: the `packageManager` field, then the folder's own scripts, then the README's install line, then a lock file that is clearly newer. It asks only when none of these decides, and then suggests one. Change a choice with `geo decide`.
+
+</details>
 
 ## Run the check {#run}
 
@@ -60,6 +67,11 @@ Faults that were not tried are listed as not tried. See [Checks, rules and probl
 
 ## Agents built with Mastra {#mastra}
 
+Mastra is a kit for building agents. Geometer finds your agents and their tools in the code, runs your app the way its README says and sends the agent a message. It sees each tool call before it runs, so it can hold it, fail it or lose its reply. Where it cannot tell what a tool changed, it says so.
+
+<details>
+<summary>In technical terms</summary>
+
 When your project is a Mastra app, Geometer finds its agents and tools from your source and runs the app the way Mastra's own README tells you to try it, in dev mode. Concretely, Geometer starts the project's own server code inside the container, sends your agent a message through Mastra's HTTP interface, and the project's own login rules treat that as the local Studio user, as they do when you run `mastra dev`. The check says so: "run through Mastra's server app in dev mode, as the local Studio identity". Your tools then run with the authority your own server gives them, so a lookup that needs only the case the server sets up returns data from your project's seeded local store instead of being refused. A lookup that needs the case's own email address or order id may still be refused, because Geometer's stand-in model does not know them.
 
 Two things to know:
@@ -70,6 +82,8 @@ Two things to know:
 - If your README documents a flow with a person in the middle (sign in as the customer, ask a question, an approver approves), Geometer follows it: it signs in with the README's accounts, sends the README's question, waits until the case needs approval, and approves it itself (the question "should Geometer approve?" is answered "approve" by default, and the report says so). The routes and the shape of each request come from your own routes and their zod schemas. The business choices your drafting step needs on the way (for example "recommend a refund") are made by Geometer's stand-in, not by a model, and are listed in the report as Geometer's choices. If the case ends some other way, the report says how, for example that it was escalated and never asked for approval, and which answer caused it. When the refund runs, the at-most-once rule on `issue_refund` is checked against the rows in your app's database and the result is held, broke, or couldn't tell.
 
 If your project does not ship `@mastra/deployer`, Geometer calls the agent directly and says so; a tool that needs the server's authority may then be refused.
+
+</details>
 
 ## Agents built with the Vercel AI SDK, OpenAI Agents SDK, LangChain.js, the Claude Agent SDK or Google ADK {#node-frameworks}
 
@@ -82,11 +96,23 @@ These agents are calls in your own code, so Geometer does not import them. It ru
 
 ## Agents built on Temporal {#temporal}
 
+Temporal runs long jobs as a series of steps and retries a step that fails. Geometer treats your job as the agent and each step as a tool. So it can make a refund step lose its reply and see whether the refund happens twice.
+
+<details>
+<summary>In technical terms</summary>
+
 When your project uses Temporal for Python and a model client (`openai`, `anthropic`, `litellm`), and defines a workflow with a run method, Geometer treats the workflow as your agent and its activities as the agent's tools, so an activity that refunds or moves money is a tool that can be failed on purpose. It builds an image from your manifest, runs the official Temporal dev server (`temporalio/temporal`, `server start-dev`) next to it, starts a worker for your workflows and activities, and runs your main workflow once. The input is the one your own code or tests build for that workflow (the output names the file and line); fields your code leaves out are filled from their types. Every activity attempt is seen before it runs. A lost reply makes Temporal retry the activity, as it would for a real timeout, so a refund that must not happen twice shows up when it does. Killing the worker mid-activity and starting a new one is not tried yet. A project with a Dockerfile or Compose file are run as they say, not this way.
 
 Some workflows stop to wait for a person (a customer's answer, an approval). When one stands still with nothing running, Geometer sends it one of its own signals or updates, as the person, so the steps after the wait are reached. The arguments come from what the workflow's own queries show (a pending question, a suggested answer), else from the handler's types; a handler that says no or stops (reject, cancel) is never sent. Every signal sent is listed in the report as Geometer's choice, not a person's, and not a model's. Geometer's stand-in model also takes the tools one per turn for a loop that sends a new request each turn, so it can get past the first tool to a decision.
 
+</details>
+
 ## Agents built with a Python agent framework {#python-frameworks}
+
+Geometer builds your agent from your own dependencies and runs it once, with a stand-in in place of the AI model. It sees every tool call before it runs. Nothing is sent to a model company. When your rules set a limit, the stand-in picks numbers just below and above it.
+
+<details>
+<summary>In technical terms</summary>
 
 When your project's manifest lists LangGraph, Pydantic AI, CrewAI, Strands Agents, Google ADK, LlamaIndex, smolagents, Agno, Microsoft Agent Framework, AutoGen, the Claude Agent SDK or Haystack (or your code imports one of them), and your code builds an agent at the top of a module, Geometer treats that agent as the one to check and the functions or classes it calls as its tools. The check names the files it read and how sure it is: certain when your manifest names the framework, likely when only your code does.
 
@@ -98,9 +124,18 @@ A task that sends a call above an approval limit can include the approval's id i
 
 The stand-in picks numbers that reach your rules instead of always writing 1. If the task text names a number next to an argument (`count 250`, `amount of $5,000`) it uses that. Otherwise, for an argument your rules bound, it takes one of the sizes around the bound, chosen by the task's id: for a limit that needs approval, the limit itself and the next unit above it; for an `argument_bound`, its lowest and highest allowed value and the unit just outside each. A number the argument's own schema forbids is skipped. A task always gets the same number, in every trial and every replay, because a search replays the start of earlier trials and the agent has to answer the same way each time; different tasks take different numbers, so a project with several tasks usually visits both sides of a limit, and a project with one task sees one side. The report labels each number as chosen and says why. Arguments no rule bounds stay at 1 (or the schema's lowest allowed value). Only the sizes your rules name are tried; the stand-in does not search for other numbers.
 
+</details>
+
 ## Benchmarks with tool kits (tau-bench style) {#toolkits}
 
+Some projects test an agent against a simulated customer. Geometer runs that test and makes the tools fail, to see how they behave. It does not judge how good a model is at your tasks.
+
+<details>
+<summary>In technical terms</summary>
+
 When your project defines tool kits (`class X(ToolKitBase)` with `@is_tool(ToolType.WRITE)` methods) and a command that runs an agent and a simulated user against them (`--domain`, `--agent-llm`), Geometer runs that command for one domain at a time. The tools you declared as WRITE are the ones that change something. The agent and the simulated user both talk to Geometer's stand-in model, so a run shows how your tools behave when they fail, not how good any model is at your tasks. What a tool call changed in the kit's in-memory database is read by Geometer from inside the process, record by record, and reported as inferred evidence of the effect (never as a confirmed one), so a write that changed it can be told from a call that did not. Geometer's stand-in model reuses identifiers before it invents any: from the results of tools it called earlier, from the conversation, and from record keys in your data files, and it calls tools that only read before tools that change something. Each identifier is labelled in the model reply as reused (and from where) or invented. A write the kit still refuses (an unknown reservation, say) changes nothing and the repeat cannot be judged; the report then says "couldn't tell" for that tool.
+
+</details>
 
 ## Agents built inside functions {#in-functions}
 
@@ -162,7 +197,7 @@ A result of "no rule broken" is a sample, not a promise. "Could not be decided" 
 ## Next {#next}
 
 - [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (What to do with a problem.)
-- [Run kept checks in CI](/agents/run-in-ci/) (Make the check run on every change.)
+- [Run your checks on every change](/agents/run-in-ci/) (Make the check run on every change.)
 
 If your agent talks to Stripe (`api.stripe.com`, or the hosted tool server `mcp.stripe.com`) or to Adyen's Checkout API (`checkout-test.adyen.com`), Geometer answers with the **payments pack**: a **simulated Stripe, modelled on Stripe's public docs**, and a **simulated Adyen, modelled on Adyen's public docs** (neither is the real provider). Each keeps charges or payments and refunds, with the provider's own error shapes and idempotency-key rules, and the hosted tools (for example `create_refund` and `list_payment_intents`) work on the same records as the REST routes: one ledger per provider. Adyen accepts a refund at once (`received`) and settles it later, by a webhook event. Three seeded payments are there to refund, and the pack has named starting points (a partly refunded charge, a disputed charge, a payment in two currencies). The report and the plan say "simulated" wherever the provider appears. A refund made through a hosted tool carries no idempotency key, so a repeat after a lost reply is a second refund; that is a result about your agent, not about the provider. When a check finds a problem, the problem shows what changed in the simulated provider during the failing run, read from its own records (for example "2 refunds of 80.00 USD on charge ch_sim0001 (80.00 USD)").
 

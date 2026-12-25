@@ -1,25 +1,27 @@
 ---
-title: "Verify receipts & dispute packs"
-description: "Verify signed sale records, policy changes, and Chargeback & Mandate Evidence Packs offline with commerce-verify."
+title: "Check a sale record"
+description: "Save the record of one order or one day, and check that nobody changed it."
 ---
 
-Every quote, rule change, locked return policy, verified buyer mandate, human approval, and payment capture is written to an append-only signed record.
+Commerce writes down every price that it gave, every rule that you changed, every approval and every payment. When a customer or a bank questions a sale, you save the record of that one order and send it. They can check for themselves that nobody changed it.
 
-## Export a dispute pack or daily PDF report
+## Save the record of an order or a day {#export-a-dispute-pack-or-daily-pdf-report}
 
-From the Console or CLI, export a single-order **Chargeback & Mandate Evidence Pack** or a printable A4 daily summary PDF:
+The record of one order is a **dispute pack**. The record of a day is a page that you can print.
 
 ```bash
 geometer-commerce dispute --session <session_id> --out ./dispute-pack/
 geometer-commerce report --pdf --out ./daily-report.pdf
 ```
 
-## Verify offline with `commerce-verify`
+You can also save both from the page in your browser.
 
-`commerce-verify` is a standalone, offline Apache-2.0 tool that checks each signed record, signature, and locked sale policy — without trusting Geometer or your store server:
+## Check it with `commerce-verify` {#verify-offline-with-commerce-verify}
+
+`commerce-verify` is a separate, open-source program (Apache-2.0). It works without internet, and it needs neither Geometer nor your store.
 
 ```bash
 commerce-verify ./dispute-pack/
 ```
 
-Returns are always checked against the return policy locked at the time of sale, never against later store policy edits.
+It checks every entry, every signature and the return terms of the sale. A return is always checked against the terms on the day of the sale, and never against terms that you changed later.

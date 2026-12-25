@@ -1,6 +1,6 @@
 ---
 title: "Discounts the agent may give"
-description: "Let a Bookings or Orders agent give a small discount on its own, and ask the owner for anything bigger. Off until you switch it on."
+description: "The agent gives a small discount on its own and asks the owner for a bigger one. This is off until you switch it on."
 ---
 
 A customer asks "any discount?". With this on, the agent answers at a price the owner already allowed, and asks the owner about anything lower.

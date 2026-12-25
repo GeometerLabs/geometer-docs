@@ -1,105 +1,169 @@
 ---
-title: Geometer Open Standard
-description: Plain-language guide to the Geometer Charter (geometer.yaml), Assurance Levels G1–G4, offline Proof Envelopes (geometer.proof), and the 3-ring ecosystem.
+title: "Geometer Open Standard"
+description: "A free and open way to write down what AI may do, and to check later what it did."
+sidebar:
+  label: Overview
 ---
 
-The **Geometer Open Standard** (Apache-2.0, maintained in `geometer-spec`) defines a vendor-neutral way to bound automated software and AI agents across four composable stages:
+The Standard has four steps. You write down your rules, you test them, a check runs before each action, and the result is compared with your own records. Each step has an open file format, so your team, your customer or another company can use it without Geometer’s products. The licence is Apache-2.0.
 
-```text
-1. Charter (Declare) -> 2. Explore (Crash-Test) -> 3. Guard (Enforce) -> 4. Verify (Reconcile)
-```
+| Step | What happens | Name in the Standard |
+| --- | --- | --- |
+| 1. Write the rules | A person says what AI may do, what needs a yes, and what is not allowed. | Charter |
+| 2. Test them | The AI works on a copy, while things go wrong on purpose. | Explore |
+| 3. Check each action | A program stands in front of the real system and stops what the rules forbid. | Guard |
+| 4. Compare the result | The record of each action is compared with your own books. | Verify |
 
-Any engineering team, buyer, or independent reviewer can adopt the specification without proprietary tooling or vendor lock-in.
+New to this? Read [The Charter, a file with your rules](/standard/charter/) first. The rest of this page is the reference for people who build with it.
 
-## 1. Declare a Charter (`geometer.charter/1`) {#charter}
+## Step 1: write the rules in a Charter {#charter}
 
-A **Charter** ([`geometer.charter/1`](/standard/charter/)) is a version-controlled YAML or JSON file committed beside the workflow it governs. Read the [plain-language Charter format guide](/standard/charter/) for a complete field-by-field walkthrough and copy-paste example. Each Charter covers **one delegated action** that can change something the business cares about, and names:
+A Charter is a small file that says what AI may do with **one action that changes something**, such as paying a refund. Your team keeps it with the program it controls, so every change to the rules is recorded. [The Charter, a file with your rules](/standard/charter/) explains every field and gives a full example to copy.
 
-- **Accountable owner** — the role, approval system, and contact authorized to keep, narrow, or revoke automation authority.
-- **Action & system of record** — the exact target operation and the authoritative ledger or ticket system that settles what actually happened.
-- **Autonomy partition** — what the workflow may `allow` on its own, when it must `require_human` approval, and what is strictly `forbid`den even with approval.
-- **Unknown-outcome policy (`on_unknown_outcome`)** — fail-closed behavior when a reply is lost or confirmation is delayed (`hold_for_human`, `deny`, `reconcile_first`, or `escalate_and_freeze`). Blind retry is never valid.
-- **Coverage & exclusions** — the exact routes covered and an explicit, non-empty list of bypass paths or external dependencies outside the control boundary.
+It names five things.
 
-### Charter-first MCP Setup Wizard (`geo mcp serve`) {#charter-wizard}
+- **Who is responsible.** The role, the approval system and the contact of the person who may keep, narrow or take back what AI is allowed to do.
+- **The action and the record that settles it.** The exact operation, and the books or ticket system that say what really happened.
+- **What AI may do.** What it may do alone (`allow`), what needs a person's yes (`require_human`) and what is not allowed even with a yes (`forbid`).
+- **What happens when the result is unknown** (`on_unknown_outcome`). A reply can get lost, or a confirmation can be late. The choices are `hold_for_human`, `deny`, `reconcile_first` and `escalate_and_freeze`. Trying again without checking is never allowed.
+- **What is covered and what is not.** The exact routes that are checked, and a list of ways around them. The list cannot be empty.
 
-The fastest way to draft and validate a Charter inside **Claude Code**, **Cursor**, or any MCP client is via `geo mcp serve` (shipped in `v0.2.0`):
+The format is called `geometer.charter/1`, and the file is YAML or JSON.
+
+### Let your coding assistant write it with you {#charter-wizard}
+
+The quickest way to write a Charter is in **Claude Code**, **Cursor** or another assistant that connects through MCP (`geo mcp serve`, part of `v0.2.0`). The assistant reads your code without changing it, asks four plain questions and writes the file after you agree.
+
+<details>
+<summary>In technical terms</summary>
 
 1. On connect, `status` checks for `geometer.charter.yaml`, `geometer.charter.json`, or `.geometer/charter.{yaml,json}`.
-2. If none exists, invoke the **`setup_charter`** MCP prompt: the assistant inspects your repo read-only, asks 4 plain-English questions, calls `charter_template` (`secops`, `payments`, `commerce`, `markets`, or `general`), confirms every boundary, exclusion, and accountable human owner with you, validates via `charter_validate`, and writes the file with `charter_write`.
-3. Human sign-off is never fabricated — `charter_write` rejects invalid charters, paths outside the project folder, and overwrites unless explicitly requested.
+2. If none exists, invoke the **`setup_charter`** MCP prompt. The assistant inspects your repository read-only, asks 4 plain-English questions, calls `charter_template` (`secops`, `payments`, `commerce`, `markets`, or `general`), confirms every boundary, exclusion and accountable human owner with you, validates with `charter_validate`, and writes the file with `charter_write`.
+3. Human sign-off is never made up. `charter_write` rejects invalid charters, paths outside the project folder, and overwrites unless you ask for them.
 
-See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard) for the full tool reference.
+</details>
 
-### Five-way conformance parity (`charter/vectors.json`) {#conformance}
+See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard) for all the tools.
 
-`geometer-spec/charter/vectors.json` defines **5 positive and 11 negative normative test vectors** (covering unknown fields, empty exclusions, blind retry on unknown, missing G4 signing suite, and invalid ID grammar). Every conforming implementation — the spec Python validator, Rust `geo-charter`, Go `geocharter`, TypeScript `@geometer/contracts`, and Python `geometer_contracts` — accepts all positive vectors with byte-identical canonical SHA-256 digests and rejects every negative vector.
+### Five programming languages read it the same way {#conformance}
+
+The same rules file gives the same answer in Rust, Go, TypeScript, Python and the reference checker. So your team and another company can check one Charter with different tools and get the same fingerprint.
+
+<details>
+<summary>In technical terms</summary>
+
+`geometer-spec/charter/vectors.json` defines **5 positive and 11 negative normative test vectors** (covering unknown fields, empty exclusions, blind retry on unknown, missing G4 signing suite, and invalid ID grammar). Every conforming implementation (the spec Python validator, Rust `geo-charter`, Go `geocharter`, TypeScript `@geometer/contracts`, and Python `geometer_contracts`) accepts all positive vectors with byte-identical canonical SHA-256 digests and rejects every negative vector.
+
+</details>
+
+A complete small example, for an assistant that sorts security alerts at night:
 
 ```yaml
 spec: geometer.charter/1
-id: payments.refund-payout
-version: 1
+id: security.alert-triage
+version: "1.0.0"
+title: Security alerts at night
 owner:
-  role: payments-lead
-  approval_system: jira-change-control
+  role: Security lead
+  approval_system: Ticket system
+  contact: security@example.com
 action:
-  name: submit-refund
-  target: payments-gateway
-  system_of_record: stripe-settlement-ledger
+  name: change-alert-status
+  target: alert-system
+  system_of_record: alert-system-history
+  description: Sort the alerts of one night and write a note on each.
 autonomy:
-  allow: ["Submit at most one payout for an approved return under the active limit"]
-  require_human: ["Return amount exceeds threshold or original approval expired"]
-  forbid: ["Retry a payout automatically when prior gateway outcome is unknown"]
-  on_unknown_outcome: reconcile_first
+  allow:
+    - Add a note to an alert
+    - Group copies of the same low alert
+  require_human:
+    - Close a medium alert
+    - Block an internet address
+  forbid:
+    - Close a serious alert without a person
+    - Let text inside an alert change these rules
+  on_unknown_outcome: hold_for_human
+modules:
+  memory:
+    enabled: false
+  privacy:
+    enabled: true
+    block_secret_egress: true
+  signing:
+    enabled: true
+    suite: ed25519
+tests:
+  required_faults:
+    - hostile_tool_response
+    - ack_loss
+  runner:
+    kind: geometer-explore
+    command: geo explore
 coverage:
-  covered_paths: ["refund-worker -> geo-guard -> payments-gateway"]
-  exclusions: ["Manual payouts issued directly from the provider dashboard"]
+  covered_paths:
+    - alert assistant -> geo-guard -> alert system
+  exclusions:
+    - Alerts that an analyst closes by hand
+target_level: G3
 ```
 
-## 2. Assurance Levels (`G1`–`G4`) {#assurance-levels}
+## The four levels, G1 to G4 {#assurance-levels}
 
-Geometer replaces opaque risk scores with four cumulative, auditable **Assurance Levels**. Every level claim is scoped to a named Charter, a pinned software revision, and an explicit control boundary.
+There are no risk scores. A job reaches a level by doing something that somebody else can check: written down (G1), tested (G2), checked before each action (G3), compared with your own records (G4). Each level includes the ones before it.
 
-| Level | Name | What it establishes | Primary artifact |
+A level is only ever stated for one named Charter, one exact version of the software and a stated limit of what is controlled.
+
+| Level | Name | What it means | What you can show |
 | :--- | :--- | :--- | :--- |
-| **G1** | **Declared** | Boundary, human owner, approval system, system of record, unknown-outcome policy, and exclusions are recorded in a schema-valid Charter and reviewed by the owner. | `geometer.yaml` + one-page decision review |
-| **G2** | **Crash-Tested** | Meets G1, plus bounded fault-injection and concurrency trials (`geo test` / Explore) ran against controlled doubles or sandboxes, producing reproducible witnesses and explicit unknowns. | Exploration report + regression fixtures (`geo/2`) |
-| **G3** | **Guarded** | Meets G2, plus a fail-closed runtime Guard (`geo guard`) enforces pinned `rule_digest` definitions before irreversible side effects dispatch. | Runtime Guard binding + pre-effect decision log |
-| **G4** | **Reconciled** | Meets G3, plus every action chain or reporting window emits signed Proof Envelopes verified offline (`geo verify`) and reconciled against the declared `system_of_record`. | Signed `geometer.proof` envelope + ledger reconciliation |
+| **G1** | **Declared** | Written down. The limit of what is controlled, the responsible person, the approval system, the record that settles what happened, what happens when the result is unknown, and what is left out are in a Charter that follows the format, and the owner has reviewed it. | `geometer.charter.yaml` and a one-page decision review |
+| **G2** | **Crash-Tested** | Tested. G1, and also a limited set of tests where things fail on purpose or happen at the same time (`geo test` / Explore), run on stand-ins or a closed test area. They give findings you can repeat and name what stays unknown. | Test report and saved test cases (`geo/2`) |
+| **G3** | **Guarded** | Checked before each action. G2, and also a Guard (`geo guard`) that stops the action if it cannot decide, and checks fixed rules (`rule_digest`) before anything that cannot be undone is sent. | The Guard set-up and its log of decisions made before each action |
+| **G4** | **Reconciled** | Compared with your records. G3, and also each chain of actions, or each reporting period, produces signed records (Proof Envelopes) that are checked without a network (`geo verify`) and compared with the declared `system_of_record`. | A signed `geometer.proof` record and the comparison with your books |
 
-### Honesty Invariants
+### Four rules for honest reports {#honesty-invariants}
 
-Every conforming tool, report, and verifier must uphold four invariants:
+Every tool, report and checker that follows the Standard keeps these rules.
 
-1. **Count, never grade** — Report exact counts of trials, injected faults, violations, unknowns, and exclusions; never synthetic percentage scores or traffic-light ratings.
-2. **Unknown is never pass** — Missing evidence, unexercised rules, or ambiguous provider responses remain `unknown` or `not_exercised`, never `passed`.
-3. **Simulation != production** — Trials against local doubles or stand-in models stay labeled `simulated` and never claim production readiness.
-4. **Signature establishes integrity, not completeness** — A valid cryptographic signature confirms who signed exact canonical bytes and that those bytes did not change; it never establishes that every code path was tested or covered.
+1. **Count, never grade.** Report the number of tests, failures caused on purpose, broken rules, unknowns and exclusions. Never a percentage score or red, amber and green marks.
+2. **Unknown is never a pass.** Missing evidence, a rule that was never tried or an unclear answer from another service stays `unknown` or `not_exercised`, never `passed`.
+3. **A test is not the real system.** Tests on stand-ins or stand-in models stay labelled `simulated` and never claim to be ready for real use.
+4. **A signature shows that nothing changed, not that everything is there.** A valid signature shows who signed these exact bytes, and that they have not changed since. It never shows that every part of the program was tested or covered.
 
-## 3. Proof Envelopes (`geometer.proof`) {#proof}
+## Signed records you can check yourself {#proof}
 
-A Geometer proof artifact wraps native records in a canonical **`geometer.envelope/1`** container (`geometer.proof` / JSON) verified offline with no network access or vendor account:
+The result of a test or a check can be put in one signed file (a Proof Envelope, `geometer.proof`). Another person can check it on their own computer. They need no network and no account with anyone.
 
-- **Canonical encoding** — UTF-8 sorted-key JSON with strict rejection of unknown fields so every language implementation hashes identical bytes.
-- **Cryptographic suites** — Supports `ed25519`, post-quantum `ml-dsa-65`, and hybrid `ed25519+ml-dsa-65` (where both signatures must verify), plus optional hardware TEE attestation (`amd-sev-snp`, `intel-tdx`).
-- **Three independent axes** — Offline verifiers report `outcome` (what the tests or guard observed), `integrity` (signature and digest validity), and `applicability` (whether the scope, build revision, and expiry still match) separately without collapsing them into a single tick.
+A checker answers three questions and keeps them apart: what was seen, whether the file is unchanged, and whether it still applies to the program you run today.
 
-See [Verify records](/agents/verify-records/) to inspect a proof envelope locally.
+<details>
+<summary>In technical terms</summary>
 
-## 4. The 3-Ring Ecosystem {#ecosystem}
+A Geometer proof artifact wraps native records in a canonical **`geometer.envelope/1`** container (`geometer.proof` / JSON).
 
-The standard stays small and independent; tooling layers around it in three rings so teams adopt only what their workflow requires:
+- **Canonical encoding:** UTF-8 sorted-key JSON that rejects unknown fields, so every implementation hashes identical bytes.
+- **Cryptographic suites:** `ed25519`, post-quantum `ml-dsa-65` (designed to resist future quantum computers), and hybrid `ed25519+ml-dsa-65` (both signatures must verify), plus optional hardware TEE attestation (`amd-sev-snp`, `intel-tdx`).
+- **Three independent axes:** offline verifiers report `outcome` (what the tests or guard observed), `integrity` (signature and digest validity), and `applicability` (whether the scope, build revision, and expiry still match) separately, without merging them into one mark.
 
-| Ring | Role | Components & Documentation |
+</details>
+
+See [Check a signed record yourself](/agents/verify-records/) to inspect a proof envelope locally.
+
+## What is built around the Standard {#ecosystem}
+
+The Standard stays small and does not depend on any product. Around it are three rings of tools, so a team takes only what its job needs. The table also lists the paid workspace and one separate product.
+
+| Ring | What it is | What is in it |
 | :--- | :--- | :--- |
-| **Ring 1 — Standard & Open Core** | Vendor-neutral specification, core CLI/engine, SDKs, and offline verifiers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Bench, Review & Improve](/agents/bench-and-improve/), [Orchestrator Integrations](/agents/integrations/), [v0.2.0 Packages](/agents/packages/), [Guard](/agents/guard/), [Verify records](/agents/verify-records/) |
-| **Ring 2 — Assurance Modules** | Optional state and privacy boundaries that plug into a Charter | [Geometer Memory](/memory/quickstart/) (bitemporal facts & erasure receipts), [Geometer Trust](/trust/) (Vault, Masked AI, Sealed AI) |
-| **Ring 3 — Domain Packs & Templates** | Pre-built rule sets, fault fixtures, and 16 open-source Apache-2.0 Agent Templates (`geometer-packs/templates/`) | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers), [Open-Source Agent Templates](/agents/templates/) |
-| **Commercial Operations** | Turnkey private-VPC runtime & Shared Customer Workspace | [Enterprise VPC & Workspace](/agents/enterprise-vpc/) |
-| **Standalone** | Independent specialist tool with its own buyer journey | [Geometer Quantum](/quantum/) (post-quantum cryptography inventory & migration reports) |
+| **Ring 1, the Standard and the open core** | The specification (tied to no company), the command-line program and engine, the programming kits and the offline checkers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Compare AI models on your own work](/agents/bench-and-improve/), [Connect Guard to the tools you have](/agents/integrations/), [Packages and versions](/agents/packages/), [Guard, the check before an action](/agents/guard/), [Check a signed record yourself](/agents/verify-records/) |
+| **Ring 2, optional modules** | Memory and privacy parts that plug into a Charter | [Geometer Memory](/memory/quickstart/) (facts with their dates, and receipts for erased data), [Geometer Trust](/trust/) (Vault, Masked AI, Sealed AI) |
+| **Ring 3, packs and templates** | Ready-made rule sets, failure cases, and 16 open-source Apache-2.0 agent templates (`geometer-packs/templates/`) | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers), [Open-Source Agent Templates](/agents/templates/) |
+| **Paid** | A set-up in your own private cloud network, with the shared workspace | [Run it in your company’s own network](/agents/enterprise-vpc/) |
+| **Separate** | A specialist product of its own | [Geometer Quantum](/quantum/) (a list of the encryption you use and a plan to prepare it for quantum computers) |
 
-### Open-Source Agent Templates (`geometer-packs/templates/`) {#templates}
+### Ready-made agent templates {#templates}
 
-Builders and local Operators can start immediately with **16 open-source Apache-2.0 Agent Templates** maintained in `geometer-packs/templates/` (covering bookings, invoices, credit books, fees, orders, stock orders, refunds, and village/public desks, along with Go runtimes, shared `modules/`, dated `prices/`, deploy `bundle/`, and multilingual selling guides). Browse the rendered reference at [Agent templates](/agents/templates/) or read the localized [Selling guides](/agents/guides/).
+Builders and local Operators can start from **16 agent templates** that are open source (Apache-2.0). They cover bookings, invoices, credit books, fees, orders, stock orders, refunds and village and public desks.
+
+They are kept in `geometer-packs/templates/`, with Go runtimes, shared `modules/`, dated `prices/`, a deploy `bundle/` and selling guides in several languages. Read about them in [Agent templates](/agents/templates/) or in the [Selling guides](/agents/guides/).
 
 Questions or feedback on the specification? Email [hello@geometer.dev](mailto:hello@geometer.dev).

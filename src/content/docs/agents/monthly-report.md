@@ -1,6 +1,6 @@
 ---
 title: "The monthly report and certificates"
-description: "What the shop owner gets on WhatsApp each month, the go-live and monthly certificates, and how anyone checks a signed paper."
+description: "What the shop owner gets on WhatsApp each month, and how anyone can check a signed paper."
 ---
 
 On the first morning of each month the owner gets last month's numbers on WhatsApp, in their language, and can read them in ten seconds.

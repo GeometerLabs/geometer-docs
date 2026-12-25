@@ -1,9 +1,9 @@
 ---
 title: "Install Geometer Markets"
-description: "Install Geometer Markets with one command on macOS or Linux, or from the release files (standalone archive or Python wheel), check the download, and start a workspace."
+description: "One command on macOS or Linux, or a download. Check it, update it or remove it."
 ---
 
-Geometer Markets is one program (`geometer-markets`) that holds the Order Guard, the framework, the opt-in modules and the local Guard Console. There is nothing else to install. You can get it as a standalone archive or as a Python wheel that carries the same program.
+Geometer Markets is one program (`geometer-markets`). The Order Guard, the framework for writing strategies, the add-on checks and the console page are all inside it, so there is nothing else to install. You can get it as a download file or as a Python package (a "wheel") that carries the same program.
 
 Release 0.1.0 is the first production release. Every download comes from the [release page](https://github.com/GeometerLabs/geometer/releases/tag/markets-v0.1.0). The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
 
@@ -22,6 +22,8 @@ geometer-markets --version
 ```
 
 ## Download by hand {#manual}
+
+Use this if you do not want to run the installer.
 
 Open the [release page](https://github.com/GeometerLabs/geometer/releases/tag/markets-v0.1.0) and download the archive for your computer, and `SHA256SUMS` from the same page.
 
@@ -68,7 +70,7 @@ Use the folder name that matches the file you downloaded.
 
 ## Install the Python wheel {#wheel}
 
-If you write bots in Python, install the wheel for your computer. It puts the `geometer-markets` command on your `PATH` and adds the Python SDK (`geometer_markets.strategy`, `geometer_markets.guard`, `geometer_markets.backtest`), which uses only the Python standard library (Python 3.11 or newer). The wheels are release files, not packages on a public index. Run the one line for your computer.
+If you write scripts in Python, install the wheel for your computer. It puts the `geometer-markets` command on your `PATH` and adds the Python SDK (`geometer_markets.strategy`, `geometer_markets.guard`, `geometer_markets.backtest`), which uses only the Python standard library (Python 3.11 or newer). The wheels are release files, not packages on a public index. Run the one line for your computer.
 
 Mac with Apple silicon:
 
@@ -132,6 +134,8 @@ The folder holds `geometer-markets.exe` and `geometer-markets-verify.exe`. To up
 
 ## The first run {#first-run}
 
+A Mac may stop the program the first time. Here is how to allow it.
+
 macOS may block a program it has not seen signed, with a message that the developer cannot be verified. This is expected, because the macOS programs are unsigned for now. Remove the block with one command:
 
 ```bash
@@ -142,9 +146,11 @@ or open System Settings, go to Privacy and Security, and choose Open Anyway next
 
 ## Free core and monthly plans {#licence}
 
-The core is free: the strategy framework, backtest, paper mode, the Order Guard on paper, signed records and offline verify. The paid modules and live trading need a monthly plan. The free and paid parts are listed on the [Markets overview](/markets/). Run `geometer-markets licence renew` to refresh a plan you already have.
+Testing is free: the strategy framework, tests on past prices, pretend orders, the guard for pretend orders, signed records and offline checking. The add-on checks and live trading need a monthly plan. The free and paid parts are listed on the [Markets overview](/markets/). Run `geometer-markets licence renew` to refresh a plan you already have.
 
 ## Update {#update}
+
+You install the new version over the old one.
 
 Run the one-line installer again, or download the newer archive or wheel, check it, and install it over the old one. For a wheel, add `--upgrade` to `pip install`. Run `geometer-markets --version` to see which one you have. Your workspace stays as it is.
 
@@ -159,9 +165,9 @@ Your workspace folder is separate. Delete it too if you no longer need its recor
 
 ## Note on JavaScript and `@geometer/markets` on npm {#javascript}
 
-Geometer Markets runs as a program with a Python SDK, not as a Node.js package. If your bot is written in TypeScript or Node.js, run `geometer-markets guard` locally and send standard JSON HTTP requests to `http://127.0.0.1:7878/v1/` (or `/kite/` for Kite Connect shapes) using built-in `fetch`.
+Geometer Markets runs as a program with a Python SDK, not as a Node.js package. If your script is written in TypeScript or Node.js, run `geometer-markets guard` locally and send standard JSON HTTP requests to `http://127.0.0.1:7878/v1/` (or `/kite/` for Kite Connect shapes) using built-in `fetch`.
 
-## Requirements
+## What you need {#requirements}
 
 | Need | Details |
 | --- | --- |
@@ -170,9 +176,9 @@ Geometer Markets runs as a program with a Python SDK, not as a Node.js package. 
 | Google Cloud CLI (optional) | `gcloud` installed and signed in to your own Google Cloud project only if you use `geometer-markets address create --gcp`. |
 | Broker API app (live only) | Your own broker developer app credentials; not needed for `backtest` or `paper` modes. |
 
-## Initialize your first workspace (`geometer-markets init`)
+## Make your first practice folder (`geometer-markets init`) {#initialize-your-first-workspace-geometer-markets-init}
 
-Run the setup wizard in a new folder:
+This folder holds your limits, a starter script and your records. Run the setup wizard in a new folder:
 
 ```bash
 mkdir my-trading-box && cd my-trading-box
@@ -181,8 +187,8 @@ geometer-markets init
 
 The wizard asks four plain questions:
 
-1. **Broker:** choose `paper` to start locally with no broker account, or pick your broker (`zerodha`, `upstox`, `composite`, `xts`, `noren`, `fyers`, or `groww`).
-2. **Limits:** review and confirm the starting `limits.json` values. The wizard displays fixed, generic starting numbers clearly marked as uncustomized defaults and requires your explicit confirmation or edits before writing the file — it never computes limits from your personal capital.
+1. **Broker:** choose `paper` to start with pretend orders and no broker account, or pick your broker (`zerodha`, `upstox`, `dhan`, `angelone`, `composite`, `xts`, `noren`, `fyers` or `groww`).
+2. **Limits:** review and confirm the starting `limits.json` values. The wizard shows fixed, general starting numbers, marked as defaults that are not adjusted to you. You have to confirm or change them before it writes the file. It never works out limits from your money.
 3. **Where it runs:** `local` (this machine) or `server` (a cloud VM).
 4. **Starter language:** `python` or `go`.
 
@@ -191,18 +197,18 @@ When `init` finishes, it writes a complete paper workspace:
 | File / Directory | Purpose |
 | --- | --- |
 | `config.json` | Loopback Order Guard configuration (`127.0.0.1:7878`, paper mode by default). |
-| `limits.json` | Validated fail-flat risk limits you confirmed. |
+| `limits.json` | The limits you confirmed, checked for mistakes. If one is missing, no new risk is allowed. |
 | `state.db` | Local SQLite state holding hashed local keys, placement claims, and address history. |
 | `vault.enc` | AES-256-GCM encrypted vault (`0600`) storing your newly generated Ed25519 record-signing key (on desktop, keys can use your OS keychain). |
 | `records/<account>/paper/` | Initialized hash chain containing the opening `limits_change` entry and first signed checkpoint. |
-| `bot.py` (or `bot.go`) | A white-box starter example targeting `NSE:NIFTYBEES`. |
+| `bot.py` (or `bot.go`) | A starter example with open code, for `NSE:NIFTYBEES`. |
 
 The wizard prints two important values to your terminal:
 
 - Your **scoped paper key** (`gm_paper_<key_id>_<secret>`), printed **once** and stored only as a SHA-256 hash. Save it in your environment or secrets manager.
 - Your **full 64-hex Ed25519 public key** (`signer_pub_key`), which you can pin later when verifying records offline.
 
-## Next step
+## Next step {#next-step}
 
-- Follow the [Quickstart](/markets/quickstart/) to run your first deterministic backtest, paper bot, and offline record check in under 10 minutes.
-- Run `geometer-markets modules` or read [Opt-in modules and Guard Console](/markets/modules/) to preview `gauntlet`, `monitor`, `scenarios`, and `tca` with `--demo`, open the local Guard Console (`http://127.0.0.1:7879/admin`), or refresh a paid lease with `geometer-markets licence renew`.
+- Follow the [Quickstart](/markets/quickstart/) to run your first test on past prices, a script with pretend orders and an offline record check in under 10 minutes.
+- Run `geometer-markets modules` or read [Four extra checks, and the console](/markets/modules/) to preview `gauntlet`, `monitor`, `scenarios`, and `tca` with `--demo`, open the local Guard Console (`http://127.0.0.1:7879/admin`), or refresh a paid lease with `geometer-markets licence renew`.

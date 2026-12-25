@@ -1,6 +1,6 @@
 ---
 title: "Keep one for me"
-description: "An Orders variant for shops: a customer sends a photo, the owner picks the exact item, and it is held until pickup time with no money moving."
+description: "A customer sends a photo, the owner picks the exact item, and the shop holds it until pickup. No money moves."
 ---
 
 A regular sends a photo of the part they need. The owner says which item it is, and the shop holds it.

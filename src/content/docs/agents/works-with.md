@@ -1,6 +1,6 @@
 ---
-title: "Works with"
-description: "Which agent frameworks, tool protocols and model APIs Geometer can check today, and what is missing for each."
+title: "What Geometer works with"
+description: "The agent tools, protocols and AI models that Geometer can check today, and what is missing for each."
 ---
 
 This page says what Geometer can check, framework by framework, protocol by protocol. It does not claim to cover every agent you could build, because that is not true.
@@ -16,6 +16,8 @@ Each row has one of three statuses.
 Supported does not mean every agent of that kind works. It means a real agent of that kind was checked from start to finish. Tell us when one does not, and this page changes.
 
 ## Agent frameworks {#frameworks}
+
+A framework is the kit that a developer builds an agent with. Find yours in the first column. The third column says what was tested and where the limits are.
 
 **Agent frameworks**
 
@@ -45,6 +47,8 @@ Supported does not mean every agent of that kind works. It means a real agent of
 | Frameworks in other languages: Java (Spring AI), .NET (Semantic Kernel), Go, Google ADK for Java and Go | Not yet | The in-process hooks exist for Python and Node only, so function tools in these agents are not seen. An agent that runs in its own Docker image is still checked at its model, web and MCP boundaries: its model calls are answered, and the requests its tools send over HTTP or MCP are seen, held and faulted. |
 
 ## Tool protocols {#protocols}
+
+A protocol is the way an agent talks to its tools, such as a payment service or a database.
 
 **Tool protocols**
 
@@ -77,6 +81,6 @@ An agent that ships its own Dockerfile or Compose file is run as it is. Geometer
 
 ## See also {#see-also}
 
-- [Orchestrator-agnostic integrations](/agents/integrations/) (Thin runtime Guard adapters for Temporal Go/TypeScript, LangGraph, Google ADK, and stdio MCP Relay.)
+- [Connect Guard to the tools you have](/agents/integrations/) (Put Guard between your agent and your systems, with Temporal, LangGraph, Google ADK or MCP.)
 - [Limits of this release](/agents/alpha-limits/) (What this release does not do yet.)
 - [Check your agent](/agents/check-your-agent/) (The steps for a first check.)

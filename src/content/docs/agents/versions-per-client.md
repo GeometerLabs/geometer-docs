@@ -1,6 +1,6 @@
 ---
-title: "Versions per client"
-description: "How each shop is pinned to a template version, how update checks every client on its own settings first, and how rollback works."
+title: "Versions for each client"
+description: "Each shop stays on its own version. An update is checked on that shop’s settings first, and you can go back."
 ---
 
 You run one template for many clients, and each client stays on the version you pinned. A new version moves a client only after that client's own check.

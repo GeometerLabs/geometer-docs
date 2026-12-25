@@ -1,17 +1,19 @@
 ---
-title: "Orchestrator-agnostic integrations"
-description: "How production AI actions route through geo-guard (Credential Isolation and 3 patterns: HTTP Base-URL Swap, MCP Tool Relay, Thin SDK Wrapper), plus Unified Guard CLI and adapters for Temporal, LangGraph, Google ADK, and MCP."
+title: "Connect Guard to the tools you have"
+description: "Three ways to send your agent’s actions through Guard, with examples for Temporal, LangGraph, Google ADK and MCP."
 ---
 
-Geometer's open standard (`geometer-spec`), core engine (`geometer-core`), and multi-language SDKs (`geometer-sdk`) stay strictly **orchestrator-agnostic**. Your workflow engine owns scheduling, retries, and timers; Geometer checks authority, payload integrity, and human approvals fail-closed at every side-effect boundary.
+Keep the tools that you already have. They decide when a job runs, and when it runs again after a failure. Guard stands between them and your real systems, such as your payment service, and decides whether the action may happen.
 
-## How production actions route through `geo-guard` {#routing}
+There are three ways to connect Guard, and each one takes a small change.
 
-In production, the `geo-guard` container (`ghcr.io/geometerlabs/geo-guard`) runs beside your application servers on the same private network (for example, `http://geo-guard:8080`).
+## How an action reaches your systems {#routing}
 
-### The golden rule: Credential Isolation
+Your agent does not call the payment service directly. It asks Guard, and Guard calls the service. In production, Guard is the `geo-guard` container (`ghcr.io/geometerlabs/geo-guard`). It runs beside your application servers on the same private network, for example at `http://geo-guard:8080`.
 
-**Remove real upstream API keys from the AI agent container and keep them inside `geo-guard`.**
+### Keep the real keys away from the agent {#the-golden-rule-credential-isolation}
+
+**Remove the real keys for your services from the AI agent's container and keep them in `geo-guard`.** The diagram shows the three answers Guard can give: allow, hold for a person, or block.
 
 ```text
 AI Agent Container (zero real API keys)
@@ -25,25 +27,27 @@ AI Agent Container (zero real API keys)
   Stripe / Razorpay / ERP / SIEM / Internal API
 ```
 
-Because the AI container holds only a short-lived Guard client token (never the real Stripe, database, or cloud key), a prompt injection or model hallucination cannot bypass `geo-guard` even if it tries to construct a raw HTTP request.
+The agent holds only a Guard token that expires soon. It never holds the real Stripe, database or cloud key. So if somebody tricks the model with hidden instructions, or it makes something up and writes its own web request, it still cannot go around `geo-guard`.
 
-### Choose one of three routing patterns
+### Three ways to connect {#choose-one-of-three-routing-patterns}
 
-Pick the pattern that matches how your (or your client's) AI agent reaches external systems:
+Choose by how your agent (or your client's agent) reaches other systems. With the first two you change a setting and no program code. With the third you add about three lines around each action.
 
-| # | Pattern | Best when… | Code change | How actions route |
+| # | Way | Use it when | Code change | How actions get to Guard |
 | :-: | --- | --- | --- | --- |
-| **1** | **HTTP Base-URL Swap** | Agent calls Stripe, Razorpay, an ERP, SIEM, or any internal REST API | **Zero** (env var change) | Point the client's API base URL at `http://geo-guard:8080` (`npx @geometer/init --from openapi.yaml`). Guard validates the Charter, injects the real key on `ALLOW`, and returns `202 Held` or `403 Blocked` otherwise. |
-| **2** | **MCP Tool Relay** | Agent uses Claude, Cursor, or MCP servers (`@stripe/mcp`, GitHub, Linear, internal MCP tools) | **Zero** (`.mcp.json` wrap) | Wrap the upstream MCP server with `geo-mcp-relay` (`npx @geometer/init`) pointed at `http://geo-guard:8080`. Read tools pass; write tools pause for action-bound approval; destructive tools block. |
-| **3** | **Thin SDK Wrapper** | Team runs Temporal, LangGraph, Google ADK, or custom TypeScript / Python / Go code | **~3 lines** per side effect | Wrap side-effecting tool functions with `@geometer/guard-client`, `geometer-guard-client`, or `geotemporal`. `202 Held` pauses the workflow cleanly until a human approves that exact SHA-256 payload digest. |
+| **1** | **HTTP Base-URL Swap** | Agent calls Stripe, Razorpay, an ERP, SIEM, or any internal REST API | None (change an environment variable) | Point the client's API base URL at `http://geo-guard:8080` (`npx @geometer/init --from openapi.yaml`). Guard validates the Charter, injects the real key on `ALLOW`, and returns `202 Held` or `403 Blocked` otherwise. |
+| **2** | **MCP Tool Relay** | Agent uses Claude, Cursor, or MCP servers (`@stripe/mcp`, GitHub, Linear, internal MCP tools) | None (wrap the server in `.mcp.json`) | Wrap the upstream MCP server with `geo-mcp-relay` (`npx @geometer/init`) pointed at `http://geo-guard:8080`. Read tools pass; write tools pause for action-bound approval; destructive tools block. |
+| **3** | **Thin SDK Wrapper** | Team runs Temporal, LangGraph, Google ADK, or custom TypeScript / Python / Go code | About 3 lines for each action | Wrap side-effecting tool functions with `@geometer/guard-client`, `geometer-guard-client`, or `geotemporal`. `202 Held` pauses the workflow cleanly until a human approves that exact SHA-256 payload digest. |
 
-:::tip[Can I mix patterns?]
-Yes. Many teams start with **Pattern 1 (HTTP Base-URL Swap)** or **Pattern 2 (MCP Tool Relay)** for zero-code coverage on third-party APIs, and add **Pattern 3 (Thin SDK Wrapper)** for custom internal database mutations inside Temporal or LangGraph workflows — all reading the same `geometer.charter.yaml` and logging to the same signed ledger.
+All three use the same `geometer.charter.yaml` (your rules file) and write to the same signed record.
+
+:::tip[Can I mix them?]
+Yes. Many teams start with way 1 or way 2 for services from other companies, because neither needs code. They add way 3 for changes to their own database inside Temporal or LangGraph jobs.
 :::
 
-## Unified Guard CLI & review bundle handoff {#review-handoff}
+## Bring in rules that were already agreed {#review-handoff}
 
-Import a portable Workflow Review bundle created by `geo review export` directly into local Guard scaffolding without re-entering rules manually:
+If your team made a review folder with `geo review export`, Guard can read it, and nobody types the rules again.
 
 ```sh
 # Via @geometer/init (v0.2.0)
@@ -53,29 +57,29 @@ npx @geometer/init --from ./review-bundle
 node openapi-guard/cli.ts init --from ./review-bundle --out ./.geometer-guard
 ```
 
-The unified CLI (`openapi-guard/cli.ts`) also groups the full OpenAPI-to-Guard workflow under one help surface:
+The same program (`openapi-guard/cli.ts`) also has the other steps for turning a description of a web service (OpenAPI) into Guard rules:
 
-- `init --from <bundle>` — Import a `geometer.charter/1` review bundle (`charter.json` or `charter.yaml`, optional manifest and fault fixtures).
-- `spec` — Draft and compile human-reviewed Guard rules from an OpenAPI 3.x specification.
-- `test` / `audit` — Check proposed rules against sample calls and inspect coverage gaps.
-- `approvals` — Run the local Approvals Inbox web interface for action-bound human decisions.
-- `oauth` / `export` / `report` — Manage token refresh, evidence exports, and monthly summaries.
+- `init --from <bundle>` reads a `geometer.charter/1` review folder (`charter.json` or `charter.yaml`, with an optional manifest and failure cases).
+- `spec` drafts Guard rules from an OpenAPI 3.x file. A person reviews them before they are compiled.
+- `test` and `audit` check the proposed rules against sample calls and show what they do not cover.
+- `approvals` runs a local web page where a person approves or refuses one exact action.
+- `oauth`, `export` and `report` handle token renewal, export of records and monthly summaries.
 
-## Temporal adapters (Go & TypeScript) {#temporal}
+## Temporal (Go and TypeScript) {#temporal}
 
-Use Geometer's zero-dependency Temporal adapters to check side-effecting activities before dispatch, pause on `202 Held` approvals using Temporal signals, and stop cleanly on `403 Blocked` or uncertain outcomes without blind retries.
+Temporal is a program that runs long jobs and retries them after a failure. These adapters ask Guard before a step changes something. If Guard holds it, the job waits for a person. If Guard blocks it, or the result is unknown, the job stops and does not try again by itself. The adapters need no other packages.
 
-### Go (`github.com/GeometerLabs/geometer-sdk/go/geotemporal`) {#temporal-go}
+### Go {#temporal-go}
 
-Pure standard-library Go package (`go/geotemporal` in `geometer-sdk`):
+The package is `github.com/GeometerLabs/geometer-sdk/go/geotemporal` (`go/geotemporal` in `geometer-sdk`). It uses only the Go standard library.
 
-- `GuardClient.Check` and `GuardActivity` — Check an action against `geo-guard` before executing the downstream side effect.
-- `AwaitApprovalSignal` — Pause a Temporal workflow on `SignalName = "geometer.approval." + approvalID` and verify the bound SHA-256 payload hash in constant time before resuming.
-- `Interceptor` — Wrap side-effecting activities across a worker with typed non-retryable errors (`*BlockedError`, `*HeldActionError`, `*UnknownOutcomeError`).
+- `GuardClient.Check` and `GuardActivity` ask `geo-guard` about an action before it is carried out.
+- `AwaitApprovalSignal` pauses a Temporal job on `SignalName = "geometer.approval." + approvalID`. Before the job continues, it checks that the approval is for exactly this request (its SHA-256 hash, compared in constant time).
+- `Interceptor` wraps every action step of a worker. Its errors are not retried: `*BlockedError`, `*HeldActionError`, `*UnknownOutcomeError`.
 
-### TypeScript (`@geometer/guard-client`) {#temporal-ts}
+### TypeScript {#temporal-ts}
 
-Re-exported directly from `@geometer/guard-client` (`0.2.0`, zero third-party runtime dependencies):
+Import it from `@geometer/guard-client` (`0.2.0`). It needs no other packages at run time.
 
 ```ts
 import {
@@ -88,13 +92,13 @@ import {
 } from "@geometer/guard-client";
 ```
 
-- `createTemporalGuardInterceptor` checks outbound activity calls against `geo-guard` using canonical SHA-256 payload hashing (`computeActionPayloadHash`).
-- `awaitApprovalSignal` waits for the bound human approval signal before resuming.
-- `GuardBlockedError`, `GuardHeldError`, and `GuardUnknownError` surface non-retryable boundary outcomes so Temporal retry policies never blindly re-run uncertain side effects.
+- `createTemporalGuardInterceptor` asks `geo-guard` about each outgoing call. It identifies the exact request by a SHA-256 hash (`computeActionPayloadHash`).
+- `awaitApprovalSignal` waits until a person has approved that request.
+- `GuardBlockedError`, `GuardHeldError` and `GuardUnknownError` are not retried. So Temporal's retry rules never run an uncertain action a second time by themselves.
 
-## LangGraph & Google ADK (Python) {#python-orchestrators}
+## LangGraph and Google ADK (Python) {#python-orchestrators}
 
-The zero-dependency Python package `geometer-guard-client` (`agent-sdk/guard-client-python` in `geometer-sdk`) ships `geometer_guard_client.orchestrators`:
+These are Python tools for building agents. You wrap each function that changes something, and Guard is asked before it runs. The package is `geometer-guard-client` (`agent-sdk/guard-client-python` in `geometer-sdk`). It needs no other packages, and the code is in `geometer_guard_client.orchestrators`.
 
 ```python
 from geometer_guard_client.orchestrators import (
@@ -106,16 +110,18 @@ from geometer_guard_client.orchestrators import (
 )
 ```
 
-- **`@guarded_tool(...)` and `GuardedToolWrapper`** wrap plain Python tool functions while preserving function signatures and type annotations for **Google ADK** introspection and **LangGraph** tool nodes.
-- **LangGraph human-in-the-loop pause:** pass `interrupt_fn=langgraph.types.interrupt` so `202 Held` responses raise or pause cleanly with action-bound resume verification (`ApprovalRequiredInterrupt`).
-- **Fail-closed errors:** `GuardBlockedError` (`403`) and `GuardUnknownError` (lost reply / uncertain provider state) stop execution instead of retrying blindly.
+- **`@guarded_tool(...)` and `GuardedToolWrapper`** wrap an ordinary Python function. The function keeps its signature and types, so Google ADK and LangGraph can still read it.
+- **Waiting for a person in LangGraph.** Pass `interrupt_fn=langgraph.types.interrupt`. A held action (`202 Held`) then pauses the job, and it continues only after an approval for that exact action (`ApprovalRequiredInterrupt`).
+- **Stopping.** `GuardBlockedError` (`403`) and `GuardUnknownError` (the reply was lost, or the other service's state is unclear) stop the job. It does not try again by itself.
 
-## 1-command MCP Relay quickstart {#mcp-relay}
+## Put a relay in front of an MCP server {#mcp-relay}
 
-To place Geometer in front of any stdio MCP server for **Claude Code**, **Cursor**, or an internal MCP host without modifying agent code:
+MCP is the way many AI tools connect to other programs. A small relay can stand in front of any MCP server that runs on your computer, for Claude Code, Cursor or your own host. You do not change the agent's code. There are two ways.
 
 1. Run `npx @geometer/init` in a project with `.mcp.json` or `.cursor/mcp.json` to preview and wrap servers automatically (see [Put Geometer in front of your MCP servers](/agents/mcp-wrap/)), or
-2. Copy the drop-in config in `geometer-sdk/examples/mcp-relay/` (`charter.json` + `mcp-relay.example.json`) so read-only tools pass, mutating tools pause for action-bound approval (`202 Held`), destructive tools block (`403`), and unknown outcomes fail closed (`hold_for_human`):
+2. Copy the drop-in config in `geometer-sdk/examples/mcp-relay/` (`charter.json` + `mcp-relay.example.json`).
+
+Then tools that only read go through, tools that change something wait for approval of that exact call (`202 Held`), tools that destroy something are blocked (`403`), and an unknown result is held for a person (`hold_for_human`).
 
 ```json
 {
@@ -136,10 +142,10 @@ To place Geometer in front of any stdio MCP server for **Claude Code**, **Cursor
 }
 ```
 
-Verify the quickstart files completely offline from a `geometer-sdk` checkout with `node examples/mcp-relay/verify-quickstart.mjs`.
+To check these example files without a network, run `node examples/mcp-relay/verify-quickstart.mjs` in a copy of `geometer-sdk`.
 
 ## Next {#next}
 
-- [v0.2.0 Packages & install reference](/agents/packages/) (All seven `@geometer/*` npm packages plus Go and Python SDKs.)
-- [Enterprise VPC deployment & Shared Customer Workspace](/agents/enterprise-vpc/) (Deploy `geo-guard` and `geo-workspace` in your VPC.)
-- [Works with](/agents/works-with/) (Framework hook coverage for `geo check`.)
+- [Packages and versions](/agents/packages/) (All seven `@geometer/*` npm packages, and the Go and Python kits.)
+- [Run it in your company’s own network](/agents/enterprise-vpc/) (Run `geo-guard` and `geo-workspace` in your own cloud account.)
+- [What Geometer works with](/agents/works-with/) (Which agent frameworks `geo check` can watch.)

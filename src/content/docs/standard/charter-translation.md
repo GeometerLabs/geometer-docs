@@ -1,39 +1,35 @@
 ---
-title: Charter Translation Guide (for AI & Teams)
-description: Canonical guide for translating between plain business language and geometer.charter/1 rules files without exposing raw schema jargon in human conversation.
+title: "From plain words to a Charter"
+description: "How to turn what a business says into a rules file, and how to explain a rules file in plain words."
 ---
 
-This is the canonical **Human ↔ Charter translation context** used by Geometer's MCP servers, the homepage sandbox AI, and developer assistants to interpret everyday workflow descriptions into valid `geometer.charter/1` documents — and translate Charter rules and Guard verdicts back into clear, human-readable English.
+People say “small refunds are fine, but ask me about the big ones”. A program needs exact rules. This page shows how to get from the first to the second, and how to say a rule in plain words again. Geometer’s own assistants use the same text when they turn your words into a [Charter](/standard/charter/).
 
-- **Canonical Apache-2.0 spec file:** [geometer-spec/charter/v1/TRANSLATION.md](https://github.com/GeometerLabs/geometer-spec/blob/main/charter/v1/TRANSLATION.md)
-- **Live plain-Markdown endpoint for AI context:** `https://demo-chat.geometer.dev/translation.md`
-- **Format reference:** [Geometer Charter (`geometer.charter/1`)](/standard/charter/)
+The text is open. The original is in [geometer-spec](https://github.com/GeometerLabs/geometer-spec/blob/main/charter/v1/TRANSLATION.md), and an AI assistant can read it from `https://demo-chat.geometer.dev/translation.md`.
 
-## Why a Translation Guide Exists
+## Why there is a shared guide {#why-a-translation-guide-exists}
 
-Business owners describe work in terms of responsibilities, dollar caps, approvals, and mistakes to avoid. Enforcement engines require strict schemas, explicit failure policies, and deterministic digests.
+A business owner talks about tasks, money limits, approvals and mistakes to avoid. The program that enforces the rules needs exact fields, and needs to know what to do when something fails. An AI assistant that reads one shared guide can go between the two.
 
-By loading one shared translation guide as AI context:
+1. **Your words become exact rules.** Each rule goes into the right field of the Charter (`geometer.charter/1`), and the file is checked against the format before anything runs.
+2. **The rules stay readable.** The assistant explains them in everyday words. It does not show you field names such as `autonomy.forbid[0]`, blocks of YAML or 64-character fingerprints (SHA-256).
 
-1. **Plain English becomes a deterministic contract** — every workflow rule lands in the exact `geometer.charter/1` field and passes schema validation before anything runs.
-2. **Machine rules stay readable for people** — the AI never leaks raw field paths (`autonomy.forbid[0]`), YAML dumps, or 64-character SHA-256 hex strings into everyday explanations.
+## Where each sentence goes in the file {#plain-english--charter-field-mapping}
 
-## Plain English → Charter Field Mapping
-
-| What a person says | Charter field | Rule |
+| What a person says | Charter field | What goes there |
 | --- | --- | --- |
-| *"Approve refunds up to $50 automatically"* | `autonomy.allow[]` | Concrete bounded work with explicit limits. |
-| *"Pause anything over $50 for a manager"* | `autonomy.require_human[]` + `owner.role` | Exact threshold or trigger and accountable human reviewer. |
-| *"Never pay twice"* or *"Never close critical alerts"* | `autonomy.forbid[]` | Hard boundaries enforced outside the AI prompt. |
+| *"Approve refunds up to $50 automatically"* | `autonomy.allow[]` | A specific task with stated limits. |
+| *"Pause anything over $50 for a manager"* | `autonomy.require_human[]` + `owner.role` | The exact amount or event, and the person who reviews it. |
+| *"Never pay twice"* or *"Never close critical alerts"* | `autonomy.forbid[]` | Limits that are enforced outside the instructions to the AI. |
 | *"If the payment API times out, do not blindly retry"* | `autonomy.on_unknown_outcome` | Must be `hold_for_human`, `reconcile_first`, `deny`, or `escalate_and_freeze`. |
-| *"Stripe holds our real payment records"* | `action.system_of_record` | Authoritative ledger used for reconciliation. |
-| *"Staff can still refund manually in Stripe"* | `coverage.exclusions[]` | Must be non-empty (honesty rule: name manual or bypassed paths). |
+| *"Stripe holds our real payment records"* | `action.system_of_record` | The records that the result is compared with. |
+| *"Staff can still refund manually in Stripe"* | `coverage.exclusions[]` | Must not be empty. Name what is done by hand or goes around the checks. |
 
-## Charter → Plain English Rules for AI Assistants
+## How an assistant explains a rule back to you {#charter--plain-english-rules-for-ai-assistants}
 
-When explaining a Charter or Guard decision to a person:
+An AI assistant follows these rules when it explains a Charter, or a decision of Guard, to a person.
 
-- **Translate field names into plain speech:** say *"what AI can handle on its own"*, *"when it pauses for a person"*, *"what is strictly off-limits"*, and *"your real record of truth"* rather than raw YAML keys.
-- **Lead Guard explanations with the outcome:** *"Allowed within your rules"*, *"Paused for human approval"*, or *"Blocked before anything happened"*.
-- **Keep code in the inspector:** keep raw YAML and SHA-256 digests in the structured preview or downloadable file rather than pasting them into chat prose.
-- **Stay strictly honest:** describe what rules are checked, what failure scenarios were tested, and what exclusions remain — never overclaim.
+- **Use plain words for field names.** Say *"what AI can handle on its own"*, *"when it pauses for a person"*, *"what is strictly off-limits"* and *"your real record of truth"*, not the names used in the file.
+- **Start with what happened.** For a Guard decision, say first: *"Allowed within your rules"*, *"Paused for human approval"*, or *"Blocked before anything happened"*.
+- **Keep code out of the chat.** The raw file and its fingerprints belong in the preview or the file you download.
+- **Do not claim too much.** Say which rules are checked, which failures were tested and what is still left out. Never say more than that.

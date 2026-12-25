@@ -1,6 +1,6 @@
 ---
 title: "Check it before it goes live"
-description: "The hand check (\"Held N of M\"), what it did not test, the go-live certificate, and the crash test for an agent you wrote."
+description: "Take a shop’s agent through its hard cases, read what was not tested, and get the go-live certificate."
 ---
 
 Before a shop goes live, you run a check on that shop's own settings. It tells you how many situations held and what was not tested.
@@ -69,7 +69,7 @@ Useful flags:
 
 Things to know:
 
-- Your agent must listen on `PORT` and take the two webhooks (see [What you can build](/agents/agent-templates/#own-agent)).
+- Your agent must listen on `PORT` and take the two webhooks (see [What you can build for a shop](/agents/agent-templates/#own-agent)).
 - The crash test needs the `geo-guard` program: `--guard-bin <path>`, or `GEO_GUARD_BIN`, or `geo-guard` on the PATH. On a Linux server that has the Guard image loaded, it takes the program from the image. Without one, it says so.
 - It takes about 35 seconds for ten situations on a laptop.
 - It runs on the client's settings as they are. It never changes them to make a situation fit.

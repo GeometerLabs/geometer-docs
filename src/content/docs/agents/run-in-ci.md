@@ -1,13 +1,13 @@
 ---
-title: "Run kept checks in CI"
-description: "Run geo ci in continuous integration with the Docker image or the installer, with GitHub Actions examples, report files and exit codes."
+title: "Run your checks on every change"
+description: "Run the checks that you kept each time your code changes, with examples for GitHub Actions."
 ---
 
 Once a problem is a kept check, `geo ci` re-runs it on every change and fails the build if the mistake returns. This guide shows the Docker image, the installer and the exit codes.
 
 ## What geo ci does {#what}
 
-In your project folder, `geo ci` it runs the project's automatic checks, then re-runs the kept checks stored under `.geometer/regressions/`. It writes a summary in plain text, and optionally a JSON report and a JUnit XML file. After the run it adds what Guard does with each action: its level now (0 or 1) and, for an action nothing watches yet, what would turn Guard on and whether it is met, missing or not known yet. That does not change the exit code.
+In your project folder, `geo ci` runs the project's automatic checks, then re-runs the kept checks stored under `.geometer/regressions/`. It writes a summary in plain text, and optionally a JSON report and a JUnit XML file. After the run it adds what Guard does with each action: its level now (0 or 1) and, for an action nothing watches yet, what would turn Guard on and whether it is met, missing or not known yet. That does not change the exit code.
 
 :::note[Commit your kept checks]
 A CI run starts from empty records. The kept checks it re-runs come from the `.geometer/regressions/` files in your repository, so commit them with your fix.

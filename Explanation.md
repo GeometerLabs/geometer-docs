@@ -1,5 +1,18 @@
 # Explanation
 
+## 25 Dec 2026: the docs look like the product sites, and start in plain words
+
+The owner found the docs mundane and hard to read. The pages were Starlight's default look with other colours: grey boxes, small text, a menu with more than a hundred links, titles such as "Trust Vault: gtv1 records and gts1 blind indexes", and first paragraphs that needed an engineer.
+
+What changed:
+
+- **Look.** The design of the product sites ("Draw the line", `docs/design.md` in the website repo): white paper or a dark page, one hue for each product in flat fields, a leaning line with a point on it, large text (18 px) in lines of about 70 characters. There are no cards, shadows or gradients. The parts are in `src/components/`, the styles in `src/styles/`.
+- **Menu.** One product at a time, in groups named after the reader's job ("Test your agent", "Put it on a server"). `src/route.ts` removes the other products from the page's data, so the page is also smaller. The product switcher and the header lead to the others. The Standard pages were in no menu before; now they are.
+- **Words.** Every page has a plain title and one sentence that says what it is for. Every section starts with plain sentences, and the text for engineers is kept, often folded under "In technical terms". Commands, tables and facts did not change, except for a few errors that we corrected: the short Charter example did not pass the checker, the list of brokers in the Markets set-up missed two, and some version numbers were old.
+- **Addresses.** No page moved. All 819 anchors from before still work: a reworded heading keeps its old id with `{#id}`. For that, the Markets pages changed from `.mdx` to `.md`.
+- **Generated pages.** The templates and selling guides come from another repository, whose headings hold folder names and plan numbers. `scripts/pull-agents.mjs` now takes the titles, the order and the first lines from `src/data/pages.json`, removes the plan numbers, and shows the words of a chat as text.
+- **A fault.** The dates of the Notes were shown as "undefined undefined NaN". They are right now.
+
 ## 27 Nov 2026 — one docs site, one path per product (owner decision 67)
 
 docs.geometer.dev now holds two products: Geometer Agents under `/agents/` and Geometer Trust under `/trust/`. The list is `src/products.json` (name, folder, one line, accent colours, sidebar groups); the landing page cards (`src/content/docs/index.mdx`), the header links and the sidebar (`src/products.mjs`, one collapsed top-level group per product, then the shared Notes) are all built from it. A third product is one entry there plus a folder `src/content/docs/<path>/` with an `index.md`; `tests/products.test.mjs` checks the entry, the folder and every sidebar page.

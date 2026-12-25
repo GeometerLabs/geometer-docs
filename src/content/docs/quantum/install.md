@@ -1,6 +1,6 @@
 ---
 title: "Install Geometer Quantum"
-description: "Install Geometer Quantum 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
+description: "One command on macOS or Linux, or a download. Check it, update it or remove it."
 ---
 
 Geometer Quantum is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-quantum` command. It works on macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows (x86_64).

@@ -1,23 +1,25 @@
 ---
-title: "Choose a model"
-description: "Plug in open-weight, proprietary, cloud enterprise, or local models with explicit consent, Keychain credential hygiene, and automatic performance tracking."
+title: "Connect an AI model"
+description: "Use a company’s hosted model, your cloud account’s model or one on your own computer. Geometer asks before it uses one."
 ---
 
-A model is optional. Without one, Geometer runs deterministic checks, Charter validation, Play Mode simulations, and Guard enforcement using zero model calls. When you do want to benchmark candidate models against a Charter (`geo bench --model`, `geo studio`), suggest candidate rules (`geo rules propose --model`), or run model-change and stability checks (`geo model-upgrade`, `geo stability`), `geo-models` supports plug-and-play adapters across open-weight aggregators, proprietary APIs, cloud enterprise endpoints, and local servers under identical consent, spend-cap, and secret-scrubbing rules.
+You do not need an AI model to use Geometer. The checks, the rules, the demo and Guard work without one.
+
+Connect a model when you want to compare models on your own rules, let a model suggest rules that you then accept or refuse, or see how your agent behaves when its model changes. You can use a model from the internet, from your company’s cloud account or on your own computer. Geometer asks before it uses a hosted model, keeps to a price limit, and takes passwords and keys out of the text first.
 
 ## What a model is used for {#uses}
 
-Geometer calls a model only when you ask for one of three explicit workflows:
+Geometer calls a model only when you ask for one of these three things.
 
-- **Live Charter benchmarking (`geo bench --model` and `geo studio`):** Run one or more models side by side against a deterministic non-AI baseline on your Charter's boundary probes, recording exact raw counts, latency, tokens, and cost into the local Automatic Model Performance Ledger (`model-benchmarks.jsonl`). See [Compare candidates & auto-benchmark models](/agents/bench-and-improve/).
-- **Suggesting rules (`geo rules propose --model`):** A model reads your tests, docs, and code and suggests candidate rules for human review. Each stays a candidate until you accept it with `geo rules review <ID> --accept`.
-- **Model-change and stability checks (`geo model-upgrade`, `geo stability`):** Compare how an agent behaves across model revisions, prompt variations, or hostile tool replies under controlled doubles.
+- **Compare models on your rules** (`geo bench --model` and `geo studio`). One or more models and a plain program without AI get the same test cases from your Charter (your rules file). Geometer records the counts, the time taken, the tokens (pieces of text that models charge for) and the cost in `model-benchmarks.jsonl`. See [Compare AI models on your own work](/agents/bench-and-improve/).
+- **Suggest rules** (`geo rules propose --model`). A model reads your tests, documents and code and suggests rules. Each one stays a suggestion until you accept it with `geo rules review <ID> --accept`.
+- **See what changes with the model** (`geo model-upgrade`, `geo stability`). See how your agent behaves with a new model version, with differently worded instructions, or when a tool sends a hostile reply. The tools are stand-ins.
 
-Listing rules, reviewing them, running `geo demo`, enforcing Guard rules, and running `geo ci` never call a model.
+Listing rules, reviewing them, running `geo demo`, enforcing Guard rules and running `geo ci` never call a model.
 
-## Plug-and-play model providers (`geo-models`) {#providers}
+## Which models you can connect {#providers}
 
-Every provider uses a short `<provider>:<model>` specification accepted by `geo bench --model`, `geo studio`, `geo rules propose --model`, `geo model-upgrade --to`, and `geo stability --model`:
+You name a model as `<provider>:<model>`, for example `anthropic:<model>`. The same form works in `geo bench --model`, `geo studio`, `geo rules propose --model`, `geo model-upgrade --to` and `geo stability --model`.
 
 | Provider | Category | Spec format | Default endpoint / protocol | Environment variables |
 | --- | --- | --- | --- | --- |
@@ -29,48 +31,65 @@ Every provider uses a short `<provider>:<model>` specification accepted by `geo 
 | **Custom OpenAI-compatible** | Custom / self-hosted | `openai:<model>@<base_url>` | Explicit `https://...` (or loopback `http://127.0.0.1:...`) | `OPENAI_API_KEY`, `GEO_MODEL_API_KEY` |
 | **AWS Bedrock** | Cloud enterprise | `bedrock:<model>@<region>` | `https://bedrock-runtime.<region>.amazonaws.com` (native Converse API) | `AWS_BEARER_TOKEN_BEDROCK` **or** IAM SigV4 (`AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` [+ `AWS_SESSION_TOKEN`]), `AWS_REGION` |
 | **GCP Vertex AI** | Cloud enterprise | `vertex:<model>@<project>/<location>` | `https://<location>-aiplatform.googleapis.com/v1/projects/<project>/locations/<location>/endpoints/openapi` | `GOOGLE_VERTEX_ACCESS_TOKEN` (or `VERTEX_ACCESS_TOKEN`), `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` |
-| **Ollama** | Local loopback | `ollama:<model>` | `http://127.0.0.1:11434` (local HTTP, zero API key) | None |
+| **Ollama** | Local loopback | `ollama:<model>` | `http://127.0.0.1:11434` (local HTTP, no API key) | None |
 | **vLLM** | Local loopback | `vllm:<model>` (or `@<base_url>`) | `http://127.0.0.1:8000/v1` (local OpenAI-compatible HTTP) | Optional `VLLM_API_KEY` |
 | **LM Studio** | Local loopback | `lmstudio:<model>` (or `@<base_url>`) | `http://127.0.0.1:1234/v1` (local OpenAI-compatible HTTP) | Optional `LMSTUDIO_API_KEY` |
 
-- **AWS Bedrock authentication:** `bedrock:<model>@<region>` natively supports both Bedrock API Keys (`AWS_BEARER_TOKEN_BEDROCK`) and pure-Rust AWS IAM Signature Version 4 (`AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY`, with optional `AWS_SESSION_TOKEN`). If `@<region>` is omitted, Geometer reads `AWS_REGION` / `AWS_DEFAULT_REGION` (defaulting to `us-east-1`).
-- **GCP Vertex AI defaults:** Pass `vertex:<model>@<project>/<location>` (for example `vertex:google/gemini-2.5-flash@my-proj/us-central1`) or omit `@<project>/<location>` when `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` (default `us-central1`) are exported.
-- **Custom endpoint override:** OpenRouter, DeepInfra, Anthropic, Gemini, GPT, Bedrock, Vertex, vLLM, and LM Studio specs also accept an explicit `@https://...` (or loopback `@http://127.0.0.1:...`) URL suffix for corporate gateways and private proxies.
-- **Deterministic stand-in (`scripted`):** For offline CI and replayable fixtures, `scripted` (with `--model-script`) answers deterministically with zero network calls.
+<details>
+<summary>In technical terms</summary>
 
-## Inspect providers and ledger stats (`geo model providers` & `geo model stats`) {#inspect}
+- **Where the adapters live:** `geo-models`.
+- **AWS Bedrock sign-in:** `bedrock:<model>@<region>` accepts both Bedrock API keys (`AWS_BEARER_TOKEN_BEDROCK`) and AWS IAM Signature Version 4 in pure Rust (`AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY`, with optional `AWS_SESSION_TOKEN`). If `@<region>` is left out, Geometer reads `AWS_REGION` / `AWS_DEFAULT_REGION` (default `us-east-1`).
+- **GCP Vertex AI defaults:** Pass `vertex:<model>@<project>/<location>` (for example `vertex:google/gemini-2.5-flash@my-proj/us-central1`), or leave out `@<project>/<location>` when `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` (default `us-central1`) are exported.
+- **Your own address:** OpenRouter, DeepInfra, Anthropic, Gemini, GPT, Bedrock, Vertex, vLLM and LM Studio specs also accept an explicit `@https://...` (or loopback `@http://127.0.0.1:...`) URL suffix, for company gateways and private proxies.
+- **Stand-in without a model (`scripted`):** For offline CI and replayable fixtures, `scripted` (with `--model-script`) gives fixed answers and makes no network calls.
 
-Check every built-in provider's local credential and consent readiness — without ever printing secret values:
+</details>
+
+## See what is set up and how each model did {#inspect}
+
+This shows, for each provider, whether a key is found and whether you have agreed to use it. It never prints a key.
 
 ```sh
 geo model providers
 geo model providers --json
 ```
 
-Inspect aggregated raw counts, latency, and observed USD cost per confirmed completion recorded across `geo demo`, `geo bench`, and `geo studio`:
+This shows the totals from `geo demo`, `geo bench` and `geo studio`: the counts, the time taken and the cost in US dollars for each finished job.
 
 ```sh
 geo model stats
 geo model stats --json
 ```
 
-## Explicit consent & Keychain hygiene {#hygiene}
+## Your consent and your keys {#hygiene}
 
-Every hosted adapter enforces strict outbound privacy and credential boundaries before opening a socket:
+A model that runs on somebody else's computer is used only after you say yes. Your key to that service is kept in a locked place on your computer. You can take both back at any time.
 
-- **Explicit hosted consent:** Any non-loopback host is refused until you explicitly authorize that host for the relevant scope (`proposals` or `check`). Grant consent persistently via `geo model use` or [Geometer Studio](/agents/quickstart/#geometer-studio) (stored in `<GEO_HOME>/model-consent.json`), per command with `--allow-hosted-model`, or in CI with `GEO_MODEL_CONSENT=proposals,check`. Local loopback servers (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` / `localhost`) require no hosted consent.
-- **Encrypted / private local key storage:** API keys saved through `geo model use` or Geometer Studio are stored in the **macOS login Keychain** (service `dev.geometer.model`, account `<provider-host>`) on macOS, or in a **`0600` private file** under `<GEO_HOME>/model-keys/<host>` on Linux (or when `GEO_MODEL_KEY_STORE=file` is set). Keys are never saved into settings files, never accepted as raw CLI arguments, and never echoed back over HTTP by `geo studio`.
-- **Credential resolution order:** Explicit `--key-env` / `--model-api-key-env` override → provider-native environment variable (such as `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `AWS_BEARER_TOKEN_BEDROCK`) → `GEO_MODEL_API_KEY` → Keychain / `0600` stored file.
-- **Secret scrubbing & transport bounds:** Keys are read only to construct request authorization headers and are scrubbed from error strings, logs, tapes, and reports. Plain `http://` off loopback is unconditionally refused, and Ollama `:cloud` / `-cloud` models (or models reporting a `remote_host` / `remote_model`) are always refused.
-- **Revoke anytime:** Remove stored consent and delete any stored key for a provider host with:
+- **Say yes once or each time.** Save it with `geo model use` or [Geometer Studio](/agents/quickstart/#geometer-studio), give `--allow-hosted-model` for one command, or set `GEO_MODEL_CONSENT=proposals,check` in CI. The yes is for one provider address and one use: `proposals` (suggesting rules) or `check`. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:` on `127.0.0.1` or `localhost`) need none.
+- **Where the key is kept.** On a Mac, in the login Keychain. On Linux, in a file that only you can read. Keys are never written into settings files, never accepted as a plain command argument, and never sent back by `geo studio`.
+
+<details>
+<summary>In technical terms</summary>
+
+Every hosted adapter enforces outbound privacy and credential boundaries before it opens a connection.
+
+- **Explicit hosted consent:** Any non-loopback host is refused until you authorize that host for the scope (`proposals` or `check`). Persistent consent is stored in `<GEO_HOME>/model-consent.json`.
+- **Key storage:** API keys saved through `geo model use` or Geometer Studio are stored in the **macOS login Keychain** (service `dev.geometer.model`, account `<provider-host>`) on macOS, or in a **`0600` private file** under `<GEO_HOME>/model-keys/<host>` on Linux (or when `GEO_MODEL_KEY_STORE=file` is set).
+- **Which key is used, in order:** the `--key-env` / `--model-api-key-env` override, then the provider's own environment variable (such as `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `AWS_BEARER_TOKEN_BEDROCK`), then `GEO_MODEL_API_KEY`, then the Keychain or `0600` file.
+- **Keys and connections:** Keys are read only to build request authorization headers and are removed from error messages, logs, tapes and reports. Plain `http://` to any other computer is always refused, and Ollama `:cloud` / `-cloud` models (or models that report a `remote_host` / `remote_model`) are always refused.
+
+</details>
+
+To remove your saved consent and delete the stored key for a provider address, run:
 
 ```sh
 geo model forget api.anthropic.com --key
 ```
 
-## Default saved choices (`geo model status` & `geo model use`) {#choices}
+## Your default choice {#choices}
 
-Run `geo model status` to inspect your default model setting for `proposals` and `check`. Set defaults with `geo model use`:
+`geo model status` shows which model is used by default for suggesting rules (`proposals`) and for checks (`check`). `geo model use` sets it.
 
 **Saved default choices and what leaves your computer**
 
@@ -81,12 +100,12 @@ Run `geo model status` to inspect your default model setting for `proposals` and
 | **Your own API**, `api` | At the hosted provider or OpenAI-compatible endpoint you name | Excerpts of your code or Charter/agent probes go to that endpoint under your provider agreement after explicit consent. |
 | **Geometer models (paid)**, `geometer` | Not available yet | Not applicable in this release. `geo model use geometer` is unavailable until a gateway URL is configured. |
 
-## The free local model (`ollama:`) {#local}
+## The free model on your own computer {#local}
 
-Run `geo model setup-local` and follow the progress. Geometer:
+The free model runs through Ollama, a program that runs models on your own computer. Run `geo model setup-local` and follow the progress. Geometer:
 
 1. Looks for your own Ollama: a server already answering at `127.0.0.1:11434`, or an installed Ollama binary. If it finds the binary, it starts it privately on your computer and stops it afterwards.
-2. If you have no Ollama, it can download the pinned official release into its own records folder and checks the download against a pinned digest before unpacking it.
+2. If you have no Ollama, it can download the pinned official release into its own records folder and checks the download against a fixed digest (a fingerprint) before unpacking it.
 3. Checks that you have enough disk (the model's size plus 10 GB) and memory (8 GB for `qwen3:8b`). If you are short, it explains the gap plainly and suggests a hosted provider instead.
 4. Downloads `qwen3:8b` with progress. You can stop at any time and resume later.
 
@@ -102,11 +121,11 @@ geo model status
 Using an Ollama that is already installed has been tested on a Mac. Downloading Ollama and the model on a computer that lacks them has so far been run only against a stand-in release, never for real. If it fails, install Ollama yourself and choose the free local model again.
 :::
 
-By default Geometer talks to Ollama only on loopback (`http://127.0.0.1:11434`). Commands that take `--model-endpoint` accept another loopback address; a non-local address requires `--allow-remote-endpoint`, which is an explicit decision.
+By default Geometer talks to Ollama only on your own computer (`http://127.0.0.1:11434`). Commands that take `--model-endpoint` accept another address on the same computer. An address on another computer needs `--allow-remote-endpoint`, so you decide that on purpose.
 
-## Configuring hosted API keys and prices {#api}
+## Save a hosted model, its key and its price {#api}
 
-For saved `geo model use api` defaults (or custom OpenAI-compatible gateways):
+This saves a hosted model as your default. It also works for any gateway that accepts OpenAI-style requests.
 
 ```sh
 export GEO_MODEL_API_KEY=...        # never paste keys directly into command arguments
@@ -117,18 +136,18 @@ geo model use api --scope proposals --model <model name> \
 
 Use `--key-stdin` to pass a key over standard input instead of an environment variable. `--yes-send-code` records non-interactive consent for that scope and host.
 
-To bound spend in US dollars and record exact USD cost in `model-benchmarks.jsonl`, register a model's input and output token prices (USD per million tokens) with `geo model price` (or in Geometer Studio):
+To set a money limit and record exact costs, tell Geometer the model's price. Give the price of input and output tokens in US dollars per million tokens, with `geo model price` or in Geometer Studio.
 
 ```sh
 geo model price openrouter.ai meta-llama/llama-3.3-70b-instruct \
   --input-usd-per-mtok 0.23 --output-usd-per-mtok 0.40
 ```
 
-When a hosted model has no configured price, Geometer bounds calls by token ceiling (`--limit-tokens` / `max_total_tokens`) and honestly reports `cost_unknown: true` instead of displaying `$0`.
+If a hosted model has no price set, Geometer limits it by number of tokens (`--limit-tokens` / `max_total_tokens`). It then reports `cost_unknown: true` and does not show `$0`.
 
 ## Setting a model from the environment {#env}
 
-For scripts and CI, environment variables override saved `geo model use` defaults:
+Scripts and CI can choose the model with environment variables. These win over what you saved with `geo model use`.
 
 **Environment variables for models**
 
@@ -142,11 +161,11 @@ For scripts and CI, environment variables override saved `geo model use` default
 | `GEO_MODEL_CONSENT` | Comma-separated scopes (`proposals,check`) granting non-interactive hosted consent in CI |
 | `GEO_MODEL_KEY_STORE` | Set to `file` on macOS to use `0600` files instead of the login Keychain (for headless hosts) |
 
-Explicit command flags such as `--model`, `--to`, and `--allow-hosted-model` always win over environment settings.
+Options on the command itself, such as `--model`, `--to` and `--allow-hosted-model`, always win over environment variables.
 
 ## Next {#next}
 
-- [Compare candidates & auto-benchmark models](/agents/bench-and-improve/) (`geo bench --model`, `model-benchmarks.jsonl`, `geo review export`, and `geo improve`.)
-- [Local Geometer Studio](/agents/quickstart/#geometer-studio) (Manage provider keys, consent, and live model comparisons visually on `127.0.0.1`.)
+- [Compare AI models on your own work](/agents/bench-and-improve/) (`geo bench --model`, `model-benchmarks.jsonl`, `geo review export`, and `geo improve`.)
+- [Local Geometer Studio](/agents/quickstart/#geometer-studio) (Manage keys, consent and live comparisons in a page on `127.0.0.1`.)
 - [Privacy and security](/agents/privacy/) (What uses the network and what does not.)
 - [Check your agent](/agents/check-your-agent/) (Model-change and stability checks.)

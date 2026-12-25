@@ -1,6 +1,6 @@
 ---
-title: "The agent checklist"
-description: "Ten things a well-built agent enforces, why each matters, how builders usually get it, and how Geometer checks it and reports it."
+title: "Ten things to check in an agent"
+description: "What a well-built agent holds to, why each point matters, and how Geometer checks it."
 ---
 
 A checklist of what a well-built agent enforces. Geometer checks exactly these ten things and tells you, for each, whether it was checked and what it found.

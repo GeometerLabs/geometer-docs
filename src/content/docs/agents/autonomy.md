@@ -1,6 +1,6 @@
 ---
-title: "What Guard does for each tool"
-description: "How to read what Guard does with each action of your agent, in plain words, with geo status."
+title: "What each tool may do now"
+description: "One command shows, in plain words, which actions go through, which wait for a person and which are stopped."
 ---
 
 For each action that changes something, such as a refund, Geometer says whether Guard watches it or stops calls, in a sentence. The limits themselves are the ones you set with geo guard.
@@ -19,18 +19,18 @@ For each action that changes something, such as a refund, Geometer says whether 
 For an action at level 0, `geo status` also lists what turns Guard on (Guard watching that action) and whether that is met, missing or not known yet. Unknown is never counted as met.
 
 :::note[Earlier versions]
-they showed five levels (ask every time, ask above a limit, act and be checked afterwards, act alone within limits). Those were retired on 11 November 2026, because nothing in Geometer could raise a level; the map only ever reached level 0 or 1. The Guard settings they described are unchanged and are below.
+Earlier versions showed five levels (ask every time, ask above a limit, act and be checked afterwards, act alone within limits). Those were retired on 11 November 2026, because nothing in Geometer could raise a level; the map only ever reached level 0 or 1. The Guard settings they described are unchanged and are below.
 :::
 
 ## The limits you set {#limits}
 
 Guard's own settings are the ones that decide what happens to a call, and you set them with `geo guard`:
 
-- **Approvals.** Guard can hold every call for a person to approve, or hold only calls above an amount. See [Approve held calls](/agents/approve-held-calls/).
+- **Approvals.** Guard can hold every call for a person to approve, or hold only calls above an amount. See [Approve or refuse a waiting action](/agents/approve-held-calls/).
 - **Spend limits.** Guard can stop calls above a limit. It does this for a whole tool at once (`geo guard promote --confirm-production`), so it covers every agent that calls that tool through Guard, and the project's own rules still apply on top. A limit can only be set on an operation that has an amount field.
 - **Exceptions.** An approver can let calls that match skip one rule for a short time (`geo guard exception-grant`).
 
-`geo status` does not show these limits; read and change them with `geo guard` (see [Guard](/agents/guard/)).
+`geo status` does not show these limits; read and change them with `geo guard` (see [Guard, the check before an action](/agents/guard/)).
 
 ## Who decides {#decisions}
 
@@ -40,5 +40,5 @@ In `--json`, each action has `level.current` (0 or 1), `level.enforced`, a `guar
 
 ## Next {#next}
 
-- [Guard](/agents/guard/) (What watches and stops calls.)
-- [Approve held calls](/agents/approve-held-calls/) (Approvals and exceptions.)
+- [Guard, the check before an action](/agents/guard/) (What watches and stops calls.)
+- [Approve or refuse a waiting action](/agents/approve-held-calls/) (Approvals and exceptions.)

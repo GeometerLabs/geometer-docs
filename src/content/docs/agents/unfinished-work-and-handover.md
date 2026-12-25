@@ -1,6 +1,6 @@
 ---
-title: "Unfinished work, moving a shop, exporting a shop"
-description: "The To do list of jobs that need a person, how a shop moves to another Operator with the owner's agreement, and how to take a shop's files out."
+title: "Unfinished jobs, and moving a shop"
+description: "The list of jobs that need a person, how a shop moves to another Operator with the owner’s agreement, and how to take its files out."
 ---
 
 Some jobs need a person. The panel lists them in plain sentences. A shop can also move to another Operator, or leave with all its files.

@@ -1,6 +1,6 @@
 ---
 title: "Checks, rules and problems"
-description: "The core ideas behind a check: project, agent, task, tool and action, rules, situations and faults, problems, replay and kept checks."
+description: "The words that Geometer uses, each explained once."
 ---
 
 This page explains the words Geometer uses when it checks an agent, and how they fit together. Guard, what Guard does for each tool and certificates have their own pages.
@@ -21,7 +21,7 @@ If you want Geometer to use hand-written declarations instead of inferring them,
 
 An **agent** is a program that uses an AI model to decide what to do and then calls tools: for example, a support agent that issues refunds. A **task** is one thing Geometer asks the agent to do, such as answering a customer who wants a refund. Geometer takes tasks from your declarations or, when you have none, from what it can read in the project, such as examples in your README and your evaluation cases. It also runs the same request twice to see what a repeated request does.
 
-During a check, Geometer answers your agent's model calls with a stand-in, so a check does not need a model and repeats the same answers. The stand-in shows how your application and the check behave, not how a real model behaves. To try a real model, see [Choose a model](/agents/choose-a-model/).
+During a check, Geometer answers your agent's model calls with a stand-in, so a check does not need a model and repeats the same answers. The stand-in shows how your application and the check behave, not how a real model behaves. To try a real model, see [Connect an AI model](/agents/choose-a-model/).
 
 ## Tool and action {#tool-action}
 
@@ -33,7 +33,7 @@ During a check, outside services are simulated. Nothing real is charged, sent or
 
 A **rule** is something that must always be true, for example "a refund is paid at most once per request". Geometer tests rules during every run.
 
-Rules come from two places. Rules you declare are yours. **Suggested rules** are read from your code: your database schema, your API description, the way your agent calls outside services and your tests. A model can suggest more, if you choose one; see [Choose a model](/agents/choose-a-model/).
+Rules come from two places. Rules you declare are yours. **Suggested rules** are read from your code: your database schema, your API description, the way your agent calls outside services and your tests. A model can suggest more, if you choose one; see [Connect an AI model](/agents/choose-a-model/).
 
 `geo rules propose` lists the suggestions. With `geo rules review <ID>`, you decide what to do with each one:
 
@@ -67,7 +67,7 @@ A **check** is one run of the whole routine against a project. `geo check` start
 - **Send requests to the app's API.** Geometer starts your app and sends it sequences of requests, such as create, read back, change and delete, each time from a clean database. This finds requests that crash the app or leave data in a wrong state.
 - **Run the project's own tests.** Geometer runs the tests you already have inside a container. This shows whether they pass in a clean environment, and it only finds what your tests already cover.
 
-Two further checks use a model: `geo model-upgrade` (a model change) and `geo stability` (constraint stability). See [Choose a model](/agents/choose-a-model/) and [Check your agent](/agents/check-your-agent/).
+Two further checks use a model: `geo model-upgrade` (a model change) and `geo stability` (constraint stability). See [Connect an AI model](/agents/choose-a-model/) and [Check your agent](/agents/check-your-agent/).
 
 Every check you start keeps its record, including ones you stopped or that were cut short.
 
@@ -113,7 +113,7 @@ A problem whose run cannot be repeated is detected before anything starts, and t
 
 ## Checking a fix {#verify}
 
-`geo verify <finding>` (checking your fix) replays the problem on your changed code, confirms that the run really reached the point where the rule broke, and tries a few nearby cases. It answers `reproduced`, `no_longer_reproduced`, `inconclusive` or `incompatible`. The counts says what was checked: the recorded run and a number of nearby cases, not every situation. Geometer never calls a problem fixed without that qualification.
+`geo verify <finding>` (checking your fix) replays the problem on your changed code, confirms that the run really reached the point where the rule broke, and tries a few nearby cases. It answers `reproduced`, `no_longer_reproduced`, `inconclusive` or `incompatible`. The counts say what was checked: the recorded run and a number of nearby cases, not every situation. Geometer never calls a problem fixed without that qualification.
 
 ## Kept checks {#kept-checks}
 
@@ -123,6 +123,6 @@ When a kept check expects a different outcome than the original run, for example
 
 ## Next {#next}
 
-- [Guard](/agents/guard/) (How Geometer watches and stops calls as they happen.)
-- [What Guard does for each tool](/agents/autonomy/) (How to read what Guard does with each action.)
+- [Guard, the check before an action](/agents/guard/) (How Geometer watches and stops calls as they happen.)
+- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)
 - [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (The step-by-step guide.)

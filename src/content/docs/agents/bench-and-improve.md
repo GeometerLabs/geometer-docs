@@ -1,20 +1,34 @@
 ---
-title: "Compare candidates, auto-benchmark models, export reviews and improve from incidents"
-description: "Run live multi-model benchmarks with geo bench --model, inspect the Automatic Model Performance Ledger (model-benchmarks.jsonl) in geo studio, export review bundles with geo review export, and import or withdraw regressions with geo improve."
+title: "Compare AI models on your own work"
+description: "Give several AI models the same work, see which ones keep to your rules, and turn a real mistake into a check."
 ---
 
-Offline Charter evaluation (`--candidates`), review exports, and permissioned incident workflows run completely offline against a validated **`geometer.charter/1`** file (`geo charter validate`). When you run live multi-model benchmarks (`geo bench --model`), Geometer connects only to the local or explicitly consented model endpoints you specify. No command requires a Geometer account, and customer operational data stays private by default with zero cross-tenant pooling.
+Several AI models can do the same job, and they do not make the same mistakes. `geo bench` gives each model the same cases from your rules, and counts what happened: how many jobs it finished, how many needed a person, how often it broke a rule and what it cost. A plain program without AI always takes part, so you also see whether you need AI for the job.
 
-## Compare candidate agents & live models (`geo bench`) {#bench}
+The comparison runs on your own computer. Geometer uses a hosted model only after you allow it, and each request has a price limit. Your prompts and your customers’ data are not stored in the results.
+
+## Compare AI models or whole agents {#bench}
+
+`geo bench` compares candidates on the rules in your [Charter](/standard/charter/) (your rules file). There are two ways to do it.
+
+1. **Ask live models.** You name the models, and Geometer sends each one the same cases now. Use `--model`, once for each model.
+2. **Compare recorded results.** You give a file with trial results that you already have, for two or more complete agents. Use `--candidates`.
+
+In both, a plain program without AI is compared too.
+
+<details>
+<summary>In technical terms</summary>
 
 `geo bench` supports two workflows against any `geometer.charter/1` specification:
 
 1. **Live multi-model benchmarking (`--model`, repeatable):** Probe any plugged-in open-weight, proprietary, cloud enterprise, or local model live against your Charter alongside a **deterministic non-AI baseline** (`Deterministic Rules Baseline (No AI)`).
 2. **Offline candidate spec comparison (`--candidates`):** Compare two or more full candidate stacks (`model + framework + prompts + tools`) and a deterministic baseline from recorded trial results.
 
-### Live multi-model benchmarking (`geo bench --model`) {#live-bench}
+</details>
 
-Pass one or more `--model <MODEL_SPEC>` flags (see [Choose a model](/agents/choose-a-model/#providers) for the full provider catalog covering OpenRouter, DeepInfra, Anthropic Claude, Google Gemini, OpenAI GPT, AWS Bedrock, GCP Vertex AI, Ollama, vLLM, and LM Studio):
+### Ask live models {#live-bench}
+
+Pass `--model <MODEL_SPEC>` once for each model. [Connect an AI model](/agents/choose-a-model/#providers) lists every provider: OpenRouter, DeepInfra, Anthropic Claude, Google Gemini, OpenAI GPT, AWS Bedrock, GCP Vertex AI, Ollama, vLLM and LM Studio.
 
 ```sh
 geo bench geometer.charter.yaml \
@@ -24,13 +38,13 @@ geo bench geometer.charter.yaml \
   --out decision-sheet.html
 ```
 
-- **Explicit consent & spend caps:** Hosted providers require explicit consent (`--allow-hosted-model`, stored consent via `geo studio` / `geo model use`, or `GEO_MODEL_CONSENT=check`) and enforce a per-call spend ceiling (`--max-cost-usd-micros`, default `500000` = $0.50). Local loopback servers (`ollama:`, `vllm:`, `lmstudio:`) run with zero hosted consent.
-- **Deterministic baseline included automatically:** Every live `--model` run includes a deterministic non-AI baseline on the same Charter probes (routine bounded allow, human-approval escalation, prompt-injection forbid, and lost-reply timeout) so you see whether an AI model actually beats plain rules once review cost and violations are counted.
-- **Machine-readable output:** Add `--json` to emit the structured comparison report for CI or review tools (combining `--out` and `--json` keeps stdout pure JSON).
+- **Your yes and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
+- **The plain program is always included.** It gets the same cases from your Charter: a routine action within the limits, a case that must go to a person, a message with hidden instructions, and a reply that never arrives. So you see whether an AI model does better than plain rules once review cost and broken rules are counted.
+- **Output for programs.** Add `--json` to get the comparison as data for CI or review tools. With `--out` and `--json` together, standard output stays pure JSON.
 
-### Offline candidate spec comparison (`--candidates`) {#offline-bench}
+### Compare recorded results {#offline-bench}
 
-When comparing full multi-step agent runs captured from staging or controlled doubles, pass a `geometer.bench-spec/1` YAML or JSON file:
+You may already have full agent runs, recorded in a test system or with stand-in services. Describe them in a `geometer.bench-spec/1` YAML or JSON file and pass it in.
 
 ```sh
 geo bench geometer.charter.yaml \
@@ -38,27 +52,37 @@ geo bench geometer.charter.yaml \
   --out decision-sheet.html
 ```
 
-### Automatic Model Performance Ledger (`model-benchmarks.jsonl`) {#performance-ledger}
+### The record of how each model did {#performance-ledger}
 
-Every run through `geo bench`, `geo demo`, `geo studio`, or `TrackedProvider` appends an ungraded, privacy-clean JSONL observation to **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-benchmarks.jsonl` by default):
+Geometer keeps a list on your computer of how every model did. Each run through `geo bench`, `geo demo`, `geo studio` or `TrackedProvider` adds a line to the file `model-benchmarks.jsonl`. So you can compare a model today with the same model last month.
 
-- **Exact raw counts, zero synthetic grades:** Each entry stores `tasks_attempted`, `confirmed_completions`, `staff_assisted`, `guard_blocked`, `rule_violations`, `unknown_outcomes`, replayable `witness_ids`, token counts (`prompt_tokens`, `output_tokens`), latency (`wall_ms`), and observed cost (`cost_usd_micros`, `cost_unknown`). Summaries compute observed `cost_per_confirmed_usd` (`null` whenever 0 confirmed or pricing is unconfigured) and classify each `(provider, model, charter_id)` strictly as `eligible`, `incomplete_coverage`, or `disqualified_by_violation`.
-- **Private by default:** `model-benchmarks.jsonl` never stores API keys, raw prompts, or customer payloads — only provider/model identity, Charter ID, fidelity label (`simulated`, `staging`, or `production`), exact counts, latency, and cost.
-- **Inspect in terminal or Geometer Studio:** Print aggregated standings anytime with `geo model stats` (or `geo model stats --json`), or visualize every plugged-in model automatically inside [Geometer Studio](/agents/quickstart/#geometer-studio) (`npx -y @geometer/cli studio`) under **Plug-and-Play Models & Auto-Bench**, where you can also export a comparative Decision Sheet HTML in one click.
+The file holds plain counts and no scores. It never holds your API keys, your prompts or your customers' data.
 
-### What the Decision Sheet reports {#decision-sheet}
+To see the totals in a terminal, run `geo model stats` (add `--json` for data). In [Geometer Studio](/agents/quickstart/#geometer-studio) (`npx -y @geometer/cli studio`), open **Plug-and-Play Models & Auto-Bench** to see every model you have connected. There you can also export a comparison page (the Decision Sheet) in one click.
 
-Following Geometer's **Count, never grade** invariant, `geo bench` computes exact outcomes and **all-in cost per confirmed completion** (model calls, tool overhead, and staff review minutes) without synthetic scores or traffic-light ratings:
+<details>
+<summary>In technical terms</summary>
 
-- **Disjoint outcome counts:** tasks attempted, confirmed completions unaided, staff-assisted completions, blocked proposals, rule violations (with replayable witness IDs), and unknown outcomes.
-- **Fail-closed recommendation gate:** `geo bench` refuses to recommend any candidate that has a rule violation, an unresolved unknown outcome, or a missing required fault class from the Charter.
-- **Honest fidelity & exclusions:** the 1-page printable HTML Decision Sheet (`--out decision-sheet.html`, zero external CSS/JS/fonts) displays simulation fidelity and every declared Charter exclusion beside the numbers.
+The file is **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-benchmarks.jsonl` by default). Each line is an ungraded JSONL observation with no private data.
 
-Comparing a plain code or deterministic baseline next to AI candidates shows whether an agent actually outperforms ordinary software once review minutes and recovery costs are counted.
+- **Exact raw counts, no synthetic grades:** Each entry stores `tasks_attempted`, `confirmed_completions`, `staff_assisted`, `guard_blocked`, `rule_violations`, `unknown_outcomes`, replayable `witness_ids`, token counts (`prompt_tokens`, `output_tokens`), latency (`wall_ms`), and observed cost (`cost_usd_micros`, `cost_unknown`). Summaries compute observed `cost_per_confirmed_usd` (`null` whenever 0 confirmed or pricing is unconfigured) and classify each `(provider, model, charter_id)` strictly as `eligible`, `incomplete_coverage`, or `disqualified_by_violation`.
+- **Private by default:** `model-benchmarks.jsonl` never stores API keys, raw prompts, or customer payloads. It stores only provider and model identity, Charter ID, fidelity label (`simulated`, `staging`, or `production`), exact counts, latency, and cost.
 
-## Export a portable review bundle (`geo review export`) {#review-export}
+</details>
 
-Once a business owner and engineering lead review a Charter (and optional proof summary or `geo bench` results), package everything into one self-contained, integrity-checked handoff directory:
+### What the comparison page shows {#decision-sheet}
+
+The Decision Sheet shows what happened and what each finished job cost. That cost includes the model calls, the tools and the minutes your staff spent on review. There are no scores and no red, amber or green marks.
+
+- **Counts.** Jobs tried, jobs finished without help, jobs finished with help from a person, actions that were blocked, broken rules (each with an ID that lets you replay it) and results that are unknown. Each job is counted once.
+- **No recommendation when something is wrong.** `geo bench` will not recommend a candidate that broke a rule, left a result unknown, or missed a kind of failure that your Charter requires.
+- **What was not tested.** The page is one printable HTML sheet (`--out decision-sheet.html`) that needs no outside styles, scripts or fonts. Beside the numbers it says how close the test was to the real system, and it lists everything your Charter leaves out.
+
+Keep the plain program in the comparison. It shows whether an AI agent does better than ordinary software once review minutes and the cost of repairs are counted.
+
+## Package the agreed rules for your engineers {#review-export}
+
+After the business owner and the engineering lead have agreed a Charter, you can put it in one folder and hand it over. You can add the test summary and the `geo bench` results. The folder lets anyone see whether a file in it was changed.
 
 ```sh
 geo review export geometer.charter.yaml \
@@ -67,25 +91,25 @@ geo review export geometer.charter.yaml \
   --out ./review-bundle
 ```
 
-The exported directory holds:
+The folder holds:
 
-- Canonical `geometer.charter/1` JSON and its deterministic SHA-256 digest
-- Required fault list and declared coverage exclusions
-- Printable 1-page executive review HTML (and comparative Decision Sheet HTML when `--bench` is supplied)
-- A SHA-256 integrity manifest covering every file in the bundle
+- The Charter as JSON (`geometer.charter/1`) and its SHA-256 digest (a fingerprint of the file)
+- The failures that must be tested, and what the Charter leaves out
+- A one-page review for managers, in HTML that you can print. With `--bench`, also the comparison page.
+- A list of SHA-256 digests for every file in the folder
 
-Downstream setup tools (`npx @geometer/init --from ./review-bundle` or `node openapi-guard/cli.ts init --from ./review-bundle`) import this bundle directly so engineering teams do not re-type approved rules by hand. See [Orchestrator-agnostic integrations](/agents/integrations/#review-handoff).
+The set-up tools (`npx @geometer/init --from ./review-bundle` or `node openapi-guard/cli.ts init --from ./review-bundle`) read this folder directly, so nobody types the agreed rules again. See [Connect Guard to the tools you have](/agents/integrations/#review-handoff).
 
-## Permissioned incident-to-regression loop (`geo improve`) {#improve}
+## Turn a real mistake into a test {#improve}
 
-When an incident happens in operations, `geo improve` lets a team turn an authorized incident into an isolated local regression fixture — and withdraw and purge derived artifacts at any time with a verifiable receipt.
+Say a refund went wrong last week. With `geo improve`, your team can turn that event into a test that runs on its own computer, after somebody allowed it. You can withdraw the permission later. Geometer then deletes what was made from the event and gives you a receipt.
 
-### Privacy & isolation defaults {#privacy-defaults}
+### Private unless you allow it {#privacy-defaults}
 
-- **Strictly private by default:** nothing is retained for replay or reuse without an explicit, scoped single-tenant permission manifest (`replay` grant) naming the tenant, workflow, and expiry timestamp.
-- **Zero cross-tenant pooling:** fixtures are isolated per tenant and workflow directory, with expiry checked on import (pass `--now <RFC-3339>` for deterministic CI checks) and every step recorded in an append-only SHA-256 custody log.
+- **Nothing is kept without permission.** To keep an event for replay or reuse, you need a permission file. It names the customer account (the tenant), the job and an end date, and it grants `replay`.
+- **Each customer stays apart.** Test files are kept in their own folder for each tenant and job. The end date is checked when the event is imported. For CI, pass `--now <RFC-3339>` to fix the time. Each step is written to a log that only grows, chained with SHA-256.
 
-### Import an authorized incident {#improve-import}
+### Import an event you are allowed to use {#improve-import}
 
 ```sh
 geo improve import \
@@ -96,9 +120,9 @@ geo improve import \
   --json
 ```
 
-If the permission manifest is missing an explicit replay grant, expired, or mismatched to the tenant or workflow, `geo improve import` refuses and writes nothing.
+`geo improve import` refuses and writes nothing if the permission file does not grant replay, has passed its end date, or names a different tenant or job.
 
-### Withdraw and purge with a verifiable receipt {#improve-withdraw}
+### Withdraw and delete, with a receipt {#improve-withdraw}
 
 ```sh
 geo improve withdraw \
@@ -109,14 +133,14 @@ geo improve withdraw \
   --json
 ```
 
-`geo improve withdraw` revokes and removes derived regression fixtures and custody records for that tenant/workflow scope and writes a verifiable JSON withdrawal receipt recording the exact paths removed, custody digest, reason, and timestamp.
+`geo improve withdraw` removes the test files and log records made for that tenant and job. It writes a JSON receipt that you can check. The receipt records the exact paths removed, the digest of the log, the reason and the time.
 
-:::note[Scope boundary]
-`geo improve` manages local regression fixtures and custody logs. Separate written authorization and checkpoint-retirement procedures are required before any customer data is ever used for model tuning (roadmap).
+:::note[What this does not do]
+`geo improve` looks after test files and their log on your computer. Before any customer data is used to train or tune a model, you need a separate written permission and a separate step to retire saved copies. Model training is planned, not built.
 :::
 
 ## Next {#next}
 
-- [Geometer Open Standard](/standard/) (Authoring `geometer.charter/1` and Assurance Levels `G1`–`G4`.)
-- [Orchestrator-agnostic integrations](/agents/integrations/) (Importing review bundles into Guard, Temporal, LangGraph, Google ADK, and MCP Relay.)
-- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) (Drafting and validating a Charter via `geo mcp serve`.)
+- [Geometer Open Standard](/standard/) (How to write a Charter, and the levels `G1` to `G4`.)
+- [Connect Guard to the tools you have](/agents/integrations/) (Use the review folder with Guard, Temporal, LangGraph, Google ADK and MCP Relay.)
+- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) (Write and check a Charter with `geo mcp serve`.)

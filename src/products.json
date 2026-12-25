@@ -118,7 +118,7 @@
         { "label": "Three ways to protect data", "items": ["trust/vault", "trust/sealed-ai", "trust/masked-ai"] },
         { "label": "Proof for your customers", "items": ["trust/proof-and-badge"] },
         { "label": "Step by step for your tools", "items": ["trust/recipes/nextjs-supabase", "trust/recipes/vite-supabase-edge", "trust/recipes/firebase", "trust/recipes/ai-builders"] },
-        { "label": "For security teams", "items": ["trust/for-security-teams", "trust/financial-assurance-sidecar", "trust/limits"] },
+        { "label": "For a security review", "items": ["trust/for-security-teams", "trust/financial-assurance-sidecar", "trust/limits"] },
         { "label": "Look things up", "items": ["trust/api-reference", "trust/errors", "trust/for-ai-assistants"] }
       ]
     },

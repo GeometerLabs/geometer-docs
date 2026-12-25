@@ -8,6 +8,8 @@
 //         sell/one-pager.<lang>.html, and templates/<domain>/<name>/README.md and templates/README.md (also supports flat <domain>/<name>/ inside geometer-packs/templates)
 // Writes  src/content/docs/agents/guides/<name>/index.md (+ /hi /ml /kn copies under src/content/docs/<lang>/agents/guides/...), agents/guides/<name>-<variant>/,
 //         agents/guides/<name>/ask-card/, public/agents/guides/<name>/one-pager.<lang>.html, src/content/docs/agents/templates/<name>/index.md.
+// Titles and first lines come from src/data/pages.json, in words for a reader who is new to this: the headings in that repository name
+// internal folders and plan numbers. The two list pages are written here from the same file.
 // Everything of the Agents product lives under /agents/ (see src/products.json); old un-prefixed addresses are redirected by scripts/make-stubs.mjs.
 // Links inside those files are relative to the source templates repo; they are rewritten to the matching page here, or to GitHub for anything else.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
@@ -52,6 +54,7 @@ for (const d of ["agents/guides", "agents/templates", "hi", "ml", "kn"]) rmSync(
 rmSync(join(ROOT, "public/agents/guides"), { recursive: true, force: true });
 
 const read = (p) => readFileSync(p, "utf8");
+const words = JSON.parse(read(join(ROOT, "src/data/pages.json")));
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const write = (p, text) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
 const rel = (p) => relative(AGENTS, p).split("\\").join("/");
@@ -135,18 +138,36 @@ function titled(text) {
   const m = text.match(/^\s*# (.+)\n/);
   return m ? { title: m[1].trim(), body: text.slice(m[0].length) } : { title: "Untitled", body: text };
 }
-const page = (title, body, extra = "") => `---\ntitle: ${JSON.stringify(title)}\n${extra}---\n\n${body.trim()}\n`;
+/** A template's README for a reader of these docs: without the plan numbers of that repository ("item 11d", "decision 65", "B46") and its
+ *  internal class ("Market: ..."), and with a first line that says whom the page is for. A template that is only planned says so itself. */
+const forReaders = (body) => {
+  const text = body
+    .replace(/^\s*Market: [^\n]*?(?: — \*\*(\w)([^\n]*))?\n/, (_, first, rest) => (first ? `**${first.toUpperCase()}${rest}\n` : ""))
+    .replace(/^\s*Decision \d+ \([^)]*\): (\w)/, (_, first) => first.toUpperCase())
+    .replace(/^(#+ .*)$/gm, (h) => h.replace(/ \((?:item|decision) \d+\w?\)|(?:, \d+ \w+ \d{4})?, decision \d+(?=\))| \(B\d+\)/g, ""));
+  return /^\s*> \*\*Status: a spec/.test(text) ? text
+    : `This page is for the person who installs the agent and changes its settings. What it does for a shop is on [the Agents site](https://agents.geometer.dev/agents/all).\n\n${text.trim()}`;
+};
+/** A selling guide for a reader of these docs: the words of a chat are shown as text (the "message" blocks in astro.config.mjs). A translated
+ *  guide opens with a note that nobody has checked it yet; the first two lines say that, and the details behind them are folded. */
+const STILL_OPEN = { hi: "अभी क्या जाँचना बाकी है", ml: "ഇനി പരിശോധിക്കാനുള്ളത്", kn: "ಇನ್ನೂ ಪರಿಶೀಲಿಸಬೇಕಾದದ್ದು" };
+const forOperators = (body, lang) => body
+  .replace(/^(\s*)```text$/gm, "$1```message")
+  .replace(/^\s*((?:> [^\n]*\n){2})((?:> [^\n]*\n)+)/, (whole, first, rest) =>
+    /Machine-written/.test(first) ? `${first}\n<details><summary>${STILL_OPEN[lang]}</summary>\n\n${rest.replace(/^> /gm, "")}\n</details>\n` : whole);
+const page = (title, body, description, extra = "") => `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${extra}---\n\n${body.trim()}\n`;
 
 let guides = 0, readmes = 0;
 const listing = []; // for the guides and templates index pages
 for (const t of templates) {
   const readme = join(t.dir, "README.md");
   const src = titled(read(readme));
-  write(join(DOCS, "agents/templates", t.name, "index.md"), page(src.title, fixLinks(src.body, rel(readme), "en"),
-    `description: ${JSON.stringify(`The ${t.name} agent template: what it does and how it is built. Read from the public geometer-packs repository.`)}\n`));
+  const own = words[`agents/templates/${t.name}`];
+  write(join(DOCS, "agents/templates", t.name, "index.md"), page(own?.title ?? src.title, fixLinks(forReaders(src.body), rel(readme), "en"),
+    own?.description ?? `What the ${t.name} agent does and how it is built.`));
   readmes++;
   const sell = join(t.dir, "sell");
-  if (!isDir(sell)) { listing.push({ ...t, title: src.title, langs: [] }); continue; }
+  if (!isDir(sell)) { listing.push({ ...t, langs: [] }); continue; }
   const langs = [];
   for (const lang of LANGS) {
     const files = [
@@ -164,23 +185,30 @@ for (const t of templates) {
       if (!existsSync(p)) continue;
       const g = titled(read(p).replace(/<!--[\s\S]*?-->/g, ""));
       const dir = join(DOCS, lang === "en" ? "" : lang, dest);
-      write(join(dir, "index.md"), page(g.title, fixLinks(g.body, rel(p), lang), `description: ${JSON.stringify(`${g.title} (${LANG_NAME[lang]})`)}\n`));
+      const plain = lang === "en" ? words[dest] : undefined; // the other languages keep the title of their translation
+      write(join(dir, "index.md"), page(plain?.title ?? g.title, fixLinks(forOperators(g.body, lang), rel(p), lang), plain?.description ?? `${g.title} (${LANG_NAME[lang]})`));
       if (f === `guide.${lang}.md`) { langs.push(lang); guides++; }
     }
     const op = join(sell, `one-pager.${lang}.html`);
     if (existsSync(op)) { mkdirSync(join(ROOT, "public/agents/guides", t.name), { recursive: true }); copyFileSync(op, join(ROOT, "public/agents/guides", t.name, `one-pager.${lang}.html`)); }
   }
-  listing.push({ ...t, title: src.title, langs });
+  listing.push({ ...t, langs });
 }
 
-// Index pages written here (the upstream repo has no single page for them).
-const rows = listing.filter((x) => x.langs.length).map((x) =>
-  `- [${x.title}](/agents/guides/${x.name}/): ${x.langs.map((l) => `[${LANG_NAME[l]}](${prefix(l)}/agents/guides/${x.name}/)`).join(", ")}`);
-write(join(DOCS, "agents/guides/index.md"), page("Selling guides",
-  `One guide for each agent template, for local Operators and builders who pitch it to a shop. Each exists in English, Hindi, Malayalam and Kannada: use the language the shop owner speaks. Use the language switch in the header, or pick one below. Print a guide from your browser: the print view drops the menus.\n\n${rows.join("\n")}\n`,
-  `description: "How to pitch and sell each agent template to a local shop, in English, Hindi, Malayalam and Kannada."\n`));
-const tIndexPath = join(TEMPLATES_ROOT, "README.md");
-const tIndex = titled(read(tIndexPath));
-write(join(DOCS, "agents/templates/index.md"), page("Agent templates", fixLinks(tIndex.body, rel(tIndexPath), "en"),
-  `description: "The 16 open-source Apache-2.0 agent templates in geometer-packs/templates, read at build time."\n`));
+// The two list pages. pages.json holds the order, the groups and the words, so both lists read the same way.
+const listed = (kind) => Object.entries(words).filter(([k]) => k.startsWith(`agents/${kind}/`)).map(([k, w]) => ({ ...w, name: k.slice(`agents/${kind}/`.length) }));
+const langsOf = (name) => listing.find((x) => x.name === name)?.langs ?? [];
+const guideRows = listed("guides").filter((g) => langsOf(g.name).length).map((g) =>
+  `| **[${g.title}](/agents/guides/${g.name}/)** | ${g.description} | ${langsOf(g.name).map((l) => `[${LANG_NAME[l]}](${prefix(l)}/agents/guides/${g.name}/)`).join(", ")} |`);
+write(join(DOCS, "agents/guides/index.md"), page(words["agents/guides"].title,
+  `An **Operator** is the local person who sets up an agent for a shop and looks after it. Each guide goes with you to one kind of shop. It has the words to use, a short demonstration and the steps to set it up.\n\nRead a guide in the language that the owner speaks. To take it with you, print it from your browser. The menus are left out on paper.\n\n## Choose a guide\n\n| Guide | What it is for | Languages |\n| --- | --- | --- |\n${guideRows.join("\n")}\n`,
+  words["agents/guides"].description));
+
+const names = new Set(templates.map((t) => t.name));
+const groups = [...new Set(listed("templates").map((t) => t.group))];
+const section = (group) => `## ${group}\n\n| Agent | What it does |\n| --- | --- |\n${listed("templates").filter((t) => t.group === group && names.has(t.name)).map((t) => `| **[${t.title}](/agents/templates/${t.name}/)** | ${t.description} |`).join("\n")}\n`;
+write(join(DOCS, "agents/templates/index.md"), page(words["agents/templates"].title,
+  `A template is an agent that is already built for one job. You change its settings, not its code: the prices, the opening hours, and what has to wait for the owner. It works inside those settings and writes down what it did.\n\nThe pages below are for the person who sets a template up. To see what one does for a shop, open [the ready-made agents on agents.geometer.dev](https://agents.geometer.dev/agents/all).\n\n${groups.map(section).join("\n")}\n## Build one yourself\n\nThe code is on [GitHub](${GH_PACKS}/tree/main/templates) under the Apache-2.0 licence. The [README there](${GH_PACKS}/blob/main/templates/README.md) lists the programs, the tests and the shared parts. To run one on your own computer, start with [What you can build for a shop](/agents/agent-templates/).\n`,
+  words["agents/templates"].description));
+for (const t of templates) if (!words[`agents/templates/${t.name}`]) console.warn(`No plain title for the ${t.name} template in src/data/pages.json: it is missing from the list.`);
 console.log(`Pulled ${guides} guides and ${readmes} template READMEs from ${AGENTS}`);

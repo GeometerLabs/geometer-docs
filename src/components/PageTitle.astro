@@ -21,7 +21,7 @@ const place = Math.round(24 + 52 * geo.place);
 {home ? <HomeHead /> : (
   <div class="dh" data-accent={geo.section?.accent ?? "violet"} style={`--y:${place}%`}>
     <div class="dh-copy">
-      {geo.section && (
+      {geo.section && geo.section.short !== d.title && (
         <p class="dh-crumb"><a href={`${locale ? `/${locale}` : ""}${geo.section.start}`}>{geo.section.short}</a>{geo.group && <span>{geo.group}</span>}</p>
       )}
       <h1 id="_top">{d.title}</h1>

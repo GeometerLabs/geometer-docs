@@ -2,16 +2,12 @@
 // "All pages" on a section's first page: the menu again, with the sentence that says what each page is for. It is built from the menu
 // and the pages' own descriptions, so nobody keeps a second list by hand.
 import { getCollection } from "astro:content";
-import written from "../data/pages.json";
 
 const { sidebar, geo } = Astro.locals.starlightRoute as any;
 const entries = await getCollection("docs");
 const clean = (href: string) => href.replace(/^\/((hi|ml|kn)\/)?/, "").replace(/\/$/, "");
 const about = new Map(entries.map((e) => [e.id, (e.data as any).description as string | undefined]));
-const lead = (href: string) => {
-  const id = clean(href);
-  return (written as Record<string, { lead?: string }>)[id]?.lead ?? about.get(id) ?? about.get(`${id}/index`);
-};
+const lead = (href: string) => about.get(clean(href)) ?? about.get(`${clean(href)}/index`);
 // A folder of generated pages (templates, selling guides) has its own first page, which lists them; here it is one line.
 const groups = sidebar.filter((e: any) => e.type === "group");
 const single = sidebar.filter((e: any) => e.type === "link");
@@ -20,7 +16,8 @@ const pages = (g: any) => {
   return links.length > 13 || g.entries.some((x: any) => x.type === "group") ? links.slice(0, 1) : links;
 };
 ---
-<section class="pages" aria-labelledby="all-pages">
+{/* "start-here" is the old address of this list on several sections' first pages. */}
+<section class="pages" id="start-here" aria-labelledby="all-pages">
   <h2 id="all-pages">All {geo.section.short} pages</h2>
   {groups.map((g: any) => (
     <div>

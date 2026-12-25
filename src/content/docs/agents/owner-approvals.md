@@ -1,6 +1,6 @@
 ---
 title: "Owner approvals on WhatsApp"
-description: "How a refund above the limit waits for the shop owner's reply on WhatsApp, and what Guard holds or refuses."
+description: "A refund above the limit waits for the owner’s reply on WhatsApp. See what waits, and what is refused."
 ---
 
 When a decision is the owner's, the agent does not take it. Guard holds the call, the owner is asked once on WhatsApp, and one reply releases it or denies it.
@@ -53,11 +53,11 @@ Some decisions are the owner's but are not refunds that Guard holds. A Bookings 
 
 ## For an agent you wrote {#own-agent}
 
-Your agent gets HTTP 202 while Guard holds a refund. It sends the refund with a `receipt` and sends the identical call again every few minutes until it succeeds. See [What you can build](/agents/agent-templates/#own-agent).
+Your agent gets HTTP 202 while Guard holds a refund. It sends the refund with a `receipt` and sends the identical call again every few minutes until it succeeds. See [What you can build for a shop](/agents/agent-templates/#own-agent).
 
 ## Stopping a shop {#stop}
 
-The kill switch stops everything new from going out. See [Deploy on your server](/agents/deploy-on-your-server/#daily).
+The kill switch stops everything new from going out. See [Put Geometer on your own server](/agents/deploy-on-your-server/#daily).
 
 :::note[What has been tested]
 The approval flow has been run against the real Guard program and stand-in services. No real owner has used it yet.

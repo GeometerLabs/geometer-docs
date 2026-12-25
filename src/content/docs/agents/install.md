@@ -1,6 +1,6 @@
 ---
 title: "Install Geometer"
-description: "Requirements, the terminal installer, a manual install, Linux notes, Docker set-up, upgrades, rollback and uninstall."
+description: "What your computer needs, the install command, and how to update or remove it."
 ---
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
@@ -19,7 +19,7 @@ Geometer is a download, not a service. Install the `geo` command, make sure Dock
 
 On Linux, `docker compose version` and `docker buildx version` should both answer. Without the compose plugin Geometer cannot find your project's services, and without buildx it cannot build images in the usual way.
 
-The first check downloads the container images your project needs, usually a few hundred megabytes, and installs your project's dependencies inside the containers. That needs a network connection once. Later checks reuse what was downloaded. A free local model, if you choose one, is a separate download of about 5 GB. See [Choose a model](/agents/choose-a-model/).
+The first check downloads the container images your project needs, usually a few hundred megabytes, and installs your project's dependencies inside the containers. That needs a network connection once. Later checks reuse what was downloaded. A free local model, if you choose one, is a separate download of about 5 GB. See [Connect an AI model](/agents/choose-a-model/).
 
 There is no Windows build and no Intel Mac build in 0.1.0.
 
@@ -127,7 +127,7 @@ docker run --rm --network host \
   ghcr.io/geometerlabs/geo:0.1.0 ci
 ```
 
-[Run kept checks in CI](/agents/run-in-ci/) explains each part and the exit codes.
+[Run your checks on every change](/agents/run-in-ci/) explains each part and the exit codes.
 
 ## Docker and Colima {#docker}
 
@@ -189,7 +189,7 @@ Geometer writes into your project only when you keep a check. See [Privacy and s
 
 ## Next {#next}
 
-- [v0.2.0 Packages & install reference](/agents/packages/) (The six `@geometer/*` npm packages, Go/Python SDKs, and multi-arch `ghcr.io/geometerlabs/geo-guard` image.)
-- [Enterprise VPC deployment & Shared Customer Workspace](/agents/enterprise-vpc/) (Private-VPC Docker Compose, Helm, starter Terraform templates, and `geo-workspace`.)
+- [Packages and versions](/agents/packages/) (The seven `@geometer/*` npm packages, Go/Python SDKs, and multi-arch `ghcr.io/geometerlabs/geo-guard` image.)
+- [Run it in your company’s own network](/agents/enterprise-vpc/) (Private-VPC Docker Compose, Helm, starter Terraform templates, and `geo-workspace`.)
 - [Quickstart](/agents/quickstart/) (Run your first check.)
 - [Troubleshooting](/agents/troubleshooting/) (Docker not running, `geo` not found, a check that cannot start.)

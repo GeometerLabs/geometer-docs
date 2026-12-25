@@ -1,6 +1,6 @@
 ---
 title: "Install Geometer Memory"
-description: "Install Geometer Memory 0.1.0 with one command on macOS or Linux, or download it by hand, check it against SHA256SUMS, and update or remove it."
+description: "One command on macOS or Linux, or a download. Check it, update it or remove it."
 ---
 
 Geometer Memory is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-memory` command. It works on macOS (Apple silicon and Intel) and Linux (x86_64 and arm64). On Windows, use WSL (Windows Subsystem for Linux) and follow the Linux steps inside it. There is no native Windows file in 0.1.0.
@@ -15,7 +15,7 @@ curl -fsSL https://memory.geometer.dev/install.sh | sh
 
 The installer picks the right file for your computer, downloads it and `SHA256SUMS` from the [release page](https://github.com/GeometerLabs/geometer/releases/tag/memory-v0.1.0), and checks the file before it installs anything. If the check fails it stops and installs nothing. It puts the programs in `$HOME/.local/bin` (set `GEOMETER_BIN_DIR` to use another folder) and tells you how to add that folder to your `PATH` if it is not there yet.
 
-What it installs in that folder is `geometer-memory`, the main program, and `memory-verify`, the small free program that checks signed receipts without the network.
+What it installs in that folder is `geometer-memory`, the main program, and `memory-verify`, the small free program that checks signed records (called receipts) without the network.
 
 Check that it worked. It prints `0.1.0`:
 
@@ -86,7 +86,7 @@ This sets up a workspace and opens the private workspace in your browser. Carry 
 
 ## TypeScript / Node.js SDK (`@geometer/memory` `0.2.0`) {#sdk}
 
-For application integration in Node.js 18+ or TypeScript, install the scoped Apache-2.0 SDK **`@geometer/memory`** (which replaces the legacy unscoped `geometerdb` `0.1.x` npm package while keeping all exports and the `geometerdb` CLI shim backwards-compatible):
+Developers who call Memory from their own program add this library. It is open source (Apache-2.0) and needs Node.js 18+. It replaces the legacy unscoped `geometerdb` `0.1.x` npm package, and all its exports and the `geometerdb` command still work:
 
 ```bash
 npm install @geometer/memory
@@ -96,7 +96,7 @@ See [GeometerDB & SDK usage](/memory/geometerdb/) for migration notes and code e
 
 ## Free trial and licence {#licence}
 
-Geometer Memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many tenants, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Geometer Memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many separate workspaces (tenants), cloud connectors, signed proof and MCP (the way AI assistants connect) need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
 
 ## Update {#update}
 

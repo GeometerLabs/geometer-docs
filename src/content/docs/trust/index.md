@@ -1,5 +1,6 @@
 ---
 title: "Geometer Trust"
+description: "Keep your customers’ saved data and AI chats private, and show who can read them."
 sidebar:
   label: Overview
 ---

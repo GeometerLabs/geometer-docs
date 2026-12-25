@@ -1,6 +1,6 @@
 ---
-title: "Alerts on the customer's phone"
-description: "A customer or parent who allows alerts gets the shop's page messages on their phone, so a shop without WhatsApp still reaches them."
+title: "Alerts on the customer’s phone"
+description: "A shop without WhatsApp can still reach a customer who allows alerts from its page."
 ---
 
 A customer, or a parent in Fees, who opens the shop's page can allow alerts. The shop's messages for them then also arrive on their phone.

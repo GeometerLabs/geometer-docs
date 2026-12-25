@@ -1,17 +1,30 @@
 # geometer-docs
 
-Source of [docs.geometer.dev](https://docs.geometer.dev): Geometer's public documentation for its products (Agents at `/agents/`, Trust at `/trust/`), built with [Astro Starlight](https://starlight.astro.build) (open source), served as a static site from GitHub Pages.
+Source of [docs.geometer.dev](https://docs.geometer.dev): Geometer's public documentation for its six products, the Open Standard and the Notes, built with [Astro Starlight](https://starlight.astro.build) (open source), served as a static site from GitHub Pages.
 
 ## Products
 
-One docs site, one path per product. The list is `src/products.json`; the home page cards, the header links and the sidebar groups are built from it (`src/products.mjs`). Add a product with one entry there plus a folder `src/content/docs/<path>/` that has an `index.md`.
+One docs site, one path per product. `src/products.json` lists the products: name, colour, one line, the links on the home page and the groups of the menu. The home page, the header, the product switcher, the menu and the footer are all built from it (`src/products.mjs`, which also holds the Standard and the Notes). Add a product with one entry there plus a folder `src/content/docs/<path>/` that has an `index.md`. `tests/products.test.mjs` checks the entry, the folder and that every page is in a menu.
 
-| Product | Path | Source |
+| Section | Path | Source |
 | --- | --- | --- |
-| Geometer Agents | `/agents/...` | this repo and the public agents repo (below) |
+| Geometer Agents | `/agents/...` | this repo and the public templates repo (below) |
+| Geometer Memory, Commerce, Markets, Quantum | `/memory/...`, `/commerce/...`, `/markets/...`, `/quantum/...` | this repo |
 | Geometer Trust | `/trust/...` | the private Trust repo, synced by hand, committed |
+| Open Standard | `/standard/...` | this repo |
+| Notes | `/notes/...` | this repo, editable in Pages CMS |
 
-Notes (`/notes/`) belong to the whole site.
+## How it looks
+
+The docs use the design of the product sites: a leaning line with a light field on one side and a deep field on the other. The rules of that design are in `docs/design.md` of the website repo. Here it means:
+
+- **One product at a time.** The menu shows only the product that the reader is in (`src/route.ts`). The switcher on top of the menu leads to the others.
+- **Each page says what it is for.** `title` is a plain name. `description` is one sentence, shown under the title, in the lists of pages, in search engines and in link previews.
+- **The line beside the title** has a point on it. The point is as far down the line as the page is down its group.
+- **Colours.** Each section has one hue in six steps (`--zone`, `--rule`, `--after`, `--tint`, `--pale`, `--ink` in `src/styles/geometer.css`), set by `data-accent`.
+- **Phones.** A table becomes a list, and each value keeps the name of its column (the `tables` plugin).
+
+The parts are Starlight overrides in `src/components/`, and the styles are `src/styles/geometer.css` (all pages) and `home.css` (the home page). Starlight's own styles are in cascade layers, so these files win without `!important`.
 
 ## Trust pages
 
@@ -42,15 +55,29 @@ npm run build     # pull guides, build into dist/, then write the redirect pages
 npm run check     # link check + old-path check + tests, including the /agents/ redirect proof (needs a build)
 ```
 
-Pinned: astro 7.4.11, @astrojs/starlight 0.42.11, @fontsource/dm-sans 5.3.0. GitHub Actions: checkout v7.0.0, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1.
+Astro keeps finished pages in a cache. After a change in `src/plugins/`, build once with `npx astro build --force`.
+
+Pinned: astro 7.4.11, @astrojs/starlight 0.42.11, @fontsource/dm-sans 5.3.0, @fontsource/dm-mono 5.3.0. GitHub Actions: checkout v7.0.0, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1.
 
 ## Writing user docs
 
-Plain Markdown with these extras (all handled by `src/plugins/geometer-markdown.mjs`):
+Write for a reader who is new to this, and put the technical part second. A page has this order:
 
-- A heading may end with `{#anchor-id}`: the id is stable even if the words change. Links to it: `[text](/page/#anchor-id)`.
+1. `title` and `description` in the front matter. No label with a colon, no list of features.
+2. A few sentences on what the reader gets from the page.
+3. The steps or the parts, each with a plain sentence before the command, the table or the code.
+4. The detail for engineers, folded: `<details><summary>In technical terms</summary> ... </details>`, with an empty line after the summary.
+
+`pages: true` in the front matter of a section's first page adds the list of all its pages at the end.
+
+Pages that another repository generates (Trust, the templates and the selling guides) get their title and description from `src/data/pages.json`. The order in that file is the order in the menu.
+
+Plain Markdown (`.md`, not `.mdx`: MDX cannot read a `{#anchor-id}`) with these extras, all handled by `src/plugins/geometer-markdown.mjs`:
+
+- A heading may end with `{#anchor-id}`: the id is stable even if the words change. Keep it when you reword a heading, because other sites link to it. Links to it: `[text](/page/#anchor-id)`.
 - Prices are written as placeholders, `{{plan.basic.fee}}` or `{{date}}`, never typed; the build fills them from the newest agents-repo price list and fails on an unknown id.
 - Callouts use Starlight's `:::note[Title]` / `:::caution[Title]` ... `:::`.
+- A code block with the language `message` holds the words of a chat. It is set in the text font, wraps, and keeps the copy button.
 - Links to other pages of this site start with `/`; pages of geometer.dev are written as full `https://geometer.dev/...` addresses.
 
 Wording rules: plain language, and never the words safe, guaranteed, proves, certified, 100%, bot, earn or income. Public contact is hello@geometer.dev only.

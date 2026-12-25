@@ -3,6 +3,7 @@
 // page's tiles, the product switcher and the menu (astro.config.mjs) are all built from these lists.
 // Used from the Astro config (Node) and from the pages, so it holds no Astro imports and no file reads.
 import list from "./products.json" with { type: "json" }; // a JSON import, so it also bundles into the pages
+import words from "./data/pages.json" with { type: "json" }; // the generated pages, in the order in which a reader wants them
 
 export const products = list.products;
 
@@ -34,18 +35,22 @@ export const shared = [
 /** Every section, in the order of the menu's top-level groups. src/route.ts finds a page's section by this order. */
 export const sections = [...products, ...shared];
 
-/** One item of a group: a page slug (written with the product's path already) or a folder that fills itself. */
-const toItem = (i) => (typeof i === "string" ? { slug: i } : i);
-const toGroup = (g) => ({
-  label: g.label,
-  ...(g.translations ? { translations: g.translations } : {}),
-  collapsed: Boolean(g.collapsed),
-  items: g.autogenerate ? [{ autogenerate: { directory: g.autogenerate } }] : g.items.map(toItem),
-});
+/** The pages of a folder that src/data/pages.json lists, the folder's own page first. Starlight would name the groups after the folders
+ *  ("bill-vault", "ask-card") and sort them by those names. `exists` leaves out a page that the build did not write. */
+const listed = (folder, exists) => Object.keys(words).filter((k) => (k === folder || k.startsWith(`${folder}/`)) && exists(k));
+const toGroup = (exists) => (g) => {
+  const slugs = g.autogenerate ? listed(g.autogenerate, exists) : g.items;
+  return {
+    label: g.label,
+    ...(g.translations ? { translations: g.translations } : {}),
+    collapsed: Boolean(g.collapsed),
+    items: slugs.length ? slugs.map((slug) => ({ slug })) : [{ autogenerate: { directory: g.autogenerate } }],
+  };
+};
 
 /** Starlight's sidebar: one top-level group for each section. A page shows only its own section's group (src/route.ts). */
-export const sidebar = () =>
-  sections.map((s) => ({ label: s.short, ...(s.translations ? { translations: s.translations } : {}), items: s.groups.map(toGroup) }));
+export const sidebar = (exists = () => true) =>
+  sections.map((s) => ({ label: s.short, ...(s.translations ? { translations: s.translations } : {}), items: s.groups.map(toGroup(exists)) }));
 
 /** The section a page belongs to, from its path without the language ("agents/guides/fees" is Agents); undefined on the home page. */
 export const sectionOf = (path) => sections.find((s) => path === s.path || path.startsWith(`${s.path}/`));

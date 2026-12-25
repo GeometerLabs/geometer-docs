@@ -1,9 +1,9 @@
 ---
-title: "Introduction"
-description: "What Geometer does, who it is for, and what this release does and does not do."
+title: "What Geometer does"
+description: "Who it is for, how you use it, and what this release does not do."
 ---
 
-Geometer helps you give your AI agents the right to act. It finds where an agent breaks your business rules by running it while things go wrong on purpose, then helps you fix it, keep the check and see, one action at a time, how much authority the evidence supports.
+Geometer shows you where an AI agent breaks your rules, before a customer finds out. It runs the agent while things go wrong on purpose. Then it helps you fix the problem, keep the check, and decide how much the agent may do alone.
 
 ## What Geometer does {#what-it-does}
 
@@ -18,7 +18,7 @@ Geometer runs your agent on your own computer, inside containers, with outside s
 - **Grow authority.** The evidence feeds `geo status`, which shows what each action of your agent may do now and what would make it ready for more. A person, never the evidence, decides on each level.
 - **Guard.** Guard sits between your agent and its tools. It first only watches and records what it would have stopped. Later, if you decide, it stops calls that break your rules and holds large ones until a person approves them.
 - **Use it where you work.** Your coding assistant can run checks and read problems through `geo mcp serve`, and `geo mcp wrap` puts a small relay in front of your MCP servers so you can try your agent against a simulated service. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) and [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
-- **Prove and certificates.** Prove keeps a record of what Geometer checked and found. A certificate is a signed report of what was checked, what held, what broke and what was not checked, which you can hand to a reviewer.
+- **Records and certificates.** Geometer keeps a record of what it checked and found. A certificate is a signed report of what was checked, what held, what broke and what was not checked, which you can hand to a reviewer.
 
 ## Who it is for {#who-for}
 
@@ -32,13 +32,13 @@ The wording in Geometer and in these docs is meant for both engineers and non-en
 
 - **The terminal.** The `geo` command on macOS and Linux. See the [command reference](/agents/cli/).
 - **Your coding assistant.** `geo mcp serve` lets it run checks and read problems. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/).
-- **The CI image.** A Docker image that runs `geo ci` on Linux CI systems. See [Run kept checks in CI](/agents/run-in-ci/).
+- **The CI image.** A Docker image that runs `geo ci` on Linux CI systems. See [Run your checks on every change](/agents/run-in-ci/).
 
 The terminal and your coding assistant share the same records on your computer; the CI image keeps its own in the CI run. There is no account and no telemetry.
 
 ## What this release is and is not {#alpha}
 
-This is `0.1.0`, the current release for builders. Earlier alpha releases stay on GitHub for reference. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [Works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
+This is `0.1.0`, the current release for builders. Earlier alpha releases stay on GitHub for reference. It has been run on Geometer's sample projects, on small agents Geometer wrote for each framework on [What Geometer works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 
 :::caution[Read the limits]
 This release supports only Apple silicon on macOS, runs agents only when it can find and simulate their tools, and Guard has not been qualified for production traffic. Certificates are signed with a key made on your own computer. The full list is on [Limits of this release](/agents/alpha-limits/).
@@ -46,7 +46,7 @@ This release supports only Apple silicon on macOS, runs agents only when it can 
 
 ## Where to go next {#next}
 
-- [Install Geometer](/agents/install/) (Install the terminal build and get Docker ready.)
-- [Quickstart](/agents/quickstart/) (Check your own project, read a problem, fix it and keep the check, or learn on the practice project first.)
-- [Concepts](/agents/concepts/) (The words Geometer uses: rules, situations, problems, replay and kept checks.)
-- [Command reference](/agents/cli/) (Every command, grouped as geo --help groups them.)
+- [Quickstart](/agents/quickstart/) starts with a demo that needs no set-up.
+- [Install Geometer](/agents/install/) gets the program and Docker ready.
+- [Checks, rules and problems](/agents/concepts/) explains the words that Geometer uses.
+- [Command reference](/agents/cli/) lists every command.

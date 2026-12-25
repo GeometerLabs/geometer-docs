@@ -1,13 +1,13 @@
 ---
-title: "Troubleshooting a shop"
-description: "What each alert from outside your server means and what to check first, plus what to do when a deploy is refused."
+title: "When a shop has a problem"
+description: "What each alert means, what to check first, and what to do when an update is refused."
 ---
 
 When something is wrong, Geometer sends you a short alert with what it saw and what to look at first. This page explains each one.
 
 ## How alerts reach you {#how}
 
-Your server sends a heartbeat to Geometer. If something looks wrong, you get an alert by the contact you gave, and a second message when it clears. An alert says only what Geometer saw. A missing heartbeat does not show that anything is fine. Alerts need the deployment key from [Deploy on your server](/agents/deploy-on-your-server/).
+Your server sends a heartbeat to Geometer. If something looks wrong, you get an alert by the contact you gave, and a second message when it clears. An alert says only what Geometer saw. A missing heartbeat does not show that anything is fine. Alerts need the deployment key from [Put Geometer on your own server](/agents/deploy-on-your-server/).
 
 ## One example {#example}
 
@@ -46,7 +46,7 @@ A refused deploy starts nothing and names the rule. Read the line that starts wi
 - A secret is missing from `secrets-inbox/<shop>/`. Run `check <shop>`: it lists everything wrong at once.
 - The Guard image is not loaded on the server, or it is for the wrong CPU.
 - A limit could not be shown to bite on the running Guard. Fix the shop's settings and deploy again.
-- A rollback or an older `--to` is refused when the newer version changed how data is saved. See [Versions per client](/agents/versions-per-client/#rollback).
+- A rollback or an older `--to` is refused when the newer version changed how data is saved. See [Versions for each client](/agents/versions-per-client/#rollback).
 
 ## In the panel {#panel}
 

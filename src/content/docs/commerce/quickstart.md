@@ -1,9 +1,9 @@
 ---
 title: "Quickstart"
-description: "Start Geometer Commerce in one command, open the Simple Mode Console, connect Claude/Cursor/VS Code, and run all 15 deterministic AI shopper crash tests."
+description: "Start Commerce on your own computer, connect an AI assistant, and run the 15 built-in tests."
 ---
 
-Go from zero to a running AI storefront sidecar, guided browser console, bounded MCP connection, and offline-verified receipt in a few minutes.
+In a few minutes you have Commerce running on your own computer. You set your first rules in the browser, make a test sale and open its record. The test sale does not touch your real store or your stock.
 
 ## 1. Install and start
 
@@ -13,40 +13,49 @@ Go from zero to a running AI storefront sidecar, guided browser console, bounded
 curl -fsSL https://commerce.geometer.dev/install.sh | sh
 ```
 
-Then run `geometer-commerce start` to set up a local workspace, launch the Storefront Bridge (`127.0.0.1:8080`) and Admin Console (`127.0.0.1:8081/console`), and open your browser with a one-time sign-in link (cleared from browser history as soon as your session starts):
+Then start it:
 
 ```bash
 geometer-commerce start
 ```
 
-The Console opens a **5-step Setup Wizard** in **Simple mode** by default: **Welcome**, **Terms** (saved as a signed record), **Choose**, **Connect**, and **Finish**. In the Finish step, the **First Test Sale** runs in an isolated sandbox without touching your real store records or stock, and produces a signed receipt you can verify offline. Every rule edit uses exact decimal math, saves cleanly to `config.json`, applies right away in the Guard, and writes a signed record.
+Your browser opens with a sign-in link that works once. A set-up in five steps follows: **Welcome**, **Terms**, **Choose**, **Connect** and **Finish**. In the last step you make the **First Test Sale** and get a signed record of it. [Connect your store and set rules](/commerce/setup-wizard/) explains each step.
 
-## 2. Connect Claude, Cursor, or VS Code
+A rule that you change counts at once. Each change is written to `config.json` and to the signed record.
 
-Connect a local AI tool to your bounded shopping storefront (with `--dry-run` preview and automatic `.bak` backups) — admin ports and operator tokens are never written into MCP configs:
+<details>
+<summary>In technical terms</summary>
+
+`geometer-commerce start` makes a local workspace and starts two addresses. The Storefront Bridge listens on `127.0.0.1:8080`, and the Admin Console on `127.0.0.1:8081/console`. The one-time sign-in link is cleared from the browser history when your session starts. All amounts use exact decimals.
+
+</details>
+
+## 2. Connect Claude, Cursor or VS Code
+
+Let an AI assistant shop in your test store. With `--dry-run` you see the change before it is made, and the old file is kept as a `.bak` copy. The assistant gets the shop front only. It never gets the address or the token of your admin page.
 
 ```bash
 geometer-commerce connect claude --dry-run
 geometer-commerce connect claude    # or: cursor | vscode | print
 ```
 
-## 3. Run all 15 built-in crash tests
+## 3. Run the 15 built-in tests {#3-run-all-15-built-in-crash-tests}
 
-Test last-unit races, coupon stacking, inventory hoarding bursts, lost payment webhooks, and spending-cap checks before going live:
+The tests do what goes wrong in a real store. Two people buy the last item, somebody combines coupons, an AI fills its cart with all your stock, or the message about a payment gets lost.
 
 ```bash
 geometer-commerce simulate
 ```
 
-## 4. Export live product feeds & deploy
+## 4. Show your products to AI, and go live {#4-export-live-product-feeds--deploy}
 
-Generate an ACP product feed directly from your configured store adapter (`woocommerce`, `shopify`, `medusa`, `resthook`, or `memory`):
+This command writes your products to a file that AI shopping services read (an ACP product feed). It takes them from the store that you connected: `woocommerce`, `shopify`, `medusa`, `resthook` or `memory`.
 
 ```bash
 geometer-commerce feed --format jsonl.gz --out acp-feed.jsonl.gz
 ```
 
-When ready for production, deploy the non-root Docker sidecar behind Caddy (which exposes only public agent routes while keeping `:8081/console` and `/admin/*` on loopback):
+When you are ready, put Commerce on your server with Docker. Only the shop front is open to the internet. The console and `/admin/*` stay on the server itself.
 
 ```bash
 ./deploy/deploy.sh my-store "My Store Pvt Ltd"

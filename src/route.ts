@@ -6,14 +6,13 @@
  *  - shows a group with a single page as that page, and a section with a single group as that group's pages, so the menu never says the
  *    same words twice;
  *  - keeps "previous" and "next" inside the section;
- *  - gives the page its lead, the sentence under the title that says what the page is for. It is the page's `description`, or, for
- *    pages generated from another repository, the line for it in src/data/pages.json;
+ *  - gives the page its lead, the sentence under the title that says what the page is for. It is the page's `description`;
+ *  - drops the list of headings from a page that has none, and adds "All <product> pages" to it on a section's first page;
  *  - leaves `route.geo` for the components: the section, the group, and how far down its group the page is (`place`, 0 to 1), which is
  *    where the point stands on the leaning line beside the title.
  */
 import { defineRouteMiddleware, type StarlightRouteData } from "@astrojs/starlight/route-data";
 import { sections, sectionOf } from "./products.mjs";
-import pages from "./data/pages.json";
 
 type Entry = StarlightRouteData["sidebar"][number];
 type Link = Extract<Entry, { type: "link" }>;
@@ -34,19 +33,15 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
   const route = locals.starlightRoute;
   const path = route.id.replace(LANGUAGE, "");
   const section = sectionOf(path) as Geo["section"];
-  const written = (pages as Record<string, { lead?: string }>)[path]?.lead;
-  const description = route.entry.data.description;
+  const { description, title, pages } = route.entry.data as { description?: string; title: string; pages?: boolean };
   // A description that only repeats the title says nothing under it.
-  const lead = written ?? (description && !description.startsWith(route.entry.data.title) ? description : undefined);
+  const lead = description && !description.startsWith(title) ? description : undefined;
   const geo: Geo = { section, place: 0.5, lead };
   route.geo = geo;
 
-  // The same sentence describes the page to search engines and in link previews.
-  if (written && !description) {
-    for (const tag of route.head) {
-      if (tag.attrs?.name === "description" || tag.attrs?.property === "og:description") tag.attrs.content = written;
-    }
-  }
+  if (pages && section) route.toc?.items.push({ depth: 2, slug: "all-pages", text: `All ${section.short} pages`, children: [] });
+  // A list of headings with only "Overview" in it leads nowhere.
+  if (route.toc && route.toc.items.length < 2) route.toc = undefined;
   if (!section) return;
 
   const top = route.sidebar[sections.findIndex((s) => s.id === section.id)];

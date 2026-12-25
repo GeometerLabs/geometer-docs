@@ -1,6 +1,6 @@
 ---
-title: "Deploy on any Ubuntu server"
-description: "The one install command for any Ubuntu 22.04 or 24.04 server you can log in to, on any host or in your own office."
+title: "Set up on any Ubuntu server"
+description: "One install command for any Ubuntu 22.04 or 24.04 server that you can log in to, also one in your own office."
 ---
 
 :::caution[Not yet tried end to end]
@@ -47,5 +47,5 @@ If your host has a user data or cloud-init field, paste [`templates/bundle/cloud
 3. On [geometer.dev/account](https://geometer.dev/account) the server appears under your servers once it is paired.
 4. Finish the panel's first run: the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
-If something is wrong: `geometer server logs` shows the server's containers, and [Deploy on your server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.
+If something is wrong: `geometer server logs` shows the server's containers, and [Put Geometer on your own server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.
 

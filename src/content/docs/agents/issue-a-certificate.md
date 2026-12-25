@@ -1,6 +1,6 @@
 ---
 title: "Issue and share a certificate"
-description: "Create, preview and share a certificate from a finished check, track whether it still applies, and export evidence for auditors."
+description: "Turn a finished check into a certificate, show it to a customer, and see whether it still applies."
 ---
 
 A certificate reports what a finished check found and what it did not cover, signed so that others can see whether anyone changed it. This guide takes you from a finished check to a folder you can hand to a reviewer, and to an evidence export for auditors.
@@ -9,7 +9,7 @@ A certificate reports what a finished check found and what it did not cover, sig
 
 A certificate is made from a finished check that tried your agent's tasks. If you have not run one, start with [Check your agent](/agents/check-your-agent/). The certificate is about the code and settings as they were when the check ran.
 
-A certificate you issue is signed with a key made on your own computer. That shows nobody changed it. It does not show who issued it, and it is not an independent assessment. See [Prove and certificates](/agents/evidence/#gauges).
+A certificate you issue is signed with a key made on your own computer. That shows nobody changed it. It does not show who issued it, and it is not an independent assessment. See [Records and certificates](/agents/evidence/#gauges).
 
 ## Create and read it {#draft}
 
@@ -38,7 +38,7 @@ geo assessment export <id> --out ./share-public --public
 
 Add `--include-private` to the first command only if the recipient may see private evidence.
 
-Give the recipient the folder and your public key by a route they trust, for example `geo assessment key --out <where to save the key>`. They check the report with the open verifier or with `geo assessment verify`. See [Verify records yourself](/agents/verify-records/).
+Give the recipient the folder and your public key by a route they trust, for example `geo assessment key --out <where to save the key>`. They check the report with the open verifier or with `geo assessment verify`. See [Check a signed record yourself](/agents/verify-records/).
 
 ## Share a link {#link}
 
@@ -57,7 +57,7 @@ geo certificate published
 
 **Who it is published by.** You, the builder. The page says "Stored by Geometer. Geometer did not check this certificate." It never claims that Geometer checked or vouched for it. The link ends in `#k=` and your key's id: the part after `#` is never sent to the server, and it lets the reader's browser confirm the key is the one you meant. Give the reader the issuer's key by another route, as for a shared pack.
 
-**What the page checks.** In the reader's browser it checks that the stored bytes match the link, that the key you published with sent them, and that the key is the one in the link. It does not yet check the certificate's own signature or its rules; for that, download the file and run `geo-verify assessment` with your key (see [Verify records yourself](/agents/verify-records/)).
+**What the page checks.** In the reader's browser it checks that the stored bytes match the link, that the key you published with sent them, and that the key is the one in the link. It does not yet check the certificate's own signature or its rules; for that, download the file and run `geo-verify assessment` with your key (see [Check a signed record yourself](/agents/verify-records/)).
 
 **Remove it.** `geo certificate unpublish <id>` sends a delete signed with the certificate's key. No account or password is involved; only that key can remove it. The page then says the publisher removed it, and only the id and the time of removal are kept. Copies someone already saved cannot be recalled, and a cached copy can show for a few minutes. If you have lost the key, write to hello@geometer.dev.
 
@@ -72,11 +72,11 @@ A few commands keep a report's status honest:
 - `geo assessment invalidate <id> --because subject_changed --reason "..."` marks it as no longer applying because something changed. The reasons are `subject_changed`, `rule_changed`, `config_changed`, `environment_changed`, `dependency_changed`, `model_changed`, `policy_changed` and `exception_changed`.
 - `geo assessment renew <id>` keeps today's check of the report with a fresh signed status and an anchor of the record.
 
-To have the recheck run on every change, use `geo ci` in your pipeline. See [Run kept checks in CI](/agents/run-in-ci/).
+To have the recheck run on every change, use `geo ci` in your pipeline. See [Run your checks on every change](/agents/run-in-ci/).
 
 ## Evidence for auditors {#audit}
 
 `geo prove export --out <folder>` collects the evidence record and an anchor in one folder on your computer. Nothing is sent anywhere. The folder holds the evidence as JSON, CSV and an OpenTelemetry trace file. Add the exported certificate folder from `geo assessment export` for the report itself. The export cannot answer anything outside Guard, or whether the agent behaved correctly in production.
 
-- [Run kept checks in CI](/agents/run-in-ci/) (Make the check run on every change.)
-- [Verify records yourself](/agents/verify-records/) (What a recipient can check.)
+- [Run your checks on every change](/agents/run-in-ci/) (Make the check run on every change.)
+- [Check a signed record yourself](/agents/verify-records/) (What a recipient can check.)

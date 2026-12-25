@@ -1,6 +1,6 @@
 ---
 title: "Limits of this release"
-description: "What Geometer 0.1.0 does not do, what has and has not been tested, and where to find release notes and downloads."
+description: "What Geometer 0.1.0 does not do, what has been tested and what has not, and where to find the downloads."
 ---
 
 This page lists the limits of Geometer 0.1.0. It lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
@@ -18,7 +18,7 @@ Geometer has so far been used mostly by its own team. Your reports decide what i
 - On a Mac, earlier release candidates of the terminal build were installed, upgraded, rolled back and uninstalled, with real checks of the sample projects. Those runs were made before the changes since, so they show what held on that date.
 - The Linux builds (x86_64 and arm64) were installed, upgraded, rolled back and uninstalled in containers, and `geo status` and `geo ci` ran there. Those containers had no Docker, so no check was run in them. Live checks on Linux have so far been run from source builds and not from the released files. The x86_64 build was tested under emulation.
 - Starting a stopped Docker Desktop or Colima with `geo doctor --fix`, installing Colima with Homebrew, and downloading Ollama and its model on a computer without them have not been tested for real.
-- The framework support listed on [Works with](/agents/works-with/) was tested on small agents written for the purpose, one for each framework, and on Geometer's own open agents. Most public example projects of those frameworks that were tried could not run for their own reasons, such as an old dependency that does not install, and the check said so instead of passing them.
+- The framework support listed on [What Geometer works with](/agents/works-with/) was tested on small agents written for the purpose, one for each framework, and on Geometer's own open agents. Most public example projects of those frameworks that were tried could not run for their own reasons, such as an old dependency that does not install, and the check said so instead of passing them.
 - `geo mcp wrap`, `geo mcp try`, `geo mcp record` and `geo mcp twin` were tried against the simulated services and small agents, never against the real services. Recording a model's answers through an `https` provider was tested only against a local stand-in, not against a real provider.
 - The setting for your coding assistant was tried with Claude Code. The Cursor setting follows Cursor's documentation and has not been tried in Cursor itself.
 - The cases were written and run by the people who built Geometer. They show that the checked behaviour worked on that machine on that day.
@@ -29,7 +29,7 @@ Geometer has so far been used mostly by its own team. Your reports decide what i
 - Outside services are simulated. A check shows how your agent behaves against those stand-ins, not against the real services.
 - Your agent's model is answered by a stand-in, so a check shows how your application behaves, not how a real model behaves. `geo model-upgrade` and `geo stability` can use a real model you choose.
 - For agents whose tools run inside the agent's own process, Geometer observes and controls the tool calls through the framework's hooks. Their effects stay unconfirmed unless they reach a service that Geometer's simulated tools answer.
-- [Works with](/agents/works-with/) lists each framework as Supported, Partial or Not yet. Supported means a real agent of that kind was checked from start to finish, not that every agent of that kind works. Java, .NET and Go frameworks are Not yet, and MCP servers started with `npx` or `uvx` are Partial.
+- [What Geometer works with](/agents/works-with/) lists each framework as Supported, Partial or Not yet. Supported means a real agent of that kind was checked from start to finish, not that every agent of that kind works. Java, .NET and Go frameworks are Not yet, and MCP servers started with `npx` or `uvx` are Partial.
 - Hosted tools (a provider's web search or code execution) and the built-in tools of the Claude Code process behind the Claude Agent SDK are not observed. A turn's parallel tool calls are let through one at a time, so behaviour that depends on tools running together is not reproduced.
 - A framework version the hooks were not tested with still runs, and the report says it was not tested.
 
@@ -64,7 +64,7 @@ Geometer has so far been used mostly by its own team. Your reports decide what i
 - Names you type, such as an approver's, are stored as typed. This computer has no accounts, so Geometer cannot verify who you are.
 - Certificates are signed with a key made on your computer, so they show integrity, not who issued them. Nobody else has checked them.
 - Geometer's hosted models are not available yet. Certificate links are built but not switched on (no service is set up yet). A hosted trust page, shared sign-offs, reviewer comments and questionnaire answers are not part of this release.
-- The browser verifier on this site checks the integrity of evidence packs. For certificates, use the open `geo-verify`. See [Verify records yourself](/agents/verify-records/).
+- The browser verifier on this site checks the integrity of evidence packs. For certificates, use the open `geo-verify`. See [Check a signed record yourself](/agents/verify-records/).
 
 ## Terms {#terms}
 

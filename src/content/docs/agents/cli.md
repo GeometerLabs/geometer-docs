@@ -1,6 +1,6 @@
 ---
 title: "Command reference"
-description: "Every command the geo command line lists, grouped as geo help --all groups them, with what each does, its important options and exit codes."
+description: "Every command of the geo program: what it does, its main options and what its exit codes mean."
 ---
 
 This page covers every command in `geo help --all`, in the same groups. Run `geo <command> --help` for the full list of flags of any command; this page explains what each command is for and the options you will use most.
@@ -38,7 +38,9 @@ geo
 
 Prints a short status and the next step when the current folder is a project Geometer already knows. Otherwise it prints a short welcome with the ways to start: `geo practice` and `geo check`. It changes nothing and exits with 0. Run `geo --help` for the everyday commands and `geo help --all` for every command.
 
-## Charter, Bench, Review & Improve (`v0.2.0`) {#charter-bench}
+## Rules file, comparisons, review and improvement {#charter-bench}
+
+These commands work with your rules file, called a Charter (`geometer.charter/1`). They check it, compare AI models against it, package it for review and turn real mistakes into tests. They came in `v0.2.0`.
 
 All commands in this group accept both YAML (`.geometer.yaml`, `.yaml`, `.yml`) and JSON (`.json`) `geometer.charter/1` files and run completely offline without Docker or `$GEO_HOME`.
 
@@ -48,7 +50,7 @@ All commands in this group accept both YAML (`.geometer.yaml`, `.yaml`, `.yml`) 
 geo charter validate <FILE>
 ```
 
-Strictly validates a `geometer.charter/1` file and prints its target Assurance Level and canonical SHA-256 digest (matching the 5-way conformance vectors across Rust, Go, TypeScript, and Python).
+Checks a `geometer.charter/1` file strictly. It prints the level you aim for and the file's SHA-256 digest (a fingerprint), which is the same as the Rust, Go, TypeScript and Python checkers give.
 
 ### geo check-level {#geo-check-level}
 
@@ -56,7 +58,7 @@ Strictly validates a `geometer.charter/1` file and prints its target Assurance L
 geo check-level <FILE> [--proof <PROOF.json>] [--json]
 ```
 
-Evaluates cumulative `G1`–`G4` standing honestly. Unexercised required faults, unknown observations, shadow-only guards, and unverified evidence packs are surfaced explicitly and never promoted to passing.
+Says which level, `G1` to `G4`, the job has reached. A required failure that was never tried, an unknown result, a Guard that only watches and a record that was not checked are all shown, and none counts as a pass.
 
 ### geo report {#geo-report}
 
@@ -64,7 +66,7 @@ Evaluates cumulative `G1`–`G4` standing honestly. Unexercised required faults,
 geo report <FILE> [--proof <PROOF.json>] --out <REVIEW.html>
 ```
 
-Renders a self-contained single-page printable HTML executive review (zero external CSS, JS, or web fonts) showing `G1`–`G4` standing, honesty warnings, autonomy bounds, required faults, and explicit exclusions.
+Writes a one-page review for a manager, as an HTML file you can print. It needs no outside styles, scripts or fonts. It shows the level, warnings, what AI may do, the failures that must be tested and what is left out.
 
 ### geo demo {#geo-demo}
 
@@ -72,7 +74,7 @@ Renders a self-contained single-page printable HTML executive review (zero exter
 geo demo [--pack devfactory|secops|payments|commerce|markets] [--out DIR] [--json]
 ```
 
-Runs a zero-key 20-second local demo showing `geometer.charter/1` validation, Play Mode fault simulation, Guard decisions, and an offline printable HTML review report (`geometer-demo-report.html`). Appends the deterministic baseline run to `model-benchmarks.jsonl`. See [20-second zero-key demo](/agents/quickstart/#zero-key-demo).
+Runs a demo of about 20 seconds on your computer, with no keys. It shows the Charter check, Play Mode (things going wrong on purpose), Guard's decisions and a printable HTML review report that works offline (`geometer-demo-report.html`). It adds the run of the plain program without AI to `model-benchmarks.jsonl`. See [20-second zero-key demo](/agents/quickstart/#zero-key-demo).
 
 ### geo studio {#geo-studio}
 
@@ -80,7 +82,7 @@ Runs a zero-key 20-second local demo showing `geometer.charter/1` validation, Pl
 geo studio [PATH] [--charter FILE] [--port 8090] [--no-open]
 ```
 
-Launches the local Apache-2.0 **Geometer Studio** control deck on `127.0.0.1` (strict CSP, zero cloud login) for visual Charter Blueprint editing, Play Mode chaos simulation, plug-and-play multi-model auto-benchmarking, Live Guard & Approvals preview, and offline Proof export. See [Local Geometer Studio](/agents/quickstart/#geometer-studio).
+Opens **Geometer Studio**, an open-source (Apache-2.0) page on your own computer (`127.0.0.1`, strict CSP, no cloud sign-in). There you edit the Charter, try things going wrong, compare models, preview Guard and approvals and export proof files offline. See [Local Geometer Studio](/agents/quickstart/#geometer-studio).
 
 ### geo bench {#geo-bench}
 
@@ -89,7 +91,7 @@ geo bench <CHARTER> --candidates <SPEC.yaml|json> [--out <DECISION-SHEET.html>] 
 geo bench <CHARTER> --model <MODEL_SPEC> [--model <MODEL_SPEC> ...] [--allow-hosted-model] [--max-cost-usd-micros N] [--out <DECISION-SHEET.html>] [--json]
 ```
 
-Compares two or more candidate agent stacks (offline via `--candidates`) or one or more plugged-in models live (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`) alongside a deterministic non-AI baseline against a Charter's required fault classes, computing raw outcome counts and all-in cost per confirmed completion without synthetic grades. Automatically records runs to `model-benchmarks.jsonl`. Refuses to recommend candidates with rule violations, unknowns, or missing required faults. See [Compare candidates, auto-benchmark models, export reviews and improve from incidents](/agents/bench-and-improve/#bench).
+Compares AI models or whole agents against your Charter, beside a plain program without AI. Use `--candidates` for recorded results (offline), or `--model` for live models (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`). It gives counts and the full cost of each finished job, with no scores, and records each run in `model-benchmarks.jsonl`. It will not recommend a candidate that broke a rule, left a result unknown or missed a required failure. See [Compare AI models on your own work](/agents/bench-and-improve/#bench).
 
 ### geo review export {#geo-review}
 
@@ -97,7 +99,7 @@ Compares two or more candidate agent stacks (offline via `--candidates`) or one 
 geo review export <CHARTER> [--proof <PROOF.json>] [--bench <SPEC>] --out <DIR>
 ```
 
-Exports a portable, SHA-256-manifested handoff directory containing canonical Charter JSON, digest, required faults, exclusions, executive review HTML, and optional comparative Decision Sheet for downstream `guard init --from` / `npx @geometer/init --from`. See [Export a portable review bundle](/agents/bench-and-improve/#review-export).
+Puts the agreed Charter into one folder for your engineers: the JSON, its digest, the required failures, what is left out, a review page, optionally a comparison page, and a list of SHA-256 digests. `guard init --from` and `npx @geometer/init --from` read it. See [Export a portable review bundle](/agents/bench-and-improve/#review-export).
 
 ### geo improve {#geo-improve}
 
@@ -106,7 +108,7 @@ geo improve import --charter <CHARTER> --permission <PERM> --incident <INCIDENT>
 geo improve withdraw --permission <PERM> --regressions <DIR> --reason <TEXT> --out <RECEIPT.json> [--now <ISO>] [--json]
 ```
 
-Converts authorized single-tenant incidents into isolated regression fixtures under explicit replay grants with append-only SHA-256 custody logs, and purges derived fixtures on withdrawal with a verifiable deletion receipt. Private by default; zero cross-tenant pooling. See [Permissioned incident-to-regression loop](/agents/bench-and-improve/#improve).
+Turns a real mistake into a test, only with written permission that allows replay. Each customer account is kept apart, and a log that only grows records each step (SHA-256). `withdraw` deletes what was made and writes a receipt you can check. Nothing is kept or shared by default. See [Permissioned incident-to-regression loop](/agents/bench-and-improve/#improve).
 
 ## Explore {#explore}
 
@@ -116,7 +118,7 @@ Converts authorized single-tenant incidents into isolated regression fixtures un
 geo check [PATH] [--json] [--budget SECONDS] [--declarations DIR] [--require-exercised]
 ```
 
-Checks a folder and answers in plain words: a one-line verdict, the problems it found, and the next command to run. It does the same work as `geo ci` and exits with the same codes (0 nothing found, 1 a confirmed problem, 2 evidence is missing, 3 something could not run). `--json` prints the same report as `geo ci --json`. For scripts and CI, use `geo ci`, whose output never changes. See [Run kept checks in CI](/agents/run-in-ci/).
+Checks a folder and answers in plain words: a one-line verdict, the problems it found, and the next command to run. It does the same work as `geo ci` and exits with the same codes (0 nothing found, 1 a confirmed problem, 2 evidence is missing, 3 something could not run). `--json` prints the same report as `geo ci --json`. For scripts and CI, use `geo ci`, whose output never changes. See [Run your checks on every change](/agents/run-in-ci/).
 
 ### geo ci {#geo-ci}
 
@@ -124,7 +126,7 @@ Checks a folder and answers in plain words: a one-line verdict, the problems it 
 geo ci [PATH] [--json] [--report FILE] [--junit FILE] [--budget SECONDS] [--declarations DIR] [--require-exercised] [--assessment DIR]
 ```
 
-Runs the project's automatic checks headless, and then re-runs the kept checks. It writes structured JSON and JUnit XML. See [Run kept checks in CI](/agents/run-in-ci/) for each option, the exit codes and examples.
+Runs the project's automatic checks headless, and then re-runs the kept checks. It writes structured JSON and JUnit XML. See [Run your checks on every change](/agents/run-in-ci/) for each option, the exit codes and examples.
 
 **Exit codes of geo ci**
 
@@ -240,7 +242,7 @@ Per scenario the result is same, changed with rules satisfied, changed with a ru
 
 ### geo guard {#geo-guard}
 
-Guard: propose and configure a separate Guard program from the project's reviewed rules, start it, and approve or deny held calls. Nothing here deploys to production on its own. See [Guard](/agents/guard/) and [Watch with Guard](/agents/watch-with-guard/). Every subcommand takes `[PATH]`.
+Guard: propose and configure a separate Guard program from the project's reviewed rules, start it, and approve or deny held calls. Nothing here deploys to production on its own. See [Guard, the check before an action](/agents/guard/) and [Watch with Guard](/agents/watch-with-guard/). Every subcommand takes `[PATH]`.
 
 **Subcommands of geo guard**
 
@@ -277,7 +279,7 @@ Guard: propose and configure a separate Guard program from the project's reviewe
 
 ### geo assessment {#geo-assessment}
 
-Assessment reports, which Geometer also calls certificates: create a signed report from a finished check, read it, export it as a folder anyone can check without Geometer, check a report with a key you choose, and record that it was withdrawn or no longer applies. A report states what a bounded check found within its limits. See [Prove and certificates](/agents/evidence/).
+Assessment reports, which Geometer also calls certificates: create a signed report from a finished check, read it, export it as a folder anyone can check without Geometer, check a report with a key you choose, and record that it was withdrawn or no longer applies. A report states what a bounded check found within its limits. See [Records and certificates](/agents/evidence/).
 
 **Subcommands of geo assessment**
 
@@ -367,7 +369,7 @@ Writes the practice project (a small refund agent with a known mistake; `--world
 
 ### geo model {#geo-model}
 
-Model help: which model, if any, suggests rules and which one a model-change check (`geo model-upgrade`) tries. The default is no model. See [Choose a model](/agents/choose-a-model/).
+Model help: which model, if any, suggests rules and which one a model-change check (`geo model-upgrade`) tries. The default is no model. See [Connect an AI model](/agents/choose-a-model/).
 
 **Subcommands of geo model**
 
@@ -499,7 +501,7 @@ Goes back to the records from before the last upgrade. The newer records are set
 
 ## Other programs that install with geo {#programs}
 
-The installer also puts three programs next to `geo`. `geo-verify` checks an evidence pack or a certificate with no Geometer and no network; see [Verify records yourself](/agents/verify-records/). `geo-guard` is Guard itself; you start it with `geo guard start` rather than directly. `geo-model-gateway` stands in front of a model you host, for the shops on your server; see [Deploy on your server](/agents/deploy-on-your-server/#own-model).
+The installer also puts three programs next to `geo`. `geo-verify` checks an evidence pack or a certificate with no Geometer and no network; see [Check a signed record yourself](/agents/verify-records/). `geo-guard` is Guard itself; you start it with `geo guard start` rather than directly. `geo-model-gateway` stands in front of a model you host, for the shops on your server; see [Put Geometer on your own server](/agents/deploy-on-your-server/#own-model).
 
 ## Environment variables {#environment}
 
@@ -509,5 +511,5 @@ The installer also puts three programs next to `geo`. `geo-verify` checks an evi
 | --- | --- |
 | `GEO_HOME` | The records folder. The default is `~/.geometer-host`. |
 | `GEO_VERSION` | Used by the installer to choose another release. |
-| `GEO_MODEL`, `GEO_MODEL_PROPOSALS`, `GEO_MODEL_CHECK`, `GEO_MODEL_API_KEY`, `GEO_MODEL_CONSENT` | Choose a model and agree to send code from the environment. See [Choose a model](/agents/choose-a-model/#env). |
+| `GEO_MODEL`, `GEO_MODEL_PROPOSALS`, `GEO_MODEL_CHECK`, `GEO_MODEL_API_KEY`, `GEO_MODEL_CONSENT` | Choose a model and agree to send code from the environment. See [Connect an AI model](/agents/choose-a-model/#env). |
 | `GEO_KEEP_CHECKS` | How many of the newest checks `geo gc` keeps for each project. The default is 20. |

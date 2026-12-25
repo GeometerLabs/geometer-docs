@@ -1,61 +1,83 @@
 ---
 title: "Quickstart"
-description: "Run the 20-second zero-key demo, launch local Geometer Studio, or check a project, replay a problem, verify your fix, and keep the check in CI."
+description: "Try the demo in about 20 seconds, then check your own project and fix a problem."
 ---
 
-Start in 20 seconds with zero API keys and zero Docker via `geo demo`, open the local visual **Geometer Studio** workbench (`geo studio`), or walk through the full container-backed project check, replay, fix, and CI loop below.
+There are three ways to start. Each one works without the others.
 
-## 20-second zero-key demo (`geo demo`) {#zero-key-demo}
+1. [Run the demo](#zero-key-demo). It needs no account, no keys and no Docker.
+2. [Open Studio](#geometer-studio), a page on your own computer where you see and change the rules.
+3. [Check your own project](#before), fix what breaks, and keep the check.
 
-See Trustworthy Automation in action — Charter validation, deterministic Play Mode fault simulation, enforceable Guard decisions, and a printable offline review report — with zero API keys, zero Docker, and zero cloud accounts:
+## Run the demo {#zero-key-demo}
+
+Paste this in a terminal. You need Node.js.
 
 ```sh
-# Default: AI Software Factory release guard (packs/devfactory)
-npx -y @geometer/cli demo --pack devfactory
-
-# Or try bounded business operations & security presets:
-npx -y @geometer/cli demo --pack payments
-npx -y @geometer/cli demo --pack secops
+npx -y @geometer/cli demo
 ```
 
-Supported `--pack` presets are `devfactory`, `payments`, `secops`, `commerce`, and `markets`. Add `--out <DIR>` to choose where artifacts are written (default `.geometer/demo/`) or `--json` for structured output.
+In the demo, an AI wants to do five things. One of them is routine. In the others, a reply gets lost, the same message arrives twice, a tool answers with false instructions, or the work has to go to a person. For each one you see if the action goes through, waits for a person or is blocked.
 
-In one run, `geo demo`:
+Choose an example that is close to your work.
 
-1. Loads and validates the preset `geometer.charter/1` specification (for example the [Software Factory Release Guard](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/devfactory)) and computes its canonical SHA-256 digest.
-2. Runs five Play Mode fault scenarios (`routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response`, and `handoff`), printing exact `ALLOW`, `HOLD FOR HUMAN`, and `BLOCKED` decisions with call-bound payload hashes.
-3. Writes `geometer.charter.yaml` and a self-contained offline HTML report (`geometer-demo-report.html`) and records the deterministic baseline run in your local Automatic Model Performance Ledger (`model-benchmarks.jsonl`).
+| Your work | Add this to the command |
+| --- | --- |
+| Releasing software | nothing, or `--pack devfactory` |
+| Paying money out | `--pack payments` |
+| Security alerts | `--pack secops` |
+| An online store | `--pack commerce` |
+| Trading | `--pack markets` |
 
-## Local Geometer Studio (`geo studio`) {#geometer-studio}
+The demo writes two files to the folder `.geometer/demo/`. `geometer.charter.yaml` holds the rules that it used. `geometer-demo-report.html` is a report that you can open in your browser or print.
 
-Launch the Apache-2.0 single-binary **Geometer Studio** control deck locally on `127.0.0.1` (strict Content Security Policy, zero external CDNs, zero cloud login):
+<details>
+<summary>What happens inside the demo</summary>
+
+1. `geo demo` reads the rules of the example you chose, in the [Charter format](/standard/charter/), checks them and computes their SHA-256 digest.
+2. It runs the five situations `routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response` and `handoff`. For each one it prints `ALLOW`, `HOLD FOR HUMAN` or `BLOCKED`, with the hash of the exact action.
+3. It writes the two files, and adds the run to `model-benchmarks.jsonl` on your computer, so you can compare an AI model with it later.
+
+`--out <DIR>` writes the files to another folder. `--json` prints output for another program.
+
+</details>
+
+## Open Studio {#geometer-studio}
 
 ```sh
 npx -y @geometer/cli studio
 ```
 
-Pass an optional project path, `--charter <FILE>`, `--port <PORT>` (default `8090`), or `--no-open` to keep the browser closed. Studio auto-detects any existing `geometer.yaml` / `geometer.charter.yaml` in your project folder (or starts with the Software Factory preset) and gives you six focused views:
+Studio is a page that runs on your own computer. You sign in nowhere, and the page loads nothing from other websites. It reads the rules file in your project folder. If there is none, it starts with an example.
 
-- **Control Deck:** Charter digest, target `G1`–`G4` standing, exact raw run counts, workflow switcher, and instant Guard action probe bar.
-- **Charter Blueprint:** Edit, validate, and save `geometer.yaml` with accountable human owner, autonomy boundaries (`allow`, `require_human`, `forbid`, `on_unknown_outcome`), and explicit exclusions.
-- **Play Mode Chaos Lab:** Toggle fault classes (lost API replies, concurrent duplicates, prompt-injection overrides, high-impact escalations) and watch deterministic Guard containment step by step.
-- **Plug-and-Play Models & Auto-Bench:** Connect open-weight, proprietary, cloud enterprise, or local models (keys stored locally in macOS Keychain or a `0600` file, never echoed over HTTP), benchmark live or simulated against your Charter, and compare exact raw counts and cost per confirmed completion in `model-benchmarks.jsonl`. See [Choose a model](/agents/choose-a-model/) and [Compare candidates & auto-benchmark models](/agents/bench-and-improve/).
-- **Live Guard & Approvals:** Test arbitrary proposed actions against your Charter and approve or deny held calls bound to exact SHA-256 `bound_payload_hash` digests.
-- **G1–G4 Proof & Export:** Download offline printable executive review (`geometer-review.html`) and comparative model Decision Sheet (`bench.html`) reports.
+| Part of the page | What you do there |
+| --- | --- |
+| **Control Deck** | See your rules and how far they are tested, and try one action against them. |
+| **Charter Blueprint** | Write what AI may do alone, what needs a person and what it must never do. |
+| **Play Mode Chaos Lab** | Make things go wrong on purpose, and follow what Guard does, step by step. |
+| **Plug-and-Play Models & Auto-Bench** | Connect AI models, and compare what they did and what they cost on your rules. |
+| **Live Guard & Approvals** | See which actions wait, and approve or refuse them. |
+| **G1–G4 Proof & Export** | Save a report to print or to share. |
 
-:::note[Control deck, not a drag-and-drop workflow builder]
-Geometer Studio authors enforceable boundaries, fault simulations, model benchmarks, approvals, and independently verifiable proof exports around whatever coding assistant, orchestrator, or agent stack you already run.
-:::
+Studio does not build workflows. It works beside the assistant or the agent that you already use.
 
-## Full project check loop: before you start {#before}
+<details>
+<summary>Options for the studio command</summary>
 
-When you are ready to run container-backed checks against your own project repository, follow this full loop: check a project, understand a problem, fix it, keep the check, and run it in CI. The first container check spends most of its time on image downloads.
+Give a project folder after the command, or `--charter <FILE>` for one rules file. `--port <PORT>` changes the port (8090 if you leave it out), and `--no-open` keeps the browser closed. Studio listens only on `127.0.0.1`. Keys for AI models are kept in the macOS Keychain or in a file that only you can read, and the page never shows them again. See [Connect an AI model](/agents/choose-a-model/) and [Compare AI models on your own work](/agents/bench-and-improve/).
 
-- Install Geometer (or invoke via `npx -y @geometer/cli`). If Docker is not ready, Geometer offers to set it up where you are: the installer and the terminal commands (`geo doctor --fix`) show the exact commands and ask first. See [Install](/agents/install/) and [v0.2.0 Packages & install reference](/agents/packages/).
-- **Start with a Charter (`geometer.charter/1`):** In Claude Code or Cursor, connect `geo mcp serve` and run the `setup_charter` wizard (`charter_template` → human confirmation → `charter_validate` → `charter_write`), or validate an existing file offline with `geo charter validate geometer.charter.yaml`. See [Geometer Open Standard](/standard/#charter) and [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard).
-- If your agent uses MCP servers, run `npx @geometer/init` in its folder to wrap them with a preview first (or `npx @geometer/init --from ./review-bundle` to import a Workflow Review). See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/) and [Orchestrator-agnostic integrations](/agents/integrations/).
-- Have a project folder ready. If your project has an AI agent, it should be in a folder that holds files such as `package.json`, `pyproject.toml`, `go.mod` or `compose.yaml`.
-- Geometer reads the folder and does not change it. It writes into your project only when you explicitly confirm writing a Charter or keeping a check under `.geometer/`.
+</details>
+
+## Before you check your own project {#before}
+
+This part runs your own agent in containers. The first run takes the longest, because it downloads images.
+
+- **Install Geometer**, or keep using `npx -y @geometer/cli`. If Docker is not ready, `geo doctor --fix` shows the commands that set it up and asks before it runs them. See [Install Geometer](/agents/install/).
+- **Have a project folder ready.** It holds a file such as `package.json`, `pyproject.toml`, `go.mod` or `compose.yaml`.
+- **Write your rules, if you want to.** Your coding assistant can write them with you: it asks four questions and shows you the file before it saves it. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard). To check a file that you have, run `geo charter validate geometer.charter.yaml`.
+- **If your agent uses MCP servers**, run `npx @geometer/init` in its folder. It shows you the change before it makes it. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
+
+Geometer reads your folder and does not change it. It writes there only when you say yes to a rules file or to a kept check, in the folder `.geometer/`.
 
 ## Try the practice agent first {#open}
 
@@ -93,7 +115,7 @@ The verdict names the problem by what happened, for example that a customer was 
 
 ## Replay it {#replay}
 
-Run `geo replay <finding>`. Geometer repeats the run from a clean start with the same recorded answers as the first time, so you can see for yourself that the problem is real. See [Concepts](/agents/concepts/#replay).
+Run `geo replay <finding>`. Geometer repeats the run from a clean start with the same recorded answers as the first time, so you can see for yourself that the problem is real. See [Checks, rules and problems](/agents/concepts/#replay).
 
 ## Check your fix {#fix}
 
@@ -118,7 +140,7 @@ Run `geo regression keep <finding>`. Geometer records the problem again as a che
 
 `geo check` runs your kept checks after the automatic checks. In scripts and CI use `geo ci`, which does the same work with output made for machines. Run `geo` on its own for a short status and the next step.
 
-Both commands exit with 0 when nothing failed, 1 when a confirmed problem or a reproduced kept check was found, 2 when required evidence is missing and 3 for an infrastructure failure such as Docker not running. To use it in CI, see [Run kept checks in CI](/agents/run-in-ci/).
+Both commands exit with 0 when nothing failed, 1 when a confirmed problem or a reproduced kept check was found, 2 when required evidence is missing and 3 for an infrastructure failure such as Docker not running. To use it in CI, see [Run your checks on every change](/agents/run-in-ci/).
 
 ## About the practice project {#practice}
 
@@ -126,8 +148,8 @@ The sample refund agent has a known mistake. The practice check reaches every ru
 
 ## What next {#what-next}
 
-- [Compare candidates, export reviews and improve from incidents](/agents/bench-and-improve/) (`geo bench`, `geo review export`, and `geo improve`.)
-- [Orchestrator-agnostic integrations](/agents/integrations/) (Temporal, LangGraph, Google ADK, MCP Relay, and Unified Guard CLI.)
-- [Concepts](/agents/concepts/) (What a rule, a situation, a problem and a kept check are.)
-- [Watch with Guard](/agents/watch-with-guard/) (Record what Guard would stop before it stops anything.)
-- [Issue a certificate](/agents/issue-a-certificate/) (Share what was checked with a reviewer.)
+- [Checks, rules and problems](/agents/concepts/) explains the words on this page.
+- [Let Guard watch first](/agents/watch-with-guard/) records what Guard would stop, before it stops anything.
+- [Compare AI models on your own work](/agents/bench-and-improve/) shows which model keeps to your rules.
+- [Connect Guard to the tools you have](/agents/integrations/), for example Temporal, LangGraph or an MCP server.
+- [Issue and share a certificate](/agents/issue-a-certificate/) to show somebody what was checked.

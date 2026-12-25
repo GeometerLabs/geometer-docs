@@ -1,6 +1,6 @@
 ---
 title: "Plans and what Geometer charges"
-description: "Two price lists. Operators pay a plan for each live shop, with messages and AI included. Builders on their own servers pay one flat licence for each live client business."
+description: "Operators pay a plan for each live shop, with messages and AI included. Builders on their own servers pay one flat licence for each client business."
 ---
 
 Geometer charges a plan for each live shop, or a flat licence for each live client business. Building, testing and the templates are free.

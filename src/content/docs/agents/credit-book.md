@@ -1,6 +1,6 @@
 ---
 title: "The credit book"
-description: "A Fees variant for shops: the owner writes who owes what in their own words, and a reminder goes only after the owner's tap and the customer's yes."
+description: "The owner writes who owes what, in their own words. A reminder goes out only after the owner’s tap and the customer’s yes."
 ---
 
 A hardware, electrical or spares shop keeps a book of who owes what. The credit book is that book on WhatsApp.

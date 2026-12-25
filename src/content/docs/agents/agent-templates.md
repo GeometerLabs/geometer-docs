@@ -1,6 +1,6 @@
 ---
-title: "What you can build"
-description: "The agent templates you can set up for a shop (Bookings and Fees), the example agents, and how to bring an agent you wrote yourself."
+title: "What you can build for a shop"
+description: "The two agents you can set up for a shop today, the example agents, and how to bring one that you wrote yourself."
 ---
 
 You can set up a ready agent template for a shop in a few minutes, or put Guard in front of an agent you wrote. This page shows the choices.
@@ -79,7 +79,7 @@ Next: [check your agent before it goes live](/agents/check-before-live/).
 
 ## The example agents {#examples}
 
-Geometer also has fourteen small open agents that take consequential actions, each built to act correctly. They show how the Geometer engine checks an agent. See [Introduction](/agents/introduction/) and [Check your agent](/agents/check-your-agent/). You can take one and use it with your own model key and your own services.
+Geometer also has fourteen small open agents that take consequential actions, each built to act correctly. They show how the Geometer engine checks an agent. See [What Geometer does](/agents/introduction/) and [Check your agent](/agents/check-your-agent/). You can take one and use it with your own model key and your own services.
 
 - **Payments:** refund-desk, lending, claims, creator-payouts, purchasing.
 - **Commerce and support:** booking-change, support-compensation, access-grants.

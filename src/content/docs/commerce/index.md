@@ -1,21 +1,30 @@
 ---
 title: "Geometer Commerce"
-description: "Self-hosted AI storefront sidecar speaking ACP, UCP with AP2 mandates, and MCP — with exact price and margin floors, Approvals Inbox, and offline-verifiable dispute packs."
+description: "Decide which refunds, returns and orders from AI go through on their own, and which ones wait for you."
 sidebar:
   label: Overview
+pages: true
 ---
 
-Geometer Commerce gives your online store or B2B catalogue a second front door made for AI shopping agents (ChatGPT, Gemini, Claude, and custom buying agents). You stay Merchant of Record on your own Stripe or Razorpay account with **0% GMV commission** — your customer data, payment keys, and price floors stay on your server.
+Your online store gets routine requests all day. A shirt has to change from M to L, or somebody returns a jacket after two days. Geometer Commerce closes those requests with your rules. A large or unusual one waits for your yes.
 
-## Start here
+It also lets AI assistants such as ChatGPT, Gemini and Claude buy from your store. They see your products and prices, and they stay inside the same rules.
 
-1. [Quickstart](/commerce/quickstart/) — launch with `geometer-commerce start`, connect Claude/Cursor/VS Code in one command, and run all 15 built-in AI shopper crash tests.
-2. [Guided setup wizard & Approvals Inbox](/commerce/setup-wizard/) — connect WooCommerce, Shopify, Medusa v2, or Custom REST, drag-and-drop a SKU Cost CSV, draft margin rules in plain English, and approve held orders from localhost.
-3. [Verify receipts & dispute packs](/commerce/verify/) — inspect signed records and offline chargeback evidence packs with `commerce-verify`.
+You stay the seller. Payments go to your own Stripe or Razorpay account, and Geometer takes no share of a sale. Your customer data, payment keys and price limits stay on your own server.
 
-## What stays locked down
+## What stays in your hands {#what-stays-locked-down}
 
-- **Public vs. admin separation:** Public traffic reaches only the storefront endpoints (`/ucp`, `/acp`, `/mcp`, `/feeds`, and `/webhooks`). The embedded Admin Console, rule edits, stop switches, and approvals stay strictly on your local machine (`127.0.0.1:8081`).
-- **Exact decimal math and cost floors:** All price, tax, shipping, fee, and margin calculations use exact decimal math with no rounding drift. Items without a configured cost are refused instead of selling at a loss.
-- **Strict shopping-agent boundary:** Shopping agents cannot override your floor prices, self-approve orders, disarm stop switches, widen limits, or stack excluded coupons.
-- **Exact-cart approvals and locked sale terms:** High-value orders wait for a human approval tied to that exact cart, and every return is checked against the return terms locked at the time of sale.
+- **Your settings are not public.** Shoppers and AI assistants reach only the shop front. Rules, approvals and the stop switch open only on your own computer.
+- **Nothing sells below your cost by mistake.** You give the cost of each item. An item without a cost is refused.
+- **An AI shopper cannot change a rule.** It cannot go below your lowest price, approve its own order, raise a limit, switch off a stop or combine coupons that you excluded.
+- **A large order waits for you.** Your yes counts for that exact cart and for no other.
+- **The terms of the sale stay.** A return is checked against the terms that the customer had on the day of the sale.
+
+## For your technical team {#technical}
+
+Commerce runs beside your store as one program, `geometer-commerce`. It works with Shopify, WooCommerce, Medusa v2 or your own REST API.
+
+- **Protocols.** It speaks ACP, UCP with AP2 mandates, and MCP.
+- **Public addresses.** Only `/ucp`, `/acp`, `/mcp`, `/feeds` and `/webhooks` are open to the internet. The admin page stays on `127.0.0.1:8081`.
+- **Money.** Prices, tax, shipping, fees and margins are worked out with exact decimals, so nothing is lost to rounding.
+- **Records.** Every sale leaves a signed record, and `commerce-verify` checks it offline. A dispute pack holds everything about one order.

@@ -1,41 +1,44 @@
 ---
-title: "Geometer Charter format (geometer.charter/1)"
-description: "Plain-language guide to geometer.charter/1 — the open rules file that defines what AI may do, when a person must step in, what sits outside scope, and which record confirms what happened."
+title: "The Charter, a file with your rules"
+description: "What each part of the file means, with one complete example to copy."
 ---
 
-A **Geometer Charter (`geometer.charter/1`)** is a small, plain-text rules file (written in YAML or JSON) that both business leads and engineers can read.
+A Charter is a small text file with your rules. A business lead and an engineer can both read it. Its format is called `geometer.charter/1`, and it is written in YAML or JSON.
 
-Before AI touches anything live, the Charter puts four decisions in one place:
+Before AI touches anything real, the file answers four questions.
 
 1. **What AI may do** on its own (and the exact action it covers).
 2. **What still needs a person** (approval thresholds, exceptions, and the named owner).
-3. **What happens when a reply goes missing or is unclear** (never silently retrying).
-4. **Which business record confirms what actually happened** — plus an explicit list of what sits outside Geometer's checks.
+3. **What happens when a reply goes missing or is unclear** (it is never sent again without anyone knowing).
+4. **Which business record confirms what actually happened.** It also lists what Geometer's checks do not cover.
 
-## Why start with one Charter? {#why}
+## Why start with one file {#why}
 
-Instead of burying business limits inside prompts or one vendor's settings, you write the Charter once. Every stage of Geometer reads from that **same file**:
+If your limits are written inside instructions to the AI or in one company's settings, they are hard to find and hard to move. With a Charter you write them once, and every stage reads the **same file**.
 
-- **Choose (`geo bench`)** — Compare candidate AI models, agent frameworks, and a plain non-AI baseline against the same rules.
-- **Test (`geo practice`)** — Run pre-launch failure tests (lost replies, duplicate calls, crashes) before shipping.
-- **Guard (`geo-guard`)** — Enforce hard caps and one-tap human approvals outside the model.
-- **Verify (`geo-verify`)** — Check signed decision records offline and match them to your own billing, SIEM, or order ledger.
+- **Choose (`geo bench`).** Compare AI models, agent frameworks and a plain program without AI against the same rules.
+- **Test (`geo practice`).** Before you go live, try what goes wrong: a lost reply, the same request twice, a crash.
+- **Guard (`geo-guard`).** Keep hard limits, and ask a person with one tap, outside the AI model.
+- **Verify (`geo-verify`).** Check signed records of decisions without a network, and match them to your own billing, security log (SIEM) or order book.
 
-Because `geometer.charter/1` is an open Apache-2.0 format, you can switch AI models or orchestrators without rewriting your rules.
+The format is open (Apache-2.0). You can change the AI model or the program that runs your jobs without writing your rules again.
 
 ## Three ways to create a Charter {#create}
 
-### 1. In Claude.ai or ChatGPT (nothing to install)
+### 1. In Claude.ai or ChatGPT (nothing to install) {#1-in-claudeai-or-chatgpt-nothing-to-install}
+
 1. Open **Settings → Connectors → Add custom connector** in Claude.ai or ChatGPT.
-2. Paste Geometer's stateless connector URL: `https://mcp.geometer.dev/mcp` *(zero data stored)*.
+2. Paste Geometer's address: `https://mcp.geometer.dev/mcp`. It stores no data.
 3. Describe the task you want AI to handle, which cases still need a person, and what mistake you want to stop. Geometer checks every field and hands back a valid `geometer.charter/1` file you can review with your team.
 
-*(Running inside a private cloud? Self-hosted [`geo-workspace`](/agents/enterprise-vpc/#workspace) exposes the same `/mcp` endpoint inside your VPC.)*
+If you run in your own private cloud, your own [`geo-workspace`](/agents/enterprise-vpc/#workspace) has the same `/mcp` address inside your network.
 
-### 2. Inside Claude Code, Cursor, or VS Code (local repo)
-Connect [`geo mcp serve`](/agents/use-with-your-coding-assistant/#charter-wizard) in your editor. Your coding assistant reads your existing repo, asks four plain questions, confirms the limits and owner with you, validates the file, and saves `geometer.charter.yaml` directly into Git.
+### 2. Inside Claude Code, Cursor, or VS Code (local repo) {#2-inside-claude-code-cursor-or-vs-code-local-repo}
 
-### 3. By hand (or from an open example)
+Connect [`geo mcp serve`](/agents/use-with-your-coding-assistant/#charter-wizard) in your editor. Your coding assistant reads your code, asks four plain questions, confirms the limits and owner with you, validates the file, and saves `geometer.charter.yaml` in your project, ready to commit to Git.
+
+### 3. By hand (or from an open example) {#3-by-hand-or-from-an-open-example}
+
 Start from one of the examples in [`GeometerLabs/geometer-spec`](https://github.com/GeometerLabs/geometer-spec/tree/main/charter/examples) (`secops`, `payments`, `commerce`, `markets`) and check it locally:
 
 ```sh
@@ -45,25 +48,29 @@ geo charter digest geometer.charter.yaml
 
 ## What each section means {#fields}
 
-| Field | Plain-English meaning | Required? |
-| :--- | :--- | :--- |
-| `spec` | Always `"geometer.charter/1"` so every tool knows the exact format version. | Yes |
-| `id` | Short lowercase identifier for this workflow (for example `secops.alert-triage` or `payments.refund-agent`). | Yes |
-| `version` | Revision label you bump when rules change (for example `"1.0.0"` or `"2026-12-22"`). | Yes |
-| `title` | Human-readable title shown in reviews, workspaces, and audit reports. | Yes |
-| `owner` | Accountable person/team (`name`, `role`, `contact`) who can pause, narrow, or expand AI authority. | Yes |
-| `action` | The one consequential action covered (`name`, `system`, `system_of_record` — the ledger/tool that confirms what actually happened). | Yes |
-| `autonomy.allow` | Concrete cases AI may handle on its own inside limits. | Yes |
-| `autonomy.require_human` | Cases that must pause for a named human reviewer before executing. | Yes (may be `[]` at `G1`) |
-| `autonomy.forbid` | Actions blocked even if the AI requests them. | Yes |
-| `autonomy.on_unknown_outcome` | What happens when a tool reply is lost or unclear: `hold_for_human`, `deny`, `reconcile_first`, or `escalate_and_freeze`. Blind retry (`blind_retry`) is rejected by the validator. | Yes |
-| `coverage.covered_paths` | Which runtime paths pass through Geometer's checks. | Yes |
-| `coverage.exclusions` | Explicit, non-empty list of bypass paths or external actions **not** covered by this Charter (for example manual changes made directly in a provider dashboard). | Yes (must be non-empty) |
-| `tests` | Required failure scenarios (`lost_reply`, `duplicate_request`, `crash`, etc.) and optional local test runner command. | Yes |
-| `target_level` | Target [Assurance Level](/standard/#assurance-levels): `G1` (Declared), `G2` (Crash-Tested), `G3` (Guarded), or `G4` (Reconciled — requires signing enabled). | Yes |
-| `modules` | Optional add-on rules for `memory` (bitemporal facts & retention), `privacy` (redaction / Trust modes), and `signing` (key suite such as `ed25519` or hybrid `ed25519+ml-dsa-65`). | Optional (`{}` allowed) |
+The middle column says what each field is for in everyday words. The names in the first column are the ones used in the file.
 
-## Complete example (`secops.alert-triage`) {#example}
+| Field | What it means | Required? |
+| :--- | :--- | :--- |
+| `spec` | Always `"geometer.charter/1"`, so every tool knows the format version. | Yes |
+| `id` | A short name in small letters for this job (for example `secops.alert-triage` or `payments.refund-agent`). | Yes |
+| `version` | A version label that you raise when the rules change (for example `"1.0.0"` or `"2026-12-22"`). | Yes |
+| `title` | A title for people, shown in reviews, workspaces and audit reports. | Yes |
+| `owner` | The person or team responsible (`name`, `role`, `contact`), who can pause, narrow or widen what AI may do. | Yes |
+| `action` | The one action that is covered (`name`, `system`, `system_of_record`: the books or tool that confirm what happened). | Yes |
+| `autonomy.allow` | Cases AI may handle on its own, within limits. | Yes |
+| `autonomy.require_human` | Cases that wait for a named person before anything happens. | Yes (may be `[]` at `G1`) |
+| `autonomy.forbid` | Actions that are blocked even if the AI asks for them. | Yes |
+| `autonomy.on_unknown_outcome` | What happens when a reply is lost or unclear: `hold_for_human`, `deny`, `reconcile_first` or `escalate_and_freeze`. Trying again without checking (`blind_retry`) is rejected by the checker. | Yes |
+| `coverage.covered_paths` | Which routes go through Geometer's checks. | Yes |
+| `coverage.exclusions` | A list, never empty, of ways around the checks and outside actions that this Charter does **not** cover (for example manual changes made directly in a provider dashboard). | Yes (must be non-empty) |
+| `tests` | The failures that must be tested (`lost_reply`, `duplicate_request`, `crash` and so on), and optionally the command that runs your tests. | Yes |
+| `target_level` | The [level](/standard/#assurance-levels) you aim for: `G1` (Declared), `G2` (Crash-Tested), `G3` (Guarded), or `G4` (Reconciled, which needs signing turned on). | Yes |
+| `modules` | Optional extra rules for `memory` (facts with their dates, and how long to keep them), `privacy` (hiding data, Trust modes) and `signing` (the kind of key, such as `ed25519` or both `ed25519+ml-dsa-65`). | Optional (`{}` allowed) |
+
+## A complete example {#example}
+
+This one is for sorting security alerts (`secops.alert-triage`). The AI may link a repeat alert to an open case. It may not close a high-risk alert without an analyst.
 
 ```yaml
 spec: geometer.charter/1
@@ -103,10 +110,17 @@ modules:
     suite: ed25519
 ```
 
-## Five-language validation & open schema {#spec}
+## Five languages check it the same way {#spec}
 
-Every conforming validator — Rust (`geo-charter` / `geo`), Go (`geocharter`), TypeScript (`@geometer/contracts`), Python (`geometer-contracts`), and the specification's reference validator — checks unknown fields strictly and hashes canonical UTF-8 sorted-key JSON to the exact same SHA-256 digest.
+You can check a Charter with tools in five programming languages, and each gives the same answer and the same fingerprint.
 
-- Read the [Charter Translation Guide (for AI & Teams)](/standard/charter-translation/) — the canonical Human ↔ Charter context guide for translating between plain business language and `geometer.charter/1`.
-- Read the full [Geometer Open Standard](/standard/) (`G1`–`G4` levels and Proof Envelopes).
-- Browse the JSON Schema, examples, and conformance vectors in [GeometerLabs/geometer-spec](https://github.com/GeometerLabs/geometer-spec) (Apache-2.0).
+<details>
+<summary>In technical terms</summary>
+
+Every conforming validator (Rust `geo-charter` / `geo`, Go `geocharter`, TypeScript `@geometer/contracts`, Python `geometer-contracts`, and the specification's reference validator) checks unknown fields strictly and hashes canonical UTF-8 sorted-key JSON to the exact same SHA-256 digest.
+
+</details>
+
+- Read [From plain words to a Charter](/standard/charter-translation/), the shared guide for going between business language and `geometer.charter/1`.
+- Read the full [Geometer Open Standard](/standard/) (the levels `G1` to `G4` and signed records).
+- Browse the JSON Schema, examples and shared test cases in [GeometerLabs/geometer-spec](https://github.com/GeometerLabs/geometer-spec) (Apache-2.0).

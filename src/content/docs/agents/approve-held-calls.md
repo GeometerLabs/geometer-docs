@@ -1,6 +1,6 @@
 ---
-title: "Approve or deny held calls"
-description: "Review a call Guard is holding and approve it once or deny it. Add approvers and exceptions."
+title: "Approve or refuse a waiting action"
+description: "See what Guard is holding. Approve it once, or refuse it. Add people who may approve, and add exceptions."
 ---
 
 When a rule says a call needs a person, Guard holds it. This guide shows what you see and what each choice does, and how to say who may approve.
@@ -58,7 +58,7 @@ At least one `--match field=value` is required. An exception never skips the ref
 
 ## If something looks wrong {#stop}
 
-Run `geo guard kill` to stop all new calls, or `geo guard agent-stop <agent>` to stop one agent. Both stop new calls only. Anything already sent is not undone. See [Guard](/agents/guard/#stop).
+Run `geo guard kill` to stop all new calls, or `geo guard agent-stop <agent>` to stop one agent. Both stop new calls only. Anything already sent is not undone. See [Guard, the check before an action](/agents/guard/#stop).
 
 - [Watch with Guard](/agents/watch-with-guard/) (Setting Guard up.)
-- [What Guard does for each tool](/agents/autonomy/) (How to read what Guard does with each action.)
+- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)

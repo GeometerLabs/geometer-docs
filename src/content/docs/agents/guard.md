@@ -1,6 +1,6 @@
 ---
-title: "Guard"
-description: "How Guard watches the calls your agents make, stops the ones that break your rules, holds large ones for approval and records every decision."
+title: "Guard, the check before an action"
+description: "Guard stands between your agent and its tools. It stops actions that break a rule, holds large ones for a person, and writes down every decision."
 ---
 
 Guard sits between your agents and the tools they call, such as a payment service. It checks each call against your rules before the call is sent, and holds a call that needs a person until someone approves or denies it.
@@ -101,10 +101,10 @@ The entry holds digests, not values. To keep the arguments and the reply as well
 
 ## Your decisions are recorded {#record}
 
-Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and stopping calls in production. Guard's decisions also go into the Prove record. See [Prove and certificates](/agents/evidence/). The names you type are stored as typed. This computer has no accounts, so Geometer cannot check who you are.
+Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and stopping calls in production. Guard's decisions also go into the Prove record. See [Records and certificates](/agents/evidence/). The names you type are stored as typed. This computer has no accounts, so Geometer cannot check who you are.
 
 ## Next {#next}
 
-- [Watch with Guard, then stop rule-breaking calls](/agents/watch-with-guard/) (Set Guard up step by step.)
-- [Approve or deny held calls](/agents/approve-held-calls/) (Use the three choices.)
-- [What Guard does for each tool](/agents/autonomy/) (How to read what Guard does with each action.)
+- [Let Guard watch first](/agents/watch-with-guard/) (Set Guard up step by step.)
+- [Approve or refuse a waiting action](/agents/approve-held-calls/) (Use the three choices.)
+- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)

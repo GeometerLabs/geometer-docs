@@ -1,4 +1,5 @@
-// Three small plugins for the docs' Markdown.
+// Four small plugins for the docs' Markdown. Astro keeps the finished pages in a cache, and a change in this file does not clear it:
+// after a change here, build once with `npx astro build --force`.
 //
 // 1. headingIds: the docs were written with stable anchor ids ("## The panel {#panel}") so links like /set-up-a-shop/#panel
 //    never break when a heading is reworded. Starlight would derive ids from the heading text instead, so this plugin reads the
@@ -10,6 +11,8 @@
 // 3. tables (a rehype plugin): puts each table in a <div class="table"> that scrolls on its own, and writes the column's heading on each
 //    cell (data-label), so that on a phone every row can become a short list that still says what each value is. A table of two columns
 //    needs no labels there: the first cell is the name and the second is what it means. The styles are in src/styles/geometer.css.
+// 4. wrapText: a command's form or a sentence in a plain text block is one long line, and on a phone most of it was out of sight. A text
+//    block of up to three lines now wraps. A longer one may be a drawing or a table, so it keeps its lines and scrolls.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,12 +75,23 @@ export function headingIds() {
     const walk = (node) => {
       if (node.type === "heading") {
         const last = node.children[node.children.length - 1];
-        const m = last?.type === "text" && last.value.match(/\s*\{#([a-z0-9-]+)\}$/);
+        const m = last?.type === "text" && last.value.match(/\s*\{#([a-z0-9_\u2014-]+)\}$/);
         if (m) {
           last.value = last.value.slice(0, -m[0].length);
-          node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id: m[1] } };
+          // Astro has already turned "--" into a dash here; an id such as "1-install--start" gets its two hyphens back.
+          node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id: m[1].replaceAll("\u2014", "--") } };
         }
       }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+export function wrapText() {
+  return (tree) => {
+    const walk = (node) => {
+      if (node.type === "code" && /^(text|txt)?$/.test(node.lang ?? "") && node.value.split("\n").length < 4) node.meta = `${node.meta ?? ""} wrap`.trim();
       node.children?.forEach(walk);
     };
     walk(tree);

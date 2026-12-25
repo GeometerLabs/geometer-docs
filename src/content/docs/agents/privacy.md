@@ -1,6 +1,6 @@
 ---
 title: "Privacy and security"
-description: "No account and no telemetry in Geometer. What uses the network, what the website’s forms collect, what Geometer writes and how to report a problem."
+description: "Geometer needs no account and sends no usage data. See what uses the network, what the website’s forms collect and how to report a problem."
 ---
 
 Geometer runs on your computer. Geometer has no account and no telemetry, and it sends nothing about you or your project anywhere. The website has two forms, one to ask for help and one for updates by email, and this page says exactly what they collect. It also lists what does use the network and what Geometer writes into your project.
@@ -37,7 +37,7 @@ The website has two forms: the request for help or for a design-partner evaluati
 | A hosted model | Only if you choose a hosted model with `geo model use api` and agree | Excerpts of your code and your agent's requests go to the service you named, under your agreement with that provider. |
 | Publish a certificate link | Not switched on yet. Only when you run `geo certificate publish` and confirm | The certificate's public part goes to the link service. See below. |
 
-Geometer's own calls, such as a model download or a call to a hosted model, are written to a ledger that keeps only the host and port. See [Choose a model](/agents/choose-a-model/) for what each model choice sends.
+Geometer's own calls, such as a model download or a call to a hosted model, are written to a ledger that keeps only the host and port. See [Connect an AI model](/agents/choose-a-model/) for what each model choice sends.
 
 ## Publishing a certificate link (not switched on yet) {#certificate-links}
 
@@ -69,7 +69,7 @@ Exports such as certificates and evidence go to the records folder, never to you
 
 ## Your records {#records}
 
-The details of each call recorded by Guard (its arguments) are stored locked on your computer. Without the key, a copy of the files does not reveal them. You choose how long they are kept with `geo prove retention`. You can give someone a credential that can only export a record. See [Prove and certificates](/agents/evidence/).
+The details of each call recorded by Guard (its arguments) are stored locked on your computer. Without the key, a copy of the files does not reveal them. You choose how long they are kept with `geo prove retention`. You can give someone a credential that can only export a record. See [Records and certificates](/agents/evidence/).
 
 ## Checking what you download {#binaries}
 

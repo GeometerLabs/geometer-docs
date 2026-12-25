@@ -1,6 +1,6 @@
 ---
-title: "Deploy on your server"
-description: "From an empty Ubuntu server to the first live shop with the Geometer deploy bundle, with Guard in front of every call, backups, restore, stop and start."
+title: "Put Geometer on your own server"
+description: "From an empty Ubuntu server to the first live shop, with Guard in front of every action, and backups that you can restore."
 ---
 
 You run your agents on a server of your own. Geometer charges for assurance (Guard holding the limits outside the AI, the signed licence, alerts from outside your server, the monthly report with its QR check, crash tests), not for hosting. The server, its bill, your AI key and your WhatsApp account are yours.
@@ -27,7 +27,7 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 
      The account page shows the install lines with your code already in them. It asks for your domain, says what it will do, and asks before it changes anything.
 
-*Deploying for a mid-market or enterprise team inside a private cloud VPC with Docker Compose, Helm, or starter AWS/GCP/Azure Terraform templates and the Shared Customer Workspace? See [Enterprise VPC deployment & Shared Customer Workspace](/agents/enterprise-vpc/).*
+*Deploying for a mid-market or enterprise team inside a private cloud VPC with Docker Compose, Helm, or starter AWS/GCP/Azure Terraform templates and the Shared Customer Workspace? See [Run it in your company’s own network](/agents/enterprise-vpc/).*
 
 5. **Sign in.** Run `geometer invite builder` on the server for a one-time link to the panel. Its first run asks for the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
@@ -42,7 +42,7 @@ After the install, `geometer status`, `geometer logs`, `geometer invite builder`
 ## Connect AI tools, custom agents and company APIs {#connect-and-byo}
 
 - **One-command MCP connect (runs on your laptop):** Run `geometer connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to connect the shop's limited public MCP endpoint without exposing admin or provider keys. When run on a server or over SSH (`--server <folder>`), `connect` avoids editing the server's home folder and prints the copy-paste command for your laptop instead.
-- **Orchestrator-agnostic SDKs & adapters (`v0.2.0`):** Connect custom agents and existing workflow engines with `@geometer/guard-client` (TypeScript client + Temporal adapter), `github.com/GeometerLabs/geometer-sdk/go/geotemporal` (Go Temporal adapter), `geometer-guard-client` (`orchestrators.py` for LangGraph & Google ADK), or `geo-mcp-relay`. See [Orchestrator-agnostic integrations](/agents/integrations/).
+- **Orchestrator-agnostic SDKs & adapters (`v0.2.0`):** Connect custom agents and existing workflow engines with `@geometer/guard-client` (TypeScript client + Temporal adapter), `github.com/GeometerLabs/geometer-sdk/go/geotemporal` (Go Temporal adapter), `geometer-guard-client` (`orchestrators.py` for LangGraph & Google ADK), or `geo-mcp-relay`. See [Connect Guard to the tools you have](/agents/integrations/).
 - **Company APIs and Approvals Inbox:** Import a Workflow Review bundle with `npx @geometer/init --from ./review-bundle` or use the Unified Guard CLI (`node openapi-guard/cli.ts spec draft` / `approvals`) so named approvers review and approve held calls in a browser instead of using `curl`.
 
 ## Shops run on Go {#go}

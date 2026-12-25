@@ -81,6 +81,8 @@ h1, h2, h3, h4 { letter-spacing: -0.03em; text-wrap: balance; }
   .top button[data-open-modal]:hover { border-color: var(--rule); color: var(--ink); }
   .top button > kbd { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--zone); color: var(--ink); font-size: 0.875rem; }
 }
+/* Between a phone and a laptop the links need the room: the search field starts right after the name and leaves out its key. */
+@media (min-width: 50rem) and (max-width: 67.99rem) { .top { grid-template-columns: auto minmax(0, 1fr) auto; } .top button > kbd { display: none; } .links { gap: 1.1rem; } .top-end { gap: 0.35rem; } }
 /* A page without a menu (the home page): the header stands on the page's own column. On a phone it keeps the theme button, which other
    pages have in their menu. */
 :root:not([data-has-sidebar]) { & .page > .header { padding-inline: var(--edge); } @media (min-width: 50rem) { & .top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2.5rem; } } }
@@ -118,6 +120,8 @@ h1, h2, h3, h4 { letter-spacing: -0.03em; text-wrap: balance; }
 /* Search. */
 site-search dialog { border: 2px solid var(--ink); border-radius: 0; background: var(--canvas); }
 site-search dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* The field takes the focus when the window opens. Its own border shows that; a second ring around it was one line too many. */
+#starlight__search .pagefind-ui__search-input:focus { outline: 0; border-color: var(--rule); box-shadow: inset 0 0 0 1px var(--rule); }
 #starlight__search { --pagefind-ui-border-radius: 0; --pagefind-ui-border-width: 2px; --pagefind-ui-border: var(--ink); --pagefind-ui-tag: var(--zone); --pagefind-ui-primary: var(--ink); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--canvas); }
 
 /* 4. The menu (Sidebar): a flat field in the product's tint, the product on top, then its pages. */
@@ -190,8 +194,9 @@ button.sl-menu-button:has(~ :popover-open) { background: var(--ink); color: var(
 .doc-toc nav > ul::before { content: ""; position: absolute; inset-block: 0.75rem; left: 0; width: 3px; background: var(--line); }
 .doc-toc a { position: relative; padding: 0.32rem 0 0.32rem calc(1.35rem + 0.9rem * var(--depth)); border-radius: 0; color: var(--muted); font-size: 1rem; line-height: 1.35; text-decoration: none; }
 .doc-toc a:hover { color: var(--ink); text-decoration: underline 2px var(--rule); text-underline-offset: 0.25em; }
-.doc-toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
-.doc-toc a[aria-current="true"]::before { content: ""; position: absolute; top: 0.52rem; left: -0.5rem; width: 1.15rem; height: 1.15rem; border: 4px solid var(--rule); border-radius: 50%; background: var(--canvas); }
+/* The first entry is marked until the reader has scrolled to another one. */
+:is(.doc-toc a[aria-current="true"], .doc-toc nav:not(:has([aria-current="true"])) > ul > li:first-child > a) { color: var(--ink); font-weight: 600; }
+:is(.doc-toc a[aria-current="true"], .doc-toc nav:not(:has([aria-current="true"])) > ul > li:first-child > a)::before { content: ""; position: absolute; top: 0.52rem; left: -0.5rem; width: 1.15rem; height: 1.15rem; border: 4px solid var(--rule); border-radius: 50%; background: var(--canvas); }
 /* Narrow windows: the same list in a bar under the header. */
 mobile-starlight-toc nav { top: var(--sl-nav-height); border: 0; background: var(--canvas); }
 mobile-starlight-toc summary { padding-inline: var(--edge); border-bottom: 2px solid var(--line); font-size: 1rem; }
@@ -257,6 +262,8 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 .sl-markdown-content .table th { border-bottom-color: var(--ink); font-weight: 600; line-height: 1.35; vertical-align: bottom; }
 .sl-markdown-content .table tbody tr:last-child > * { border-bottom-color: var(--ink); }
 .sl-markdown-content .table td:first-child { font-weight: 500; }
+/* Two columns, a name and what it means: the same split in every table of a page, so the second column stays in one line. */
+.sl-markdown-content .table table:not(:has(th:nth-child(3))) th:first-child { width: 36%; }
 @media (max-width: 43rem) {
   .sl-markdown-content .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sl-markdown-content .table > table, .table :is(tbody, tr) { display: block; }
@@ -288,6 +295,8 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 .expressive-code .frame .title { padding: 0.8rem 1.25rem 0; font-family: var(--__sl-font); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .expressive-code .frame.is-terminal .header { justify-content: flex-start; }
 .expressive-code .copy button { border-radius: 999px; }
+/* The words of a chat, in a selling guide: text, not code. The copy button stays, because an Operator pastes them into WhatsApp. */
+.expressive-code pre[data-language="message"] code { font-family: var(--__sl-font); font-size: 1.0625rem; line-height: 1.55; }
 
 /* 7. What follows the text: all pages of a section, a Note's sources, the next page, the end. */
 .pages { margin-top: 3.5rem; padding-top: 1.15rem; border-top: 2px solid var(--ink); }
@@ -325,7 +334,7 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 .site-end { --ink: #fff; --rule: var(--pale); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr); gap: 2rem 3rem; margin-top: 4.5rem; padding: 3rem var(--edge) 3.25rem; background: var(--after); color: #fff; }
 .site-end-say p { max-width: 22em; margin-top: 0.75rem; line-height: 1.5; } .site-end a { color: #fff; } .site-end-say p a { text-decoration: underline 2px var(--pale); text-underline-offset: 0.2em; }
 .site-end nav b { display: block; margin-bottom: 0.4rem; font-weight: 600; }
-.site-end ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.1rem 1rem; margin: 0; padding: 0; list-style: none; }
+.site-end ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: 0.1rem 1rem; margin: 0; padding: 0; list-style: none; }
 .site-end nav a { display: inline-block; padding: 0.2rem 0; text-decoration: none; } .site-end nav a:hover { text-decoration: underline 3px var(--pale); text-underline-offset: 0.3em; }
 .site-end :focus-visible { outline-color: var(--pale); }
 

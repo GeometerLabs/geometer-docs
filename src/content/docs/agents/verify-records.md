@@ -1,6 +1,6 @@
 ---
-title: "Verify records yourself"
-description: "Build the open verifier, check an evidence pack against an anchor and an assessment certificate against a key, and learn what a pass does and does not show."
+title: "Check a signed record yourself"
+description: "Build the open checker, then check a record or a certificate without asking Geometer."
 ---
 
 Geometer's verifier and record formats are open source under Apache-2.0, so anyone can check Geometer's records without trusting Geometer. This page shows how to build the verifier and use it.
@@ -47,7 +47,7 @@ To run the tests, use `cargo test --locked`. The repository's README lists the f
 
 ## Check an evidence pack {#pack}
 
-An evidence pack is a JSON file that holds one tenant's slice of the record: entries, signed checkpoints, the key log and any declared gaps. You get one from `geo prove export`. You also need at least one **anchor** that you saved earlier somewhere the pack's owner cannot change. See [Prove and certificates](/agents/evidence/#anchors).
+An evidence pack is a JSON file that holds one tenant's slice of the record: entries, signed checkpoints, the key log and any declared gaps. You get one from `geo prove export`. You also need at least one **anchor** that you saved earlier somewhere the pack's owner cannot change. See [Records and certificates](/agents/evidence/#anchors).
 
 ```text
 geo-verify pack.json --anchor anchor.json
@@ -93,4 +93,4 @@ Run `geo-verify assessment --help` for the full list. Get the key file from the 
 The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [verification profiles and evidence pack](https://github.com/GeometerLabs/geometer-core/blob/main/docs/VERIFY_PROFILES.md) and the [contracts](https://github.com/GeometerLabs/geometer-core/blob/main/contracts/README.md). To report a vulnerability in the verifier, see its security policy in the repository.
 
 - [Verify in your browser](https://geometer.dev/verify) (Check a supported evidence pack against anchors, locally.)
-- [Prove and certificates](/agents/evidence/) (How the records are made.)
+- [Records and certificates](/agents/evidence/) (How the records are made.)

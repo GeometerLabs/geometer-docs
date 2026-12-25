@@ -1,9 +1,9 @@
 ---
 title: "Quickstart"
-description: "Start Geometer Quantum locally in one command, run the 5-step offline Setup Wizard, scan code, endpoints, and cloud key services, export CI gates, and connect read-only MCP."
+description: "Start Quantum on your own computer, look at one project, and see what to upgrade first."
 ---
 
-Go from zero to a coloured cryptography Map, regulatory deadline ranking, verified migration plan, and ready-to-commit CI gate in minutes — completely offline on your own machine.
+In a few minutes you see a map of the encryption in one of your projects, what to change first, and why. Everything stays on your own computer, and it also works without internet.
 
 ## 1. Install and start
 
@@ -19,17 +19,27 @@ Then start it:
 geometer-quantum start
 ```
 
-This creates a local `.quantum` workspace if one does not exist, starts the local Console at `http://127.0.0.1:7443` (local access only; use `geometer-quantum serve` for multi-user team deployments), and opens your browser with a one-time sign-in link (cleared from browser history right away; a manual login code is still printed for `--no-open` or SSH sessions).
+Your browser opens with a sign-in link that works once. The first time, a set-up in five steps follows. At the top of the page you choose between **Simple** words and **Technical** words, and you can change this at any time.
 
-When your scope has no scans yet, the **5-step Setup Wizard** opens automatically (and you can switch between **Simple** plain-language labels and **Technical** cryptography labels anytime from the top bar):
+1. **Welcome.** What Quantum does, and what it never does. It only reads, and it changes nothing in your systems.
+2. **Terms.** Read them, type your name and accept. Your acceptance becomes part of your signed reports.
+3. **Choose.** Pick the rules that apply to you, such as India DST, the EU Roadmap, US Federal, NIST IR 8547, NSA CNSA 2.0 or G7 CEG. Say for how many years your data has to stay secret.
+4. **Connect.** Add a project or an account with read access: GitHub, GitLab, AWS, Google Cloud, Azure or Kubernetes. Then say yes to the target, and start the first look.
+5. **Finish.** Quantum writes your upgrade plan, a check for new code and your first signed report.
 
-1. **Welcome (Step 1):** Plain-language summary of what Geometer Quantum does and never does (read-only discovery, honest evidence levels, never modifies systems automatically).
-2. **Terms (Step 2):** Review, save, or print the combined terms, type your name, and tick to accept — recorded inside your dual-signed evidence packs.
-3. **Choose (Step 3):** Pick your regulatory frameworks (such as India DST, EU Roadmap, US Federal, NIST IR 8547, NSA CNSA 2.0, or G7 CEG), set how many years your data and trust must hold (editable anytime under **Settings**), and choose Simple or Technical labels.
-4. **Connect (Step 4):** Add read-only connector references for GitHub, GitLab, AWS (KMS/ACM), GCP (KMS/Cert Manager), Azure (Key Vault), or Kubernetes (TLS Secrets) using environment variables or IAM roles (raw secrets are refused), and run your first discovery scan after confirming the target in your scope allow-list.
-5. **Finish (Step 5):** Click **Build Plan, Export CI Gate & Sign First Evidence Pack** to build your upgrade plan, download ready-to-commit policy and CI workflow files (`quantum-policy.yaml`, `.quantum-baseline.json`, GitHub Actions, and GitLab CI), and export your first dual-signed evidence pack (`.tar.gz`) with its offline `quantum-verify` command.
+<details>
+<summary>In technical terms</summary>
 
-## 2. Run read-only cloud & Kubernetes scans from the CLI
+- `geometer-quantum start` makes a `.quantum` workspace and serves the Console at `http://127.0.0.1:7443`, for this computer only. For several people, use [`geometer-quantum serve`](/quantum/enterprise-setup/).
+- The one-time link is cleared from the browser history. With `--no-open`, or over SSH, a login code is printed instead.
+- The connectors read AWS KMS and ACM, Google Cloud KMS and Certificate Manager, Azure Key Vault and Kubernetes TLS Secrets. They take credentials from environment variables or IAM roles, and refuse raw secrets.
+- The last step exports `quantum-policy.yaml`, `.quantum-baseline.json`, workflow files for GitHub Actions and GitLab CI, and the report as a `.tar.gz` with its `quantum-verify` command.
+
+</details>
+
+## 2. Look at a cloud account from the terminal {#2-run-read-only-cloud--kubernetes-scans-from-the-cli}
+
+These commands only read.
 
 ```bash
 geometer-quantum scan --cloud aws --cloud-region ap-south-1
@@ -38,9 +48,9 @@ geometer-quantum scan --cloud azure --cloud-vault-url https://my-vault.vault.azu
 geometer-quantum scan --cloud k8s --cloud-namespace production
 ```
 
-## 3. Connect Claude, Cursor, or VS Code (read-only MCP)
+## 3. Connect Claude, Cursor or VS Code {#3-connect-claude-cursor-or-vs-code-read-only-mcp}
 
-Wire the read-only local MCP server so coding assistants can read findings and fix recipes without weakening policies or baselines (creates `.bak` backups automatically):
+Your coding assistant can then read what Quantum found and how to fix it. It cannot change your rules. The old settings file is kept as a `.bak` copy.
 
 ```bash
 geometer-quantum connect claude --dry-run

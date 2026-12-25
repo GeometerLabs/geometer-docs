@@ -1,6 +1,6 @@
 ---
 title: "Put Geometer in front of your MCP servers"
-description: "Wrap the MCP servers in your agent's configuration so Geometer sees their tools, with a preview first and one command to undo it."
+description: "MCP is the way many AI tools connect to other programs. See every tool that your agent reaches this way. One command undoes it."
 ---
 
 Your agent already talks to its tools through MCP servers. Wrapping puts a small Geometer relay in front of each one, on your computer, so Geometer learns what the tools are and what each one does.
@@ -99,7 +99,7 @@ When your assistant starts the server, the proxy says which mode it is in and wh
 record_values = true   # default false: digests only
 ```
 
-With that on, the arguments and the reply are stored in a locked payload next to the entry, on this computer, and can be deleted later without breaking the record's chain. Turn it on only where you are happy for those values to be kept. See [Guard](/agents/guard/#mcp-evidence) and [Privacy](/agents/privacy/#files).
+With that on, the arguments and the reply are stored in a locked payload next to the entry, on this computer, and can be deleted later without breaking the record's chain. Turn it on only where you are happy for those values to be kept. See [Guard, the check before an action](/agents/guard/#mcp-evidence) and [Privacy](/agents/privacy/#files).
 
 ## Try your agent against a simulated service {#try}
 
