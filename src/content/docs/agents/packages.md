@@ -7,12 +7,12 @@ Geometer publishes seven npm packages with the name `@geometer/…`. They are op
 
 ## The seven npm packages {#npm-packages}
 
-These are the parts that developers install with npm. All names begin with `@geometer/`, and the release is `v0.2.0`.
+These are the parts that developers install with npm. All names begin with `@geometer/`.
 
 | Package | Version | Repository | What it provides |
 | --- | :---: | --- | --- |
 | `@geometer/cli` | `0.2.x` | [`geometer-core`](https://github.com/GeometerLabs/geometer-core/tree/main/packages/cli) | The `geo` command through npm, with nothing to install first (`npx -y @geometer/cli demo`, `npx -y @geometer/cli studio`, `npx -y @geometer/cli mcp serve`, `geo bench`, `geo check`, and checking a record without a network with `geo verify-pack`) on macOS and Linux (`darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`) via `optionalDependencies`. |
-| `@geometer/init` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/packages/init) | Set-up in one command (`npx @geometer/init`). Puts Geometer in front of MCP servers (`geo mcp wrap`), reads a Charter from a review folder (`--from <review-bundle>`) and has `guard` subcommands. |
+| `@geometer/init` | `0.2.1` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/packages/init) | Set-up in one command (`npx @geometer/init`). Puts Geometer in front of MCP servers (`geo mcp wrap`), reads a Charter from a review folder (`--from <review-bundle>`), writes ready-made rules into your project (`plugins`, see [Plugins](/agents/plugins/)) and has `guard` subcommands. |
 | `@geometer/contracts` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/typescript) | The shared file formats: `geo/2` canonical codecs, `intentId`, `SystemAssessment`, and reading, checking and digest of `geometer.charter/1`. It passes the shared test cases that all five implementations use. Needs no other packages. |
 | `@geometer/guard-client` | `0.2.0` | [`geometer-sdk`](https://github.com/GeometerLabs/geometer-sdk/tree/main/agent-sdk/guard-client) | Code that talks to `geo-guard` over HTTP (key rotation, waiting on `202 Held`, stopping on `403`/`504`), and the Temporal adapter for TypeScript (`createTemporalGuardInterceptor`, `awaitApprovalSignal`). Needs no other packages. |
 | `@geometer/memory` | `0.2.0` | [`geometer-memory`](https://github.com/GeometerLabs/geometer-memory/tree/main/sdk/typescript) | The TypeScript/Node (ESM) kit for Geometer Memory and GeometerDB. It replaces the old `geometerdb` package. Needs no other packages. |

@@ -1,37 +1,33 @@
 ---
 title: "Install Geometer Trust"
-description: "Install the Geometer Trust package from its release file, set up a project with trust-init, check the download, and update or remove it."
+description: "Install the Geometer Trust package from npm, set up a project with trust-init, and update or remove it."
 ---
 
-Geometer Trust is a JavaScript package for your web app. For now it is a file on the GitHub release page, not a package on the npm registry. You install it from that file's address, and the rest works like any npm package.
-
-Release 0.1.0 is the first production release. The release page is [trust-v0.1.0](https://github.com/GeometerLabs/geometer/releases/tag/trust-v0.1.0).
+Geometer Trust is a JavaScript package for your web app. You install it from npm, like any other package.
 
 ## Install {#install}
 
-You need Node.js 20 or newer. The package works on macOS, Linux and Windows. In your project folder, run:
+You need Node.js 22.18 or newer. The package works on macOS, Linux and Windows. In your project folder, run:
 
 ```bash
-npm install https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz
+npm install @geometer/trust
 ```
-
-The file installs under the package name `@geometer/trust`. So the examples in these docs work as written: keep `import ... from "@geometer/trust/vault"` exactly as it appears. You never type the long address in your code.
 
 For the AI parts you also need the `openai` package: `npm install openai`.
 
 ## Set up your project {#init}
 
-`trust-init` is the guided setup. It writes the access rules, server routes and starter files for your framework. Run it with the same file address:
+`trust-init` is the guided setup. It writes the access rules, server routes and starter files for your framework.
 
 ```bash
-npx --package https://github.com/GeometerLabs/geometer/releases/download/trust-v0.1.0/geometer-trust-0.1.0.tgz trust-init --mode vault
+npx --package @geometer/trust trust-init --mode vault
 ```
 
-Use `--mode sealed-ai` or `--mode masked-ai` for the other two modes. After the package is installed in your project, `npx trust-init` also works, because npm finds the command inside your project.
+Use `--mode sealed-ai` or `--mode masked-ai` for the other two modes. Keep the part `--package @geometer/trust`. It tells npx which package the command comes from.
 
-## Check the download {#check}
+## Install from a release file {#check}
 
-The release page is [trust-v0.1.0](https://github.com/GeometerLabs/geometer/releases/tag/trust-v0.1.0). It lists `SHA256SUMS` with the checksum of every file. To check the package by hand, download `geometer-trust-0.1.0.tgz` and `SHA256SUMS` into one folder, then run the line for your system. It must say `OK`.
+If your company does not use the npm registry, take version 0.1.0 from the release page, [trust-v0.1.0](https://github.com/GeometerLabs/geometer/releases/tag/trust-v0.1.0). Download `geometer-trust-0.1.0.tgz` and `SHA256SUMS` into one folder. `SHA256SUMS` holds the checksum of every file. Run the line for your system. It must say `OK`.
 
 On macOS:
 
@@ -43,6 +39,12 @@ On Linux:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
+```
+
+Then run `npm install` with the path of the file:
+
+```bash
+npm install ./geometer-trust-0.1.0.tgz
 ```
 
 ## The command-line verifier {#verify}
@@ -73,7 +75,7 @@ The macOS programs are not signed yet. If macOS blocks the first run, run `xattr
 
 ## Update {#update}
 
-Run the install command again with the address of the newer release. npm replaces the old version. For `trust-verify`, run its one-line installer again.
+Run `npm install @geometer/trust@latest`. npm replaces the old version. For `trust-verify`, run its one-line installer again.
 
 ## Remove {#remove}
 

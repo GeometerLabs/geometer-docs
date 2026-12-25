@@ -35,7 +35,7 @@ Choose by how your agent (or your client's agent) reaches other systems. With th
 
 | # | Way | Use it when | Code change | How actions get to Guard |
 | :-: | --- | --- | --- | --- |
-| **1** | **HTTP Base-URL Swap** | Agent calls Stripe, Razorpay, an ERP, SIEM, or any internal REST API | None (change an environment variable) | Point the client's API base URL at `http://geo-guard:8080` (`npx @geometer/init --from openapi.yaml`). Guard validates the Charter, injects the real key on `ALLOW`, and returns `202 Held` or `403 Blocked` otherwise. |
+| **1** | **HTTP Base-URL Swap** | Agent calls Stripe, Razorpay, an ERP, SIEM, or any internal REST API | None (change an environment variable) | Point the client's API base URL at `http://geo-guard:8080`. Guard validates the Charter, injects the real key on `ALLOW`, and returns `202 Held` or `403 Blocked` otherwise. |
 | **2** | **MCP Tool Relay** | Agent uses Claude, Cursor, or MCP servers (`@stripe/mcp`, GitHub, Linear, internal MCP tools) | None (wrap the server in `.mcp.json`) | Wrap the upstream MCP server with `geo-mcp-relay` (`npx @geometer/init`) pointed at `http://geo-guard:8080`. Read tools pass; write tools pause for action-bound approval; destructive tools block. |
 | **3** | **Thin SDK Wrapper** | Team runs Temporal, LangGraph, Google ADK, or custom TypeScript / Python / Go code | About 3 lines for each action | Wrap side-effecting tool functions with `@geometer/guard-client`, `geometer-guard-client`, or `geotemporal`. `202 Held` pauses the workflow cleanly until a human approves that exact SHA-256 payload digest. |
 
@@ -50,7 +50,7 @@ Yes. Many teams start with way 1 or way 2 for services from other companies, bec
 If your team made a review folder with `geo review export`, Guard can read it, and nobody types the rules again.
 
 ```sh
-# Via @geometer/init (v0.2.0)
+# Via @geometer/init
 npx @geometer/init --from ./review-bundle
 
 # Or via the Unified Guard CLI in geometer-sdk/openapi-guard
@@ -60,7 +60,7 @@ node openapi-guard/cli.ts init --from ./review-bundle --out ./.geometer-guard
 The same program (`openapi-guard/cli.ts`) also has the other steps for turning a description of a web service (OpenAPI) into Guard rules:
 
 - `init --from <bundle>` reads a `geometer.charter/1` review folder (`charter.json` or `charter.yaml`, with an optional manifest and failure cases).
-- `spec` drafts Guard rules from an OpenAPI 3.x file. A person reviews them before they are compiled.
+- `spec draft <file> --out draft.json` drafts Guard rules from an OpenAPI 3.x file, in JSON or YAML. A person reviews them before they are compiled.
 - `test` and `audit` check the proposed rules against sample calls and show what they do not cover.
 - `approvals` runs a local web page where a person approves or declines one exact action.
 - `oauth`, `export` and `report` handle token renewal, export of records and monthly summaries.
