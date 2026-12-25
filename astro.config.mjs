@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { sidebar } from "./src/products.mjs";
-import { fillPrices, headingIds, tables, wrapText } from "./src/plugins/geometer-markdown.mjs";
+import { answers, fillPrices, headingIds, tables, wrapText } from "./src/plugins/geometer-markdown.mjs";
 import codeTheme from "./src/data/code-theme.mjs";
 
 const own = (name) => `./src/components/${name}.astro`;
@@ -16,7 +16,7 @@ const written = (slug) => ["/index.md", ".md"].some((e) => existsSync(new URL(`.
 export default defineConfig({
   site: "https://docs.geometer.dev",
   trailingSlash: "always",
-  markdown: { remarkPlugins: [headingIds, fillPrices, wrapText], rehypePlugins: [tables] },
+  markdown: { remarkPlugins: [headingIds, fillPrices, wrapText], rehypePlugins: [tables, answers] },
   integrations: [
     starlight({
       title: "Geometer docs",

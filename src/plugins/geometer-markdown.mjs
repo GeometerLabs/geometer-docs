@@ -1,4 +1,4 @@
-// Four small plugins for the docs' Markdown. Astro keeps the finished pages in a cache, and a change in this file does not clear it:
+// Five small plugins for the docs' Markdown. Astro keeps the finished pages in a cache, and a change in this file does not clear it:
 // after a change here, build once with `npx astro build --force`.
 //
 // 1. headingIds: the docs were written with stable anchor ids ("## The panel {#panel}") so links like /set-up-a-shop/#panel
@@ -13,6 +13,8 @@
 //    needs no labels there: the first cell is the name and the second is what it means. The styles are in src/styles/geometer.css.
 // 4. wrapText: a command's form or a sentence in a plain text block is one long line, and on a phone most of it was out of sight. A text
 //    block of up to three lines now wraps. A longer one may be a drawing or a table, so it keeps its lines and scrolls.
+// 5. answers (a rehype plugin): a list item that starts with **Goes ahead**, **Waits for a person** or **Stopped** gets the mark of that
+//    answer (the marks of the callouts). The words stay in the text, so the answer is never told by colour or shape alone.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +94,26 @@ export function wrapText() {
   return (tree) => {
     const walk = (node) => {
       if (node.type === "code" && /^(text|txt)?$/.test(node.lang ?? "") && node.value.split("\n").length < 4) node.meta = `${node.meta ?? ""} wrap`.trim();
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+const ANSWERS = { "Goes ahead": "goes", "Waits for a person": "waits", "Stopped": "stopped" };
+
+export function answers() {
+  return (tree) => {
+    const walk = (node) => {
+      if (node.type === "element" && node.tagName === "li") {
+        // A list with blank lines puts each item in a paragraph; the word is then the paragraph's first child.
+        const [first, ...rest] = node.children;
+        const answer = first?.tagName === "strong" && ANSWERS[words(first)];
+        if (answer) {
+          node.properties = { ...node.properties, className: ["answer", `answer-${answer}`] };
+          node.children = [first, { type: "element", tagName: "span", properties: {}, children: rest }];
+        }
+      }
       node.children?.forEach(walk);
     };
     walk(tree);

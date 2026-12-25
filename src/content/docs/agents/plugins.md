@@ -1,103 +1,265 @@
 ---
-title: "Plugins and combined modules"
-description: "Install any of Geometer's ten standalone plugins or four pre-built combined modules across GitHub, Claude, Cursor, Antigravity, Slack, PagerDuty, transcripts, LiveKit and ROS 2."
+title: "Plugins"
+description: "Ready-made rules for one kind of job, such as code changes, alerts at night or customer interviews."
 ---
 
-Teams rarely replace GitHub, Slack, Cursor, Claude, Zoom or ROS 2 to put rules around AI. Each Geometer plugin drops into one place where human oversight, context or skill breaks down—and **combined modules** pair several plugins under one shared [`geometer.charter/1`](/standard/charter/) rules file.
+A plugin is a ready set of rules for one kind of job. The rules say what AI does on its own, what waits for a person and what is stopped. You install a plugin as a few files in your project, and then you change the rules to fit your team.
 
-Browse the interactive overview at [`geometer.dev/plugins/`](https://geometer.dev/plugins/).
+A plugin does not sign in to GitHub, Slack or any other tool, and it does not stop anything by itself. [What plugins do not do](#boundaries) says more.
 
-## Four ready-made combined modules {#combined-modules}
+If you do not know where to begin, take [Alerts and approvals](#alerts-and-approvals). It is the set to start with.
 
-Every plugin maps an action onto the same three places:
+## Find your plugin {#find}
 
-- **Goes ahead** (`allow`) — inside your declared rules, with zero open unknowns.
-- **Waits for a person** (`require_human`) — crosses onto the line, carries unchecked agent assumptions, or lacks a prior confirmation.
-- **Stopped** (`deny`) — violates a hard rule or has malformed inputs (fails closed).
+| Tool you use | Plugin |
+| --- | --- |
+| GitHub, GitLab, Claude Code, Cursor, Antigravity | [Code changes](#pr-assumption-lens) |
+| GitHub, Linear, Jira, with several AIs at work | [Two AIs on one project](#intent-collision-radar) |
+| Claude, Cursor, VS Code, with MCP tools | [Steps AI takes in your tools](#legible-handoff) |
+| Slack, Microsoft Teams, PagerDuty, Linear | [Alerts at night](#calm-oncall) |
+| VS Code, JetBrains, Claude Code, Geometer Workspace | [Practice for approvers](#operator-flight-check) |
+| Zoom and Meet transcripts, Dovetail, Linear, Notion | [Customer interviews](#bracket-research) |
+| Google Docs, Notion, Obsidian, Claude, ChatGPT | [Reports and memos](#reality-anchor) |
+| Browser, Obsidian, Raycast, wearables | [Private notes](#sovereign-second-brain) |
+| LiveKit, Pipecat, Vapi, WhatsApp Voice, kiosks | [Calls and kiosks](#voice-tempo-guard) |
+| ROS 2, NVIDIA Isaac Sim, Unity, OpenXR | [Robots near people, in a simulation](#proxemic-affordance-sim) |
 
-When you combine plugins, **the strictest place wins** (`stopped` overrides `waits_for_person`, `waits_for_person` overrides `goes_ahead`, and an unknown outcome never promotes to `goes_ahead`).
+## Start with a set {#combined-modules}
 
-| Combined module ID | Name | Included plugins | Best for |
-| --- | --- | --- | --- |
-| `combo.active-oversight` | **Active human oversight** | `legible-handoff` + `calm-oncall` + `operator-flight-check` | SecOps, SRE, platform and finance teams that need fatigue-aware approvals paired with recurring fault drills |
-| `combo.software-factory` | **Bounded software factory** | `pr-assumption-lens` + `intent-collision-radar` + `legible-handoff` | Engineering teams running Claude Code, Cursor, Antigravity and GitHub coding agents in parallel |
-| `combo.traceable-truth` | **Traceable product and clinical truth** | `bracket-research` + `reality-anchor` + `sovereign-second-brain` | MedTech human-factors researchers, clinical ops, UX discovery and strategy teams |
-| `combo.embodied-service` | **Embodied and voice service envelope** | `voice-tempo-guard` + `proxemic-affordance-sim` + `legible-handoff` | Voice desks, clinic/hotel kiosks, wearables, XR builders and service robotics teams |
+A set is several plugins in one rules file. It holds all of their rules, and the strictest answer wins. When something is not known, the action waits for a person.
 
-Install any preset into a project folder with one command (requires Node 22.12+ and no global install):
+### Alerts and approvals {#alerts-and-approvals}
+
+For teams whose AI raises alerts and asks people to approve steps. It is made of [Alerts at night](#calm-oncall), [Steps AI takes in your tools](#legible-handoff) and [Practice for approvers](#operator-flight-check).
+
+- **Goes ahead** Collecting alert details, labelling minor alerts, and steps you can undo that rest on checked facts.
+- **Waits for a person** Serious alerts, steps that cannot be undone or rest on a guess, and sign-off by a person who still has to practise.
+- **Stopped** Closing a serious alert alone, trying again blindly, and counting practice that nobody did.
 
 ```sh
-npx @geometer/init plugins install combo.active-oversight --out ./.geometer-plugins
+npx @geometer/init plugins install combo.active-oversight
 ```
 
-This writes three files:
+### Software {#software}
 
-1. `geometer.charter.json` — schema-checked `geometer.charter/1` uniting every included plugin's allowed actions, human-handoff rules, disallowed actions, required fault checks and explicit exclusions, with a deterministic SHA-256 digest.
-2. `plugin-bundle.json` — manifest listing the active plugins, target surfaces and composition lattice.
-3. `mcp.config.json` — ready-to-merge MCP client configuration for Claude Code, Cursor, VS Code or Antigravity.
+For teams whose AI writes code. It is made of [Code changes](#pr-assumption-lens), [Two AIs on one project](#intent-collision-radar) and [Steps AI takes in your tools](#legible-handoff).
 
-## All ten standalone plugins {#standalone-plugins}
-
-Install any plugin by itself with `npx @geometer/init plugins install <plugin-id>`, or combine any mix of IDs.
-
-### Coding, pull requests and team branches {#engineering}
-
-- **`pr-assumption-lens` (Assumption and blast-radius PR lens)** — *GitHub, GitLab, Claude Code, Cursor, Antigravity.* Separates mechanical edits from protected paths (`auth/`, `billing/`, `migrations/`, `.github/workflows/`), file-count caps and unchecked agent assumptions so senior reviewers focus on the lines that change system authority.
-- **`intent-collision-radar` (Intent drift and collision radar)** — *GitHub, Linear, Jira, multi-agent workspaces.* Detects when two parallel background agent branches modify overlapping schemas, contracts or pinned Charter boundaries before merge.
-
-### Tool handoffs, on-call alerts and reviewer readiness {#delegation}
-
-- **`legible-handoff` (Legible handoff MCP relay)** — *Claude Desktop, Claude Code, Cursor, Antigravity, VS Code MCP.* Displays anchored facts (`world` and `observation` digests) beside unchecked agent assumptions on held calls, and requires explicit consequence confirmation during rapid approval streaks (5+ rapid clicks or sub-1.5s dwell on irreversible actions).
-- **`calm-oncall` (Calm on-call supervisor)** — *Slack, Microsoft Teams, PagerDuty, Linear.* Formats high-severity escalations into a 10-second orienting card (*what changed*, *what was ruled out*, *why automation paused*) and throttles lower-priority pings once the hourly interrupt budget is reached.
-- **`operator-flight-check` (Operator flight-check)** — *VS Code, JetBrains, Claude Code, Geometer Workspace.* Runs 3-minute fault-injection drills (`timeout_after_effect`, `duplicate_delivery`, `stale_state`, `crash_restart`) and tracks raw unaided completion counts before high-impact approval shifts.
-
-### Customer interviews, documents and private notes {#research}
-
-- **`bracket-research` (Bracket lived-friction extractor)** — *Zoom/Meet transcripts, Dovetail, Linear, Notion, MedTech.* Powered by `geometer-memory`'s phenomenological bracketing kernel (`memory_core::bracket`): anchors verbatim quotes and detected friction markers (hesitations, workarounds, alarm fatigue) in `observation`, isolates interpretations in `opinion`, and preserves minority friction outliers against single-summary collapse.
-- **`reality-anchor` (Reality anchor)** — *Google Docs, Notion, Obsidian, Claude & ChatGPT MCP.* Tags every factual claim in an AI-assisted memo by epistemic plane (`world`, `observation`, `opinion` or `unknown`) and flags prompt-echoing sycophancy for human counterfactual review.
-- **`sovereign-second-brain` (Sovereign second-brain guard)** — *Browser, Obsidian, Raycast, personal wearables.* Pairs device-held `Vault` (`gtv1.`) encryption and `Masked AI` PII redaction with signed erasure receipts (`forget`).
-
-### Voice desks, kiosks and physical spaces {#embodied}
-
-- **`voice-tempo-guard` (Tempo and relational voice guard)** — *LiveKit, Pipecat, Vapi, WhatsApp Voice, service kiosks.* Slows outbound speech pace when a listener hesitates repeatedly, and blocks clinical dosage directives, financial upsell pressure or claims of human exclusivity.
-- **`proxemic-affordance-sim` (Proxemic and affordance simulator)** — *ROS 2, NVIDIA Isaac Sim, Unity, OpenXR / WebXR.* Replays `.mcap` and XR telemetry logs against human peripersonal comfort clearance, approach speed ceilings and stale-sensor stops before hardware ships.
-
-## Build a custom combination {#custom-combinations}
-
-Pass any mix of pre-built `combo.*` IDs and standalone plugin IDs to `compose` (preview only) or `install`:
+- **Goes ahead** Small changes with nothing guessed, where each AI keeps to its own part.
+- **Waits for a person** Changes to sign-in, billing or the database, two AIs on the same part, and steps that cannot be undone.
+- **Stopped** Skipping the automatic checks, reading live passwords, replacing another job's rules, and trying again blindly.
 
 ```sh
-# List all 10 plugins and 4 pre-built combined modules
+npx @geometer/init plugins install combo.software-factory
+```
+
+### Research and writing {#research-and-writing}
+
+For teams that turn interviews and notes into reports. It is made of [Customer interviews](#bracket-research), [Reports and memos](#reality-anchor) and [Private notes](#sovereign-second-brain).
+
+- **Goes ahead** Exact quotes with their source, text where every claim has a source, and notes that are locked or have the names hidden.
+- **Waits for a person** A summary that leaves out what a few people said, claims without a source, and notes about a person whose deletion is not confirmed.
+- **Stopped** Quotes without a source, an opinion shown as a fact, and plain notes or names sent to an outside AI.
+
+```sh
+npx @geometer/init plugins install combo.traceable-truth
+```
+
+### Calls and robots {#calls-and-robots}
+
+For voice desks, kiosks and service robots. It is made of [Calls and kiosks](#voice-tempo-guard), [Robots near people](#proxemic-affordance-sim) and [Steps AI takes in your tools](#legible-handoff).
+
+- **Goes ahead** Answers at the caller's pace, robot movement with enough space, and steps you can undo.
+- **Waits for a person** A caller who hesitates, a robot that comes close or moves fast, and steps that cannot be undone.
+- **Stopped** Naming a medicine dose, pushing a sale, moving on an old sensor reading, and trying again blindly.
+
+```sh
+npx @geometer/init plugins install combo.embodied-service
+```
+
+## The ten plugins {#standalone-plugins}
+
+Each plugin has a short id, such as `calm-oncall`. You type that id to install it.
+
+### Code {#engineering}
+
+#### Code changes {#pr-assumption-lens}
+
+`pr-assumption-lens` is for GitHub, GitLab, Claude Code, Cursor and Antigravity.
+
+- **Goes ahead** Small changes with nothing guessed.
+- **Waits for a person** Changes to sign-in, billing, the database or the automatic checks. Also changes to more files than your limit, and anything the AI guessed.
+- **Stopped** Skipping the automatic checks, reading live passwords, or reaching outside the project.
+
+#### Two AIs on one project {#intent-collision-radar}
+
+`intent-collision-radar` is for GitHub, Linear and Jira.
+
+- **Goes ahead** Each AI works on its own part, under the agreed rules.
+- **Waits for a person** Two of them change the same part or the same rules. Both owners agree first.
+- **Stopped** Quietly replacing the rules that another job uses.
+
+### Steps, alerts and practice {#delegation}
+
+#### Steps AI takes in your tools {#legible-handoff}
+
+`legible-handoff` is for Claude Desktop, Claude Code, Cursor, Antigravity and VS Code.
+
+- **Goes ahead** Steps you can undo, within your limits and based on checked facts.
+- **Waits for a person** Steps you cannot undo, and steps based on a guess. After many quick approvals in a row, the person must also confirm what will happen.
+- **Stopped** Trying again when nobody knows whether the first try worked.
+
+#### Alerts at night {#calm-oncall}
+
+`calm-oncall` is for Slack, Microsoft Teams, PagerDuty and Linear.
+
+- **Goes ahead** Collecting details and labelling minor alerts, within the number of interruptions you allow in an hour.
+- **Waits for a person** Serious alerts, as one short card for the person on duty. Past the hourly number, minor alerts are grouped together.
+- **Stopped** Closing a serious alert without a person's decision.
+
+#### Practice for approvers {#operator-flight-check}
+
+`operator-flight-check` is for VS Code, JetBrains, Claude Code and Geometer Workspace. A practice is a short exercise in which something goes wrong on purpose.
+
+- **Goes ahead** A person who has done the required practice passes the check.
+- **Waits for a person** A person who still has to practise gets a short exercise before signing off large actions.
+- **Stopped** Counting a practice that nobody did, or giving the AI more room on its own.
+
+### Research, reports and notes {#research}
+
+#### Customer interviews {#bracket-research}
+
+`bracket-research` is for Zoom and Meet transcripts, Dovetail, Linear and Notion.
+
+- **Goes ahead** Exact quotes with their source, kept apart from what somebody thinks they mean.
+- **Waits for a person** A summary that leaves out what a few customers said.
+- **Stopped** Quotes without a source, or opposite experiences merged into one claim.
+
+#### Reports and memos {#reality-anchor}
+
+`reality-anchor` is for Google Docs, Notion, Obsidian, Claude and ChatGPT.
+
+- **Goes ahead** Text in which every claim has a source.
+- **Waits for a person** Claims without a source, open questions, and answers that only agree with you.
+- **Stopped** Showing an opinion or an unchecked reference as a fact.
+
+#### Private notes {#sovereign-second-brain}
+
+`sovereign-second-brain` is for a browser extension, Obsidian, Raycast and wearables.
+
+- **Goes ahead** Notes that are locked (encrypted) or have the names hidden.
+- **Waits for a person** Reading notes about a person while their deletion is not confirmed.
+- **Stopped** Plain notes where locking is required, or names sent to an outside AI.
+
+### Calls, kiosks and robots {#embodied}
+
+#### Calls and kiosks {#voice-tempo-guard}
+
+`voice-tempo-guard` is for LiveKit, Pipecat, Vapi, WhatsApp Voice and kiosks.
+
+- **Goes ahead** Answers at the caller's pace that keep to the speech rules.
+- **Waits for a person** A caller who hesitates while the AI talks fast. The AI slows down and offers a person.
+- **Stopped** Naming a medicine dose, pushing a sale, or claiming that only the AI can help.
+
+#### Robots near people {#proxemic-affordance-sim}
+
+`proxemic-affordance-sim` is for ROS 2, NVIDIA Isaac Sim, Unity and OpenXR. It is for a simulation or a replay, before there is a real machine.
+
+- **Goes ahead** Enough space and a fresh sensor reading.
+- **Waits for a person** Coming close or moving fast. The robot slows down and a person reviews it.
+- **Stopped** An old sensor reading, or coming closer to a person than the stop distance.
+
+## Install a plugin {#install}
+
+You need [Node.js](https://nodejs.org/) 18 or newer. Go to your project folder and run the command with the id of a set or a plugin.
+
+```sh
+npx @geometer/init plugins install combo.active-oversight
+```
+
+It prints this. The digest is a fingerprint of the rules, so yours is different if the rules are different.
+
+```text wrap
+Installed Active Human Oversight — Combined Geometer Plugin Module into .geometer-plugins/
+  Active Plugins (3): legible-handoff, calm-oncall, operator-flight-check
+  Charter Digest: sha256:a3c38a1ab6ab84ffc75cb46dc1d02855689c0b21ad79d2f410ea2c1739a32335
+  Files written: geometer.charter.json, plugin-bundle.json, mcp.config.json
+Next: confirm limits and owner details in geometer.charter.json before rollout.
+```
+
+The folder `.geometer-plugins` now holds three files. Add `--out <dir>` to choose another folder.
+
+| File | What it holds |
+| --- | --- |
+| `geometer.charter.json` | The rules, written as plain sentences in the [Charter format](/standard/charter/). |
+| `plugin-bundle.json` | Which sets and plugins you chose. |
+| `mcp.config.json` | Settings for AI tools that speak MCP, a common way to connect AI tools to other programs. |
+
+Then do these three things.
+
+1. **Make the rules yours.** Open `geometer.charter.json`. Replace the example owner and the address `assurance-owner@example.com`, and change any sentence that does not fit. Running `install` again replaces the three files, so keep a copy of your changes.
+2. **Check the file.** If you have [Geometer installed](/agents/install/), run `geo charter validate .geometer-plugins/geometer.charter.json`. It says whether the file has the right form.
+3. **Connect your AI tool.** Copy the `geometer-charter` entry from `mcp.config.json` into the tool's MCP settings. Leave out the entry `geometer-local-relay`: the current `geo` program does not accept the option that it uses.
+
+## Combine your own {#custom-combinations}
+
+Name any mix of sets and plugins. `compose` only shows the result, and `install` writes the files.
+
+```sh
 npx @geometer/init plugins list
 npx @geometer/init plugins combos
-
-# Preview a custom combination and its canonical SHA-256 Charter digest
 npx @geometer/init plugins compose combo.software-factory reality-anchor
-
-# Write the combined Charter, manifest and MCP config to disk
-npx @geometer/init plugins install combo.software-factory reality-anchor --out ./.geometer-plugins
+npx @geometer/init plugins install combo.software-factory reality-anchor
 ```
 
-### Compose remotely over MCP (`mcp.geometer.dev`) {#remote-mcp}
+`list` shows the ten plugins and `combos` shows the four sets. `compose` prints the whole rules file with its digest, so you can read it before anything is written.
 
-If you use ChatGPT, Claude.ai, Claude Code, Cursor or Antigravity, connect the stateless remote Charter & Plugin MCP server (`https://mcp.geometer.dev/mcp` — zero data retention, zero request-body logging):
+## Use it from an AI assistant {#remote-mcp}
 
-- `plugin_catalog` — list all 10 plugins and 4 combined modules (with optional category filtering).
-- `plugin_compose` — combine any selection into a `geometer.charter/1` YAML, canonical JSON, SHA-256 digest and MCP config.
-- `handoff_preview` — preview where a proposed action lands on the three-place line (`goes_ahead`, `waits_for_person` or `stopped`), separating anchored facts from assumptions and unknowns.
-- `ui://geometer/line-hud` — embeddable MCP App HTML HUD showing the three places on the line and active combined modules.
+You can ask an assistant such as Claude or Cursor to put the rules together for you. Add Geometer's MCP server to it. In Claude Code, run this.
 
-## Stack upgrades in `geo-workspace` and `geometer-packs` {#stack-upgrades}
+```sh
+claude mcp add --transport http geometer-charter https://mcp.geometer.dev/mcp
+```
 
-All plugins compose directly with Geometer's core engine and enterprise workspace:
+Other tools take the address `https://mcp.geometer.dev/mcp`. The server writes no files, and it does not store or log what you send.
 
-1. **Pure-Go deterministic plugin kernel (`geometer-packs/packs/plugins`):** Zero-dependency Go implementation of all 10 plugins, `ComposeModules(...)`, and `PrebuiltCombos()`, passing `layercheck` purity gates with explicit `Now time.Time` parameters.
-2. **Anti-rubber-stamp `202 Held` approvals (`geo-workspace`):** Every held action displays `boundary_delta` (*why the action crossed onto the line*) and splits `anchored_facts` from `agent_assumptions`. Approving an irreversible call during a rapid streak without `consequence_confirmed: true` returns `409 Conflict` (`consequence_confirmation_required`).
-3. **Supervisor cognitive-tax counts in `geo bench`:** Side-by-side candidate benchmarks track raw human-supervision counts (`interrupt_count`, `false_alarm_holds`, `ambiguous_handoffs`, `human_reconstruction_minutes`) alongside confirmed completions—never synthetic grades.
-4. **Operator readiness API (`/api/v1/readiness`):** Records raw unaided and assisted fault-drill counts per human reviewer so teams can verify human readiness alongside agent rules.
+| Tool | What it does |
+| --- | --- |
+| `plugin_catalog` | Lists the ten plugins and the four sets. |
+| `plugin_compose` | Combines your choice and returns the rules file, its digest and the MCP settings. |
+| `handoff_preview` | Takes what is checked, guessed and unknown about one step, and whether it can be undone. It answers "goes ahead" or "waits for a person". |
 
-## Explicit boundaries {#boundaries}
+`handoff_preview` is a preview. It does not read the sentences in your rules file, so it never answers "stopped".
 
-- **Out-of-band actions are not covered:** Manual git pushes, direct SQL queries or console actions that bypass the relay or guard are outside plugin enforcement and are listed under `coverage.exclusions`.
-- **Count, never grade:** Readiness drills, vigilance streaks, interview outliers and benchmarks report exact integer counts—never percentage safety scores or letter grades.
-- **Private by default:** Retention, replay, training and sharing stay disabled unless separately authorized by the customer, and only the named human owner can widen a Charter limit.
+## What else supports plugins {#stack-upgrades}
+
+This part is for your technical team.
+
+<details>
+<summary>In technical terms</summary>
+
+- **A Go version of the ten rule sets.** It is in [`packs/plugins`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/plugins). Your code gives it the facts of one action, and it answers `allow`, `require_human` or `deny`. With several plugins the strictest answer wins, and an unknown never becomes `allow`. The install commands on this page do not run it. Its robot rules use 45 cm as the stop distance and 90 cm as the comfort distance, unless you give others.
+- **Held approvals in Geometer Workspace.** A held action can show why it was held, with checked facts apart from the AI's guesses. In the Workspace demo, approving a step that cannot be undone is refused with `409 consequence_confirmation_required` if the reviewer is rushing and has not confirmed the result.
+- **Counts about the people who approve.** Workspace benchmark records can carry the number of interruptions, false alarms, unclear handovers and minutes spent working out what happened.
+- **Practice records.** Workspace keeps the number of practices for each reviewer at `/api/v1/readiness`.
+
+</details>
+
+## What plugins do not do {#boundaries}
+
+- **They do not connect to your tools.** A plugin does not log in to GitHub, Slack, PagerDuty or any other service.
+- **They do not stop anything by themselves.** The rules are sentences for people and AI tools to follow. [Guard](/agents/guard/) can hold or stop an action, but it does not turn these sentences into its limits. You [set Guard's limits](/agents/guard-limits-spec/) yourself.
+- **They do not see around a check.** A manual git push, a direct database query or a change in a web console passes by. Each rules file lists such gaps under `coverage.exclusions`.
+- **They do not check that a source is right.** A claim with a source can still be wrong.
+- **The robot rules do not control a real machine.** They are for a simulation or a replay.
+
+## Where the source is {#source}
+
+The code is open under the Apache-2.0 licence.
+
+| Part | Where it is |
+| --- | --- |
+| The rules of the plugins and sets | [`geometer-sdk/plugins`](https://github.com/GeometerLabs/geometer-sdk/tree/main/plugins) |
+| The `plugins` commands | [`geometer-sdk/packages/init`](https://github.com/GeometerLabs/geometer-sdk/tree/main/packages/init) |
+| The MCP server | [`geometer-sdk/mcp-charter-worker`](https://github.com/GeometerLabs/geometer-sdk/tree/main/mcp-charter-worker) |
+| The Go version | [`geometer-packs/packs/plugins`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/plugins) |

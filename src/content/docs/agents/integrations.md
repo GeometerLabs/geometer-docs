@@ -42,7 +42,7 @@ Choose by how your agent (or your client's agent) reaches other systems. With th
 All three use the same `geometer.charter.yaml` (your rules file) and write to the same signed record.
 
 :::tip[Can I mix them?]
-Yes. Many teams start with way 1 or way 2 for services from other companies, because neither needs code. They add way 3 for changes to their own database inside Temporal or LangGraph jobs, and drop in [plugins and combined modules](/agents/plugins/) for GitHub, Slack, IDEs, interviews or voice desks.
+Yes. Many teams start with way 1 or way 2 for services from other companies, because neither needs code. They add way 3 for changes to their own database inside Temporal or LangGraph jobs. For ready-made rules for one kind of job, such as code changes or alerts at night, see [Plugins](/agents/plugins/).
 :::
 
 ## Bring in rules that were already agreed {#review-handoff}

@@ -20,6 +20,12 @@
   --ok: light-dark(#0a5c3d, #8af0c0);
   --wait: light-dark(#6b4400, #f2c14e);
   --no: light-dark(#a01c12, #ff8a73);
+  /* The marks: a full disc with a tick goes ahead, a half disc waits, a barred ring is stopped; a point in a ring is a note.
+     Callouts and the three answers of a rule both draw them. */
+  --mark-goes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h28v28H0z'/%3E%3Cpath d='m8 14.6 4.1 4.1 7.9-8.8' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='13' mask='url(%23m)'/%3E%3C/svg%3E");
+  --mark-note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Ccircle cx='14' cy='14' r='5.5'/%3E%3C/svg%3E");
+  --mark-waits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Cpath d='M14 1a13 13 0 0 0 0 26Z'/%3E%3C/svg%3E");
+  --mark-stopped: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Ccircle cx='14' cy='14' r='11.7'/%3E%3Cpath d='m5.7 22.3 16.6-16.6'/%3E%3C/svg%3E");
   --lean: 0.1584; /* tan 9deg, the angle of the logo's steep line */
   --edge: clamp(1.25rem, 3.4vw, 3.25rem); /* from the menu, or the window, to the text */
 }
@@ -236,13 +242,27 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 .sl-markdown-content > ol > li::before { content: counter(list-item); position: absolute; z-index: 1; top: -0.2rem; left: 0; display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 4px solid var(--rule); border-radius: 50%; background: var(--canvas); font-size: 1rem; font-weight: 600; line-height: 1; }
 .sl-markdown-content > ol > li:not(:last-child)::after { content: ""; position: absolute; top: 2rem; bottom: 0; left: calc(1.175rem - 2px); width: 4px; background: var(--rule); }
 
+/* The three answers of a rule (the `answers` plugin): the mark, the word, then what falls under it. A line between them, no box. */
+.sl-markdown-content ul:has(> li.answer):not(:where(.not-content *)) { padding: 0; list-style: none; border-block: 2px solid var(--line); }
+.sl-markdown-content li.answer { display: grid; grid-template-columns: 1.35rem 11rem minmax(0, 1fr); gap: 0 0.8rem; align-items: start; margin: 0; padding: 0.7rem 0 0.75rem; line-height: 1.5; }
+.sl-markdown-content li.answer + li.answer:not(:where(.not-content *)) { margin: 0; border-top: 2px solid var(--line); }
+.sl-markdown-content li.answer::before { content: ""; width: 1.35rem; height: 1.35rem; margin-top: 0.12em; background: var(--mark); -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; }
+.answer-goes { --mark: var(--ok); --shape: var(--mark-goes); }
+.answer-waits { --mark: var(--wait); --shape: var(--mark-waits); }
+.answer-stopped { --mark: var(--no); --shape: var(--mark-stopped); }
+.sl-markdown-content li.answer > strong { line-height: 1.5; }
+@media (max-width: 43rem) {
+  .sl-markdown-content li.answer { grid-template-columns: 1.35rem minmax(0, 1fr); }
+  .sl-markdown-content li.answer > span { grid-column: 2; }
+}
+
 /* Callouts (:::note, :::tip, :::caution, :::danger). The mark says which kind it is, as on the product sites: a point in a ring to know,
    a full disc for a good way, a half disc for a line you should not cross without thinking, a barred ring for something that breaks. */
 .starlight-aside { --mark: var(--rule); padding: 1.15rem 1.4rem 1.3rem; border: 0; background: var(--tint); color: var(--ink); }
-.starlight-aside--tip { --mark: var(--ok); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h28v28H0z'/%3E%3Cpath d='m8 14.6 4.1 4.1 7.9-8.8' fill='none' stroke='%23000' stroke-width='2.8'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='13' mask='url(%23m)'/%3E%3C/svg%3E"); }
-.starlight-aside--note { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Ccircle cx='14' cy='14' r='5.5'/%3E%3C/svg%3E"); }
-.starlight-aside--caution { --mark: var(--wait); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11.7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3Cpath d='M14 1a13 13 0 0 0 0 26Z'/%3E%3C/svg%3E"); }
-.starlight-aside--danger { --mark: var(--no); --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Ccircle cx='14' cy='14' r='11.7'/%3E%3Cpath d='m5.7 22.3 16.6-16.6'/%3E%3C/svg%3E"); }
+.starlight-aside--tip { --mark: var(--ok); --shape: var(--mark-goes); }
+.starlight-aside--note { --shape: var(--mark-note); }
+.starlight-aside--caution { --mark: var(--wait); --shape: var(--mark-waits); }
+.starlight-aside--danger { --mark: var(--no); --shape: var(--mark-stopped); }
 .starlight-aside--caution, .starlight-aside--danger { background: color-mix(in oklab, var(--zone) 55%, var(--canvas)); }
 .starlight-aside__icon { display: none; }
 .starlight-aside__title { gap: 0.7rem; color: var(--ink); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }

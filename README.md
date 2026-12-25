@@ -76,6 +76,7 @@ Plain Markdown (`.md`, not `.mdx`: MDX cannot read a `{#anchor-id}`) with these 
 
 - A heading may end with `{#anchor-id}`: the id is stable even if the words change. Keep it when you reword a heading, because other sites link to it. Links to it: `[text](/page/#anchor-id)`.
 - Prices are written as placeholders, `{{plan.basic.fee}}` or `{{date}}`, never typed; the build fills them from the newest agents-repo price list and fails on an unknown id.
+- A list of the three answers of a rule is written `- **Goes ahead** ...`, `- **Waits for a person** ...`, `- **Stopped** ...`; each gets its mark.
 - Callouts use Starlight's `:::note[Title]` / `:::caution[Title]` ... `:::`.
 - A code block with the language `message` holds the words of a chat. It is set in the text font, wraps, and keeps the copy button.
 - Links to other pages of this site start with `/`; pages of geometer.dev are written as full `https://geometer.dev/...` addresses.
