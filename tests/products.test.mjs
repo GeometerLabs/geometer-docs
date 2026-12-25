@@ -10,7 +10,7 @@ import { products, sections, sectionOf, sidebar } from "../src/products.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "src/content/docs");
-const ACCENTS = ["violet", "copper", "teal", "blue", "ochre", "magenta"];
+const ACCENTS = ["violet", "copper", "teal", "blue", "bronze", "plum"];
 const css = readFileSync(join(ROOT, "src/styles/geometer.css"), "utf8");
 const words = JSON.parse(readFileSync(join(ROOT, "src/data/pages.json"), "utf8"));
 /** The source file of a page slug ("agents/guard"), or undefined. */

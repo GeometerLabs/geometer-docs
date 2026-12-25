@@ -230,7 +230,7 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 
 .sl-markdown-content a:not(:where(.not-content *), .act, .sl-anchor-link) { color: inherit; text-decoration: underline 2px var(--rule); text-underline-offset: 0.2em; }
 .sl-markdown-content a:hover:not(:where(.not-content *), .act, .sl-anchor-link) { color: inherit; text-decoration-thickness: 4px; }
-.sl-markdown-content code:not(:where(.not-content *)) { padding: 0.12em 0.32em; margin: 0; background: color-mix(in oklab, var(--zone) 42%, var(--canvas)); font-size: 0.875em; letter-spacing: 0; overflow-wrap: anywhere; }
+.sl-markdown-content code:not(:where(.not-content *)) { padding: 0.12em 0.32em; margin: 0; background: color-mix(in oklab, var(--zone) 42%, var(--canvas)); font-size: 0.875em; letter-spacing: 0; overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .sl-markdown-content :is(h2, h3, h4) code:not(:where(.not-content *)) { font-size: 0.86em; }
 
 /* Lists. A numbered list is a way to go: its numbers are the points of one line. */
