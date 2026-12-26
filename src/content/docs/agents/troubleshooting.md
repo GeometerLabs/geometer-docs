@@ -117,8 +117,8 @@ If you went back to an older version and see "These Geometer records were made b
 - **Can I try my agent against a simulated Stripe or Adyen?**: Yes, with `geo mcp try` or `geo check`. The simulated services are modelled on each provider's public documentation. They are not the real services, and nothing real is charged or sent. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 - **Can I use Guard in front of live customers' money?**: Yes, Guard is for production. It protects only the calls that go through it. Start with Guard watching, read what it would have blocked, then switch it to blocking. See [what has and has not been tested](/agents/alpha-limits/#guard).
 - **Who signs a certificate?**: Your own computer, with a key it made. That shows nobody changed the file, not who issued it.
-- **Is it free?**: Geometer is free to download and use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
-- **Does it work on Windows or an Intel Mac?**: Not in this release. See [Limits of this release](/agents/alpha-limits/).
+- **Is it free?**: Yes. The `geo` command is open source under the Apache License, Version 2.0. The container images are free to use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md), for evaluation and for internal work, including in CI.
+- **Does it work on Windows or an Intel Mac?**: On an Intel Mac, install it [with npm](/agents/install/#npm). On Windows, use Linux in WSL2. See [Limits of this release](/agents/alpha-limits/).
 
 ## Report a problem {#report}
 

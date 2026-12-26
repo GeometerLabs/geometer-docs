@@ -45,7 +45,7 @@ See [GeometerDB & Geometer Memory](/memory/geometerdb/) for full usage examples 
 
 ## Downloads and container images {#containers}
 
-- **Programs to download (`geo`, `geo-guard`, `geo-verify`, `geo-model-gateway`):** Published with `SHA256SUMS` on [GitHub Releases](https://github.com/GeometerLabs/geometer/releases). See [Install Geometer](/agents/install/).
+- **Programs to download (`geo`, `geo-guard`, `geo-verify`):** Published with `SHA256SUMS` on [GitHub Releases](https://github.com/GeometerLabs/geometer/releases). See [Install Geometer](/agents/install/).
 - **Multi-arch `geo-guard` container (`ghcr.io/geometerlabs/geo-guard`):** Built for `linux/amd64` and `linux/arm64` from `docker/geo-guard.Dockerfile` in `geometer-core`. It is signed (keyless Sigstore `cosign` OIDC), with a list of its parts (SPDX SBOM) and a record of how it was built (SLSA provenance). See [Run it in your company’s own network](/agents/enterprise-vpc/#guard-image).
 
 ## Next {#next}

@@ -150,7 +150,7 @@ The model Guard calls a hosted provider with the key you hand in. You can point 
 4. `rate` is optional: your own price per million tokens, in US dollars. The running costs count each call at it. Without it the calls are counted with no price, and the model line says it is a floor.
 5. Run `check` for a shop, then `deploy` with no shop name. A change to `geometer.json` does not redeploy shops by itself.
 
-`geo-model-gateway`, which the installer puts next to `geo`, can stand in front of your model server. It adds tokens, a monthly limit per account and a usage report, and keeps no message text. Its address is then the `url`, and a token it issues is the key you hand in. A config for a model server on the same machine:
+`geo-model-gateway` can stand in front of your model server. It is in release 0.1.0 (`curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0 sh`) and in the image `ghcr.io/geometerlabs/geo-model-gateway:0.1.0`, not in later releases. It adds tokens, a monthly limit per account and a usage report, and keeps no message text. Its address is then the `url`, and a token it issues is the key you hand in. A config for a model server on the same machine:
 
 ```toml
 listen = "0.0.0.0:8787"

@@ -5,12 +5,12 @@ description: "Two ways to install the geo command, what your computer needs, and
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
 
-There are two ways to install it.
+There are two ways to install it. Both give version 0.2.2, with the same `geo` and `geo-verify` programs.
 
 | Way | What you get | Choose it when |
 | --- | --- | --- |
-| [npm](#npm) | `geo` 0.2.2 and `geo-verify`. This `geo` has [Studio](/agents/studio/) and the [report pages](/agents/read-a-report/). | You have Node.js. |
-| [The installer](#terminal) | Release 0.1.0: `geo` without Studio, with `geo-guard`, `geo-verify` and `geo-model-gateway` beside it. | You do not have Node.js, or you want to run Guard on your computer without a container. |
+| [npm](#npm) | `geo` and `geo-verify`. | You have Node.js, or your Mac has an Intel processor. |
+| [The installer](#terminal) | `geo` and `geo-verify`, with `geo-guard` beside them. It keeps the version before, so you can go back. | You do not have Node.js, or you want to run Guard on your computer without a container. |
 
 ## Install with npm {#npm}
 
@@ -23,7 +23,7 @@ geo --version
 
 To update, run the first command again. To remove it, run `npm uninstall -g @geometer/cli`. You can also run one command without an installation, for example `npx -y @geometer/cli studio`.
 
-The demo and Studio need no Docker. A check of your own project does. If you also installed the release below, `geo --version` shows which of the two your terminal uses.
+The demo and Studio need no Docker. A check of your own project does. If you installed Geometer both ways, `which geo` shows the one that your terminal uses.
 
 ## Requirements {#requirements}
 
@@ -40,21 +40,22 @@ On Linux, `docker compose version` and `docker buildx version` should both answe
 
 The first check downloads the container images your project needs, usually a few hundred megabytes, and installs your project's dependencies inside the containers. That needs a network connection once. Later checks reuse what was downloaded. A free local model, if you choose one, is a separate download of about 5 GB. See [Connect an AI model](/agents/choose-a-model/).
 
-There is no Windows build. Release 0.1.0 has no Intel Mac build.
+There is no Windows build. On Windows, use Linux in WSL2.
 
 ## What you can download {#files}
 
 Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://geometer.dev/downloads). This release has these files:
 
-**Files in release 0.1.0**
+**Files in release 0.2.2**
 
 | File | For |
 | --- | --- |
-| `geo-0.1.0-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
-| `geo-0.1.0-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
-| `geo-0.1.0-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
+| `geo-0.2.2-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
+| `geo-0.2.2-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
+| `geo-0.2.2-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
 | `SHA256SUMS` and `release.json` | The SHA-256 digest of every file, and the list of files |
-| `ghcr.io/geometerlabs/geo:0.1.0` | The Docker image that runs `geo ci` on Linux CI |
+
+The programs are open source under the Apache License, Version 2.0. Each file holds the licences of all its parts, and a parts list (SBOM) for each program. The Docker image for CI has its own version. The newest one is `ghcr.io/geometerlabs/geo:0.1.0`.
 
 ## Install in the terminal, on macOS or Linux {#terminal}
 
@@ -72,7 +73,7 @@ In order, the installer:
 4. Unpacks the tarball into a temporary folder and runs the tarball's own `install.sh`, which installs for you alone.
 5. Opens your Geometer records once by running `geo doctor`, so any upgrade of the records happens now, with its result shown, instead of in the middle of your first check.
 
-It never uses `sudo` and refuses to run as an administrator. It changes nothing outside the install folder and your Geometer records folder. By default it installs under `~/.local`, puts `geo` in `~/.local/bin`, and adds `geo-verify`, `geo-guard` and `geo-model-gateway` next to it. If that folder is not on your `PATH`, it prints one command to paste. If Docker is not ready, it ends by printing `geo doctor --fix` or, in a terminal, offering it.
+It never uses `sudo` and refuses to run as an administrator. It changes nothing outside the install folder and your Geometer records folder. By default it installs under `~/.local`, puts `geo` in `~/.local/bin`, and adds `geo-verify` and `geo-guard` next to it. If that folder is not on your `PATH`, it prints one command to paste. If Docker is not ready, it ends by printing `geo doctor --fix` or, in a terminal, offering it.
 
 Check that it worked:
 
@@ -80,7 +81,14 @@ Check that it worked:
 ~/.local/bin/geo --version
 ```
 
-Then see a first result on a practice agent. If Docker is not ready, this is where Geometer offers to set it up:
+Then see how the rules work, and draw your own system. These two need no Docker:
+
+```text
+~/.local/bin/geo demo
+~/.local/bin/geo studio
+```
+
+A check of an agent needs Docker. See a first result on a practice agent. If Docker is not ready, this is where Geometer offers to set it up:
 
 ```text
 ~/.local/bin/geo practice --check
@@ -122,8 +130,8 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 # Linux
 sha256sum -c SHA256SUMS --ignore-missing
 
-tar -xzf geo-0.1.0-linux-x86_64.tar.gz
-cd geo-0.1.0-linux-x86_64
+tar -xzf geo-0.2.2-linux-x86_64.tar.gz
+cd geo-0.2.2-linux-x86_64
 ./install.sh
 ```
 
@@ -172,6 +180,8 @@ To see what Geometer thinks of your set-up from a terminal, run `geo doctor`. It
 ## Upgrade, roll back, uninstall {#upgrade}
 
 **Upgrade.** Run the installer again, either the one-line installer or the newer tarball's `install.sh`. The previous version stays installed, and Geometer copies your records to a backup before the new version opens them. There is no update check and no automatic update.
+
+If you come from 0.1.0, the upgrade takes `geo-model-gateway` off your `PATH`, because that program is not in 0.2.2. To keep it, stay on 0.1.0: `curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0 sh`.
 
 **Roll back.** Run the installer again with `--rollback`. It returns to the previous version and, if the upgrade changed the format of your records, puts back the copy made before it. The newer records are set aside, not deleted. If the upgrade did not change the records' format, only the program goes back and the installer says so.
 

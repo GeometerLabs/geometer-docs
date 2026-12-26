@@ -85,7 +85,7 @@ The details of each call recorded by Guard (its arguments) are stored locked on 
 
 ## Checking what you download {#binaries}
 
-Each release lists the SHA-256 digest of every file in `SHA256SUMS`. The one-line installer checks the digest before it installs anything, and you can check it yourself. Each download includes the licences and notices of the open-source components inside it. Use is under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md).
+Each release lists the SHA-256 digest of every file in `SHA256SUMS`. The one-line installer checks the digest before it installs anything, and you can check it yourself. Each download includes the licences and notices of the open-source components inside it. The programs are open source under the Apache License, Version 2.0. The container images are under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md).
 
 ## Reporting a security problem {#report}
 

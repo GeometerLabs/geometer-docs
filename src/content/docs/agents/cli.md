@@ -501,7 +501,7 @@ Goes back to the records from before the last upgrade. The newer records are set
 
 ## Other programs that install with geo {#programs}
 
-The installer also puts three programs next to `geo`. `geo-verify` checks an evidence pack or a certificate with no Geometer and no network; see [Check a signed record yourself](/agents/verify-records/). `geo-guard` is Guard itself; you start it with `geo guard start` rather than directly. `geo-model-gateway` stands in front of a model you host, for the shops on your server; see [Put Geometer on your own server](/agents/deploy-on-your-server/#own-model).
+The installer also puts two programs next to `geo`. `geo-verify` checks an evidence pack or a certificate with no Geometer and no network; see [Check a signed record yourself](/agents/verify-records/). `geo-guard` is Guard itself; you start it with `geo guard start` rather than directly.
 
 ## Environment variables {#environment}
 
