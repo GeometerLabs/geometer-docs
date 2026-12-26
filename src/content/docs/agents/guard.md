@@ -66,7 +66,7 @@ When your workflow delegates work to sub-agents or acts on changing data, you ca
 - **Call-bound hardware approvals.** When `[primitives.hardware_approval]` sets `required = true`, approvers fetch a call-bound challenge from `GET /admin/approvals/{id}/challenge` (`geo-hw-approval/1`) and include a signed `hardware_assertion` (`webauthn_es256`, `webauthn_ed25519`, or `ed25519_key`) when calling `POST /admin/approvals/{id}/approve`. Guard verifies the signature and WebAuthn challenge/RP-ID/UV binding before accepting the approval.
 - **Offline trace evaluation.** Run `geo kernel eval <trace.json>` (or `--json` for canonical output) to evaluate a policy and call trace offline through the exact same `AuthorityKernel`. Exit code `0` means every call was allowed, `1` means at least one call was denied or fell back, and `2` means at least one call ended in `unknown` or `hold`.
 
-> **Current operational limit:** In-process `AuthorityKernel` state (registered leases, cached reads, sequence ring, and category switches) is held in Guard's memory today; after a Guard restart, leases and category switches need to be re-registered.
+> **Durability across restarts:** Leases, spent vector budgets, paused categories, and verified hardware approvals are stored durably in Guard's SQLite or PostgreSQL database (charged atomically in the same transaction as admission so concurrent replicas cannot double-spend a lease) and survive restarts. Cached reads and recent call sequences are held in memory and expire on restart, failing closed to `unknown` (or routing to a configured fallback) until refreshed.
 
 ## When a tool says OK {#outcome}
 

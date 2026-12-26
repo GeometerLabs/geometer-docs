@@ -72,7 +72,7 @@ The same thing step by step, for a server you set up yourself or when you want t
 
 ```sh
 git clone https://github.com/GeometerLabs/geometer-packs.git && cd geometer-packs/templates
-docker pull ghcr.io/geometerlabs/geo-guard:0.2.3 && docker tag ghcr.io/geometerlabs/geo-guard:0.2.3 geo-guard:0.2.3
+docker pull ghcr.io/geometerlabs/geo-guard:0.2.4 && docker tag ghcr.io/geometerlabs/geo-guard:0.2.4 geo-guard:0.2.4
 
 geometer init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \

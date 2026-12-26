@@ -5,7 +5,7 @@ description: "Two ways to install the geo command, what your computer needs, and
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
 
-There are two ways to install it. Both give version 0.2.3, with the same `geo` and `geo-verify` programs.
+There are two ways to install it. Both give version 0.2.4, with the same `geo` and `geo-verify` programs.
 
 | Way | What you get | Choose it when |
 | --- | --- | --- |
@@ -46,16 +46,16 @@ There is no Windows build. On Windows, use Linux in WSL2.
 
 Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://geometer.dev/downloads). This release has these files:
 
-**Files in release 0.2.3**
+**Files in release 0.2.4**
 
 | File | For |
 | --- | --- |
-| `geo-0.2.3-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
-| `geo-0.2.3-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
-| `geo-0.2.3-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
+| `geo-0.2.4-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
+| `geo-0.2.4-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
+| `geo-0.2.4-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
 | `SHA256SUMS` and `release.json` | The SHA-256 digest of every file, and the list of files |
 
-The programs are open source under the Apache License, Version 2.0. Each file holds the licences of all its parts, and a parts list (SBOM) for each program. The Docker image for CI is `ghcr.io/geometerlabs/geo:0.2.3`.
+The programs are open source under the Apache License, Version 2.0. Each file holds the licences of all its parts, and a parts list (SBOM) for each program. The Docker image for CI is `ghcr.io/geometerlabs/geo:0.2.4`.
 
 ## Install in the terminal, on macOS or Linux {#terminal}
 
@@ -130,8 +130,8 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 # Linux
 sha256sum -c SHA256SUMS --ignore-missing
 
-tar -xzf geo-0.2.3-linux-x86_64.tar.gz
-cd geo-0.2.3-linux-x86_64
+tar -xzf geo-0.2.4-linux-x86_64.tar.gz
+cd geo-0.2.4-linux-x86_64
 ./install.sh
 ```
 
@@ -151,7 +151,7 @@ On Linux CI systems you can run the checks without installing anything. The imag
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.2.3 ci
+  ghcr.io/geometerlabs/geo:0.2.4 ci
 ```
 
 [Run your checks on every change](/agents/run-in-ci/) explains each part and the exit codes.

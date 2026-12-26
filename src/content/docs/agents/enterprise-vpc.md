@@ -79,7 +79,7 @@ The image is `ghcr.io/geometerlabs/geo-guard`, for **`linux/amd64`** and **`linu
 You need the [GitHub command line](https://cli.github.com) for the check:
 
 ```sh
-gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.3 --repo GeometerLabs/geometer-core
+gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.4 --repo GeometerLabs/geometer-core
 ```
 
 ## Kubernetes, with Helm {#helm}
@@ -111,7 +111,7 @@ If you want one private machine without Kubernetes, start from a Terraform templ
 Each template makes a private network, one machine without a public address, an encrypted data disk for Guard's records, and a private bucket. The machine installs Docker and makes the settings. It starts nothing, because Guard needs your limits first. You sign in, edit the three files and start it.
 
 :::caution[Starting points, not finished set-ups]
-We start the Compose set-up and the Helm chart for real and send calls through them. We check the Terraform templates only for form, and have not applied them in a cloud account. Adapt them to your own access rules (IAM), keys (KMS), incoming traffic and network rules. Try them in a test account before you use them for real work. Nothing copies the daily record to the bucket yet.
+We start the Compose set-up and the Helm chart for real and send calls through them. We check the Terraform templates only for form, and have not applied them in a cloud account. Adapt them to your own access rules (IAM), keys (KMS), incoming traffic and network rules. Try them in a test account before you use them for real work. Set `GEO_EVIDENCE_BUCKET_URI` (`s3://`, `gs://` or a signed `https://` address) or `GEO_EVIDENCE_MIRROR_DIR` on the exporter to copy each daily record off the machine automatically.
 :::
 
 ## The page your team works in {#workspace}
@@ -121,7 +121,7 @@ We start the Compose set-up and the Helm chart for real and send calls through t
 1. **Rules.** Each job under control, the Charter (rules file) for it, who signed it off, what the agent may do alone and what needs a person, what is left out, and the level it has reached (`G1` to `G4`). An open unknown never raises the level by itself.
 2. **Approvals.** One list of the actions that Guard holds. The person sees what would change, when the request runs out and what Guard cannot see, and then approves or declines. Declining needs a reason.
 3. **Comparisons.** `geo bench` results: candidates beside the plain program, as counts, with the cost of each finished job and what was left out.
-4. **Records and permissions.** Signed records that you put into its folder, which the page can check without a network. Also the permissions for each job (keeping, replay, training, sharing), which all start as off. One click withdraws them. The daily copies of Guard's record are files, and the page does not show them yet.
+4. **Records and permissions.** Signed records that you put into its folder and the daily copies saved by the exporter, which the page checks without a network. Also the permissions for each job (keeping, replay, training, sharing), which all start as off. One click withdraws them and asks connected Memory and Trust services to purge matching records.
 
 <details>
 <summary>In technical terms</summary>
@@ -129,7 +129,7 @@ We start the Compose set-up and the Helm chart for real and send calls through t
 `geo-workspace` is a single Go program with no dependencies (a backend for its own web page). The web page is built in, loads nothing from a CDN and has a strict content security policy (no inline scripts or styles). Sessions use HMAC-SHA256 `HttpOnly; SameSite=Strict` cookies and constant-time token comparison. The four tabs are:
 
 1. **Workflows & Charters (`geometer.charter/1`):** active governed workflows, canonical SHA-256 Charter digests, human owner sign-off, autonomy partitions (`allow`, `require_human`, `forbid`, `on_unknown_outcome`), explicit coverage exclusions, and `G1`–`G4` standing.
-2. **Approvals Inbox:** a queue bound to each exact action that `geo-guard` holds, showing proposed payload diffs, redacted fields, bound SHA-256 payload hashes, expiry timers, declared Guard blind spots, and **Approve / Deny** actions limited by role. A hash mismatch is rejected with `409 Conflict`. Guard's record names the approver `workspace`, not the person who signed in.
+2. **Approvals Inbox:** a queue bound to each exact action that `geo-guard` holds, showing proposed payload diffs, redacted fields, bound SHA-256 payload hashes, expiry timers, declared Guard blind spots, and **Approve / Deny** actions limited by role. A hash mismatch is rejected with `409 Conflict`. Guard's signed record names the signed-in person who decided, using an expiring per-person approver credential.
 3. **Tests & Comparisons (`geo bench`):** side-by-side candidate and deterministic baseline runs with raw counts, replayable witness IDs, exclusions, and all-in cost per confirmed completion.
 4. **Evidence, Privacy & Permissions:** reconciled `geometer.envelope/1` evidence packs with offline SHA-256 verification inside the workspace, per-workflow **Permission Worksheets** (`retention`, `replay`, `training`, `sharing`, all `false` at the start, with no pooling between tenants), a one-click withdrawal, and an append-only hash-chained **Withdrawal & Deletion Audit Log**.
 
