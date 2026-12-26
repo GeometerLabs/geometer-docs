@@ -34,7 +34,7 @@ Preview it first with `bash ~/geometer/geometer-packs/install.sh --dry-run`, whi
 
 ## Or let cloud-init do it {#cloud-init}
 
-If your host has a user data or cloud-init field, paste [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml) there with its four `FILL IN` values filled. The per-host guides show where: [DigitalOcean](/agents/deploy/digitalocean/), [Hetzner](/agents/deploy/hetzner/).
+If your host has a user data or cloud-init field, paste [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/bundle/cloud-init.yaml) there with its four `FILL IN` values filled. The per-host guides show where: [DigitalOcean](/agents/deploy/digitalocean/), [Hetzner](/agents/deploy/hetzner/).
 
 ## Check that it works {#check}
 

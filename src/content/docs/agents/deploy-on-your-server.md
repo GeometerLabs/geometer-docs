@@ -16,7 +16,7 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 3. **Get a pairing code.** On [geometer.dev/account](https://geometer.dev/account) choose **Add a server**. The code works once and runs out after two hours.
 4. **Run the install**, one of two ways:
 
-   - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`templates/bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/templates/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
+   - **On a host with a user data field** (DigitalOcean, Hetzner and most others), paste [`bundle/cloud-init.yaml`](https://github.com/GeometerLabs/geometer-packs/blob/main/bundle/cloud-init.yaml) with its four `FILL IN` values filled (your SSH key, the release tag, your domain, the pairing code). The server installs itself and makes a user `builder`.
    - **Anywhere else**, log in as a normal user with `sudo`, run the read-only pre-flight doctor (`--check`) first to verify OS/architecture, Docker Engine + Compose, Node.js 26+, disk, and ports without modifying the server, and then run the install:
 
      ```sh
