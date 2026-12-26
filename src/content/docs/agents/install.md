@@ -5,7 +5,7 @@ description: "Two ways to install the geo command, what your computer needs, and
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
 
-There are two ways to install it. Both give version 0.2.2, with the same `geo` and `geo-verify` programs.
+There are two ways to install it. Both give version 0.2.3, with the same `geo` and `geo-verify` programs.
 
 | Way | What you get | Choose it when |
 | --- | --- | --- |
@@ -46,16 +46,16 @@ There is no Windows build. On Windows, use Linux in WSL2.
 
 Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://geometer.dev/downloads). This release has these files:
 
-**Files in release 0.2.2**
+**Files in release 0.2.3**
 
 | File | For |
 | --- | --- |
-| `geo-0.2.2-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
-| `geo-0.2.2-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
-| `geo-0.2.2-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
+| `geo-0.2.3-macos-arm64.tar.gz` | The terminal on a Mac (Apple silicon) |
+| `geo-0.2.3-linux-x86_64.tar.gz` | The terminal on Linux x86_64 |
+| `geo-0.2.3-linux-aarch64.tar.gz` | The terminal on Linux arm64 |
 | `SHA256SUMS` and `release.json` | The SHA-256 digest of every file, and the list of files |
 
-The programs are open source under the Apache License, Version 2.0. Each file holds the licences of all its parts, and a parts list (SBOM) for each program. The Docker image for CI has its own version. The newest one is `ghcr.io/geometerlabs/geo:0.1.0`.
+The programs are open source under the Apache License, Version 2.0. Each file holds the licences of all its parts, and a parts list (SBOM) for each program. The Docker image for CI is `ghcr.io/geometerlabs/geo:0.2.3`.
 
 ## Install in the terminal, on macOS or Linux {#terminal}
 
@@ -117,7 +117,7 @@ curl -fsSL https://geometer.dev/install.sh | sh -s -- --prefix "$HOME/tools"
 | `--prefix DIR` | Install under `DIR` instead of `~/.local`. System folders such as `/usr` and `/Applications` are refused. |
 | `--home DIR` | Use `DIR` for your Geometer records instead of `~/.geometer-host`. |
 | `--rollback` | Go back to the previous version. See [Upgrade, roll back, uninstall](#upgrade). |
-| `GEO_VERSION` | An environment variable that installs another release than the one the script names, for example `GEO_VERSION=0.1.0`. |
+| `GEO_VERSION` | An environment variable that installs another release than the one the script names, for example `GEO_VERSION=0.2.2`. |
 | `--help` | Shows a short description and does nothing. |
 
 ## Install by hand from a tarball {#manual}
@@ -130,8 +130,8 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 # Linux
 sha256sum -c SHA256SUMS --ignore-missing
 
-tar -xzf geo-0.2.2-linux-x86_64.tar.gz
-cd geo-0.2.2-linux-x86_64
+tar -xzf geo-0.2.3-linux-x86_64.tar.gz
+cd geo-0.2.3-linux-x86_64
 ./install.sh
 ```
 
@@ -151,7 +151,7 @@ On Linux CI systems you can run the checks without installing anything. The imag
 docker run --rm --network host \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
-  ghcr.io/geometerlabs/geo:0.1.0 ci
+  ghcr.io/geometerlabs/geo:0.2.3 ci
 ```
 
 [Run your checks on every change](/agents/run-in-ci/) explains each part and the exit codes.
@@ -181,7 +181,7 @@ To see what Geometer thinks of your set-up from a terminal, run `geo doctor`. It
 
 **Upgrade.** Run the installer again, either the one-line installer or the newer tarball's `install.sh`. The previous version stays installed, and Geometer copies your records to a backup before the new version opens them. There is no update check and no automatic update.
 
-If you come from 0.1.0, the upgrade takes `geo-model-gateway` off your `PATH`, because that program is not in 0.2.2. To keep it, stay on 0.1.0: `curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0 sh`.
+If you come from 0.1.0, the upgrade takes `geo-model-gateway` off your `PATH`, because that program is not in later releases. To keep it, stay on 0.1.0: `curl -fsSL https://geometer.dev/install.sh | GEO_VERSION=0.1.0 sh`.
 
 **Roll back.** Run the installer again with `--rollback`. It returns to the previous version and, if the upgrade changed the format of your records, puts back the copy made before it. The newer records are set aside, not deleted. If the upgrade did not change the records' format, only the program goes back and the installer says so.
 

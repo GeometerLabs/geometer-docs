@@ -1,9 +1,9 @@
 ---
 title: "Limits of this release"
-description: "What Geometer 0.2.2 does not do, what has been tested and what has not, and where to find the downloads."
+description: "What Geometer 0.2.3 does not do, what has been tested and what has not, and where to find the downloads."
 ---
 
-This page lists the limits of Geometer 0.2.2. It lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
+This page lists the limits of Geometer 0.2.3. It lists what it does not do, what has been tested and what has not, so you can decide how far to rely on it.
 
 ## Platforms {#platforms}
 
@@ -16,7 +16,7 @@ This page lists the limits of Geometer 0.2.2. It lists what it does not do, what
 
 Geometer has so far been used mostly by its own team. Your reports decide what is fixed first.
 
-- The files of release 0.2.2 were installed, upgraded from 0.1.0, rolled back and uninstalled on a Mac with Apple silicon, and in containers for Linux arm64 and Linux x86_64. The x86_64 files ran under emulation.
+- The files of release 0.2.3 were installed, upgraded from 0.2.2, rolled back and uninstalled on a Mac with Apple silicon, and in containers for Linux arm64 and Linux x86_64. The x86_64 files ran under emulation.
 - On the Mac, a check of the practice agent ran with the released files. The Linux containers had no Docker, so no check was run in them. Checks on Linux have so far been run from source builds and not from the released files.
 - Starting a stopped Docker Desktop or Colima with `geo doctor --fix`, installing Colima with Homebrew, and downloading Ollama and its model on a computer without them have not been tested for real.
 - The framework support listed on [What Geometer works with](/agents/works-with/) was tested on small agents written for the purpose, one for each framework, and on Geometer's own open agents. Most public example projects of those frameworks that were tried could not run for their own reasons, such as an old dependency that does not install, and the check said so instead of passing them.
@@ -70,7 +70,7 @@ Geometer has so far been used mostly by its own team. Your reports decide what i
 
 ## Terms {#terms}
 
-`geo`, `geo-guard` and `geo-verify` 0.2.2 are open source under the [Apache License, Version 2.0](https://github.com/GeometerLabs/geometer-core/blob/main/LICENSE). Release 0.1.0 and its container images are free to use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md). Keep copies of anything important elsewhere, because records can be lost if a version changes or a computer fails. A finding, a clean result or a certificate from Geometer is evidence about what was checked. It does not promise anything about your agent's behaviour.
+`geo`, `geo-guard` and `geo-verify` 0.2.3 and their container images are open source under the [Apache License, Version 2.0](https://github.com/GeometerLabs/geometer-core/blob/main/LICENSE). Release 0.1.0 and its container images are free to use under the [Geometer terms, Version 1.0](https://github.com/GeometerLabs/geometer/blob/main/TERMS.md). Keep copies of anything important elsewhere, because records can be lost if a version changes or a computer fails. A finding, a clean result or a certificate from Geometer is evidence about what was checked. It does not promise anything about your agent's behaviour.
 
 ## Release notes and downloads {#notes}
 

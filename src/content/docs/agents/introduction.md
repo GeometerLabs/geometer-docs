@@ -38,7 +38,7 @@ The terminal and your coding assistant share the same records on your computer; 
 
 ## What this release is and is not {#alpha}
 
-The current release is `0.2.2`. You get it with npm or with the installer, and [Install Geometer](/agents/install/) compares the two. It is the first release of the installer with [Studio](/agents/studio/). Earlier releases stay on GitHub.
+The current release is `0.2.3`. You get it with npm or with the installer, and [Install Geometer](/agents/install/) compares the two. Earlier releases stay on GitHub.
 
 Geometer has been run on its sample projects, on small agents Geometer wrote for each framework on [What Geometer works with](/agents/works-with/) and on its own open agents, and has so far been used mostly by its own team. Please [report what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 

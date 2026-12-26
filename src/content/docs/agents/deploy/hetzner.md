@@ -36,10 +36,6 @@ Download the cloud-init file, [`templates/bundle/cloud-init.yaml`](https://githu
 
 The install runs by itself when the server first starts and takes about ten minutes. Log in as `builder` after that.
 
-:::note[The Guard image is a file for now]
-The Guard image is not in a public registry yet, so Geometer gives it to you as a file. Without it the install still finishes and the panel starts, but no shop can start. Copy the file to the server (`scp`) and run the install again with `--guard-image-file <the file>`: it finds what is there, checks the file against the pinned checksum for your server's CPU and carries on, and the pairing already kept on the server is reused (no new code). Also, until Geometer names a release, the install stops (a copy with no release named is refused); `--use-this-checkout` is for a trial only.
-:::
-
 ## 4. Open the ports {#ports}
 
 In **Firewalls**, create a firewall with inbound rules for **TCP 22** (SSH), **TCP 80** and **TCP 443**, and apply it to the server. A Hetzner firewall blocks inbound traffic that no rule allows.

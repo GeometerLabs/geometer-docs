@@ -33,10 +33,6 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 
 What the install does: it installs Docker Engine and Node if they are missing (each checked against its publisher's key or checksum), checks this copy is the pinned release, loads the Guard image, pairs the server with Geometer (the code is sent once), makes the server folder, starts the deployer as a system service, and starts HTTPS and the panel. Run it again at any time: it only repairs or carries on. `--dry-run` prints each step and changes nothing.
 
-:::note[The Guard image is a file for now]
-The Guard image is not in a public registry yet, so Geometer gives it to you as a file. Without it the install still finishes and the panel starts, but no shop can start. Copy the file to the server (`scp`) and run the install again with `--guard-image-file <the file>`: it finds what is there, checks the file against the pinned checksum for your server's CPU and carries on, and the pairing already kept on the server is reused (no new code). Also, until Geometer names a release, the install stops (a copy with no release named is refused); `--use-this-checkout` is for a trial only.
-:::
-
 After the install, `geometer status`, `geometer logs`, `geometer invite builder`, `geometer stop <shop>` and `geometer start <shop>` work on the server. The sections after the appendix heading (backups, a model you host, every day) apply either way.
 
 ## Connect AI tools, custom agents and company APIs {#connect-and-byo}
@@ -76,7 +72,7 @@ The same thing step by step, for a server you set up yourself or when you want t
 
 ```sh
 git clone https://github.com/GeometerLabs/geometer-packs.git && cd geometer-packs/templates
-docker pull ghcr.io/geometerlabs/geo-guard:0.1.0 && docker tag ghcr.io/geometerlabs/geo-guard:0.1.0 geo-guard:0.1.0
+docker pull ghcr.io/geometerlabs/geo-guard:0.2.3 && docker tag ghcr.io/geometerlabs/geo-guard:0.2.3 geo-guard:0.2.3
 
 geometer init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \

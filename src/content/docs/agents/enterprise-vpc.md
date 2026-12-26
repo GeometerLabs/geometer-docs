@@ -3,87 +3,115 @@ title: "Run it in your company’s own network"
 description: "Put Guard, a workspace for your team and a daily record inside your own cloud account."
 ---
 
-Many companies want everything inside their own cloud account. This set-up puts three programs there. **Guard** checks each action. The **shared workspace** is the page where your team approves actions and reads the records. The **exporter** saves a signed record every day. None of them sends usage data to Geometer.
+Many companies want everything inside their own cloud account. This set-up puts three programs there. **Guard** checks each action. The **shared workspace** is the page where your team approves actions. The **exporter** saves a signed record every day. None of them sends usage data to Geometer.
 
-The programs are `geo-guard`, `geo-workspace` and `evidence-exporter`. You start them with Docker Compose, with Helm on Kubernetes, or from a Terraform template for AWS, Google Cloud or Azure.
+You start them on one machine with Docker Compose, on Kubernetes with Helm, or on a private cloud machine that a Terraform template prepares. All three ways read the same three settings files. The files come with the company bundle. To get it, write to [hello@geometer.dev](mailto:hello@geometer.dev).
 
-## Three ways to set it up {#tiers}
+## How it fits your agents {#tiers}
 
-Most companies start with the first one: one private machine that runs everything. The other two add to it for teams that already run long jobs or their own agent systems. A VPC is your own private network inside a cloud provider.
+Your agents send their calls to Guard, on port 8080, not to your tool. Each call goes ahead, needs approval, or is blocked. Your team decides about held calls in the workspace, on port 8090.
 
-| Tier | What runs | Who it suits |
-| --- | --- | --- |
-| **Tier 1, one private machine** (default) | Single private VPC VM (Docker Compose via `enterprise-install.sh`) or existing Kubernetes cluster (Helm v3 chart) running `geo-guard`, `geo-workspace`, `evidence-exporter`, and bundled PostgreSQL 17 or your managed PostgreSQL (`GEO_EXTERNAL_DATABASE_URL` / `externalDatabaseUrl`). | The quickest set-up in your own network. Little to manage, and no workflow cluster to run. |
-| **Tier 2, long-running jobs** | Tier 1 VPC Box plus the optional `--profile temporal-bridge` connector linking Temporal Cloud or a self-hosted Temporal namespace to `geo-guard:8080` (or Restate / DBOS activity hooks targeting `geo-guard`). | Teams with jobs that run for days on Temporal, Restate or DBOS, who want Guard to check each action and approvals in the workspace. |
-| **Tier 3, your own agent system** | Route any agent runtime, LangGraph / Google ADK worker, custom microservice, or MCP relay directly through `geo-guard:8080` while reviewers use `geo-workspace:8090`. | Engineering teams with their own orchestration code, or different frameworks in different departments. |
+| You have | What you change |
+| --- | --- |
+| Agents of your own, in any framework | The address of the tool. The agent gets a token for Guard, and Guard alone keeps the key of the tool. |
+| Jobs on Temporal, Restate or DBOS | The same address, in the activity that calls the tool. No connector is necessary. |
+
+[Connect Guard to the tools you have](/agents/integrations/) shows examples.
 
 ## Start it with Docker Compose {#compose}
 
-You copy a settings file, run a check that changes nothing, and then start the programs. Do this inside the company bundle (`deploy/enterprise-box/`).
+You need Docker with Compose v2, and `openssl`. In the bundle, go to `deploy/enterprise-box/`.
+
+1. **Make the settings.** This writes three files and gives every secret a value of its own. It never overwrites a file.
+
+   ```sh
+   ./enterprise-install.sh --init
+   ```
+
+2. **Edit the three files.**
+
+   | File | What you write |
+   | --- | --- |
+   | `.env` | The key of your tool, in `UPSTREAM_API_KEY`. Never put this file into version control. |
+   | `config/guard/guard.toml` | The address of your tool, in `upstream`. |
+   | `config/guard/limits.json` | Your limits: which calls go ahead, which ones need approval, and which ones are blocked. Guard refuses every call that is not listed. |
+
+3. **Check, then start.** The check changes nothing. Guard itself reads your limits and names what it does not accept.
+
+   ```sh
+   ./enterprise-install.sh --check
+   ./enterprise-install.sh
+   ```
+
+4. **Read, then enforce.** At first Guard only watches (`mode = "shadow"`): every listed call goes ahead, and Guard records what it would have done. You need no licence for that. When those decisions are right, put your company's licence into the file `config/guard/licence`, write `mode = "enforce"` in `guard.toml` and start again.
+
+To look at the workspace with example data first, run `./enterprise-install.sh --demo`. It needs no settings.
+
+- **The licence.** Geometer sends you a file: write to [hello@geometer.dev](mailto:hello@geometer.dev). Guard checks it on your machine and tells nobody. Without a licence, or after it ends, Guard refuses new work in "enforce". Refunds, cancellations and reads still follow your limits.
+- **HTTPS.** Put your own HTTPS proxy in front of the workspace. Both ports listen on the machine itself until you change them in `.env`.
+- **New limits.** Give `limits.json` a higher `version` and run the same command. When Guard does not accept the new limits, the old ones stay in force.
+- **A database you already run.** Guard keeps its records in a file. To keep them in your own PostgreSQL (for example Amazon RDS, Cloud SQL or Azure Database for PostgreSQL), set `GEO_EXTERNAL_DATABASE_URL` in `.env` and switch on `database_url` in `guard.toml`.
+- **Locked-down containers.** The programs do not run as root, cannot write to their own files (read-only root filesystem), have all extra Linux rights removed (`cap_drop: [ALL]`) and cannot gain new ones (`no-new-privileges:true`). Guard's admin port is on no network. Before production, fix each image to one exact `@sha256:...` digest.
+
+## The daily record {#record}
+
+The exporter saves Guard's signed record every day, and once at each start. Each copy has the record (`evidence-pack.json`), a note of where it ended (`anchor.json`) and their SHA-256 sums. It never copies Guard's private keys.
+
+Anybody can check a copy without a network and without Geometer:
 
 ```sh
-# 1. Copy environment template and populate 32-byte secrets (never commit .env)
-cp .env.example .env && chmod 600 .env
-
-# 2. Run read-only pre-flight checks (optionally importing a geo review export bundle)
-./enterprise-install.sh --from-review /path/to/review-bundle --check
-
-# 3. Launch geo-guard, geo-workspace, evidence-exporter, and database
-./enterprise-install.sh
-
-# Optional: add Enterprise Memory and Privacy modules, or launch local evaluation demo mode
-./enterprise-install.sh --profiles memory,privacy
-./enterprise-install.sh --demo
+geo-verify evidence-pack.json --anchor anchor.json
 ```
 
-- **A database you already run.** Set `GEO_EXTERNAL_DATABASE_URL` in `.env` (Amazon RDS, Google Cloud SQL or Azure Database for PostgreSQL). `enterprise-install.sh` then does not start its own Postgres.
-- **Locked-down containers.** The programs do not run as root (`UID 10001`), cannot write to their own files (read-only root filesystem), have all extra Linux rights removed (`cap_drop: [ALL]`) and cannot gain new ones (`no-new-privileges:true`). Before production, fix each image to one exact `@sha256:...` digest.
+A match shows that nobody changed the record since that time. It does not show that the record is complete. Keep the `anchor.json` files on another machine. [Check a signed record yourself](/agents/verify-records/) says more.
 
 ## Check the Guard image before you use it {#guard-image}
 
-The Guard image is signed, so you can check where it came from before it enters your network.
+GitHub built the Guard image from the public source, and signed a statement of the source, the commit and the digest. You can check that statement before the image enters your network.
 
 <details>
 <summary>In technical terms</summary>
 
-`geometer-core` ships `docker/geo-guard.Dockerfile` and an automated multi-arch build workflow (`.github/workflows/guard-image.yml`). It publishes `ghcr.io/geometerlabs/geo-guard` for both **`linux/amd64`** and **`linux/arm64`**, signed with keyless Sigstore **`cosign`** OIDC, with an embedded SPDX SBOM (a list of parts) and SLSA build provenance attestations.
+The image is `ghcr.io/geometerlabs/geo-guard`, for **`linux/amd64`** and **`linux/arm64`**. It has the static program on a small base without a shell, and it runs as user 65532. The workflow `.github/workflows/images.yml` in `geometer-core` builds it from `docker/geo-guard.Dockerfile`. The statement is a SLSA build provenance attestation, signed with Sigstore through GitHub's identity. The licences and the parts list (SBOM) are inside the image, in `/usr/share/doc/geo-guard/`. The images before 0.2.3 have no such statement.
 
 </details>
 
-Check the signature of the exact image digest:
+You need the [GitHub command line](https://cli.github.com) for the check:
 
 ```sh
-cosign verify ghcr.io/geometerlabs/geo-guard@sha256:<digest> \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  --certificate-identity-regexp "^https://github\\.com/GeometerLabs/geometer-core/\\.github/workflows/guard-image\\.yml@"
+gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.3 --repo GeometerLabs/geometer-core
 ```
 
 ## Kubernetes, with Helm {#helm}
 
-If you already run Kubernetes (Amazon EKS, Google GKE or Azure AKS), use the starter Helm v3 chart in `deploy/enterprise-box/helm/`.
+The chart runs the same programs in one pod, from the same three files. Build the image of the workspace from the bundle and push it to a registry that your cluster can read.
 
 ```sh
-kubectl create secret generic geometer-enterprise-credentials \
-  --from-literal=guard-admin-token="$(openssl rand -hex 32)" \
-  --from-literal=guard-approver-token="$(openssl rand -hex 32)" \
-  --from-literal=workspace-auth-token="$(openssl rand -hex 32)" \
-  --from-literal=workspace-cookie-secret="$(openssl rand -hex 32)"
+./enterprise-install.sh --init      # then edit the three files
 
-helm upgrade --install geometer ./helm \
-  --namespace geometer --create-namespace \
-  --set externalDatabaseUrl="postgres://geometer_app:SECRET@db.internal:5432/geometer?sslmode=require"
+docker build --platform linux/amd64 -t registry.example.com/geo-workspace:0.2.0 ../../workspace
+docker push registry.example.com/geo-workspace:0.2.0
+
+kubectl create namespace geometer
+kubectl -n geometer create secret generic geometer-enterprise --from-env-file=.env
+helm upgrade --install geometer ./helm --namespace geometer --wait \
+  --set-file guard.config=config/guard/guard.toml \
+  --set-file guard.limits=config/guard/limits.json \
+  --set workspace.image.repository=registry.example.com/geo-workspace
 ```
+
+For "enforce", add the licence with `--set-file guard.licence=config/guard/licence`.
+
+One Guard runs at a time. During an upgrade the old pod stops first, so calls fail for some seconds. They do not go past Guard.
 
 ## Cloud templates for AWS, Google Cloud and Azure {#terraform}
 
 If you want one private machine without Kubernetes, start from a Terraform template. Terraform is a tool that creates cloud resources from a file. The templates are in `deploy/enterprise-box/terraform/`.
 
-- **`terraform/aws/`**: Private VPC, restricted Security Group (no public Postgres port), encrypted EBS volume, encrypted S3 evidence bucket, optional RDS (`external_database_url`).
-- **`terraform/gcp/`**: Private VPC with Private Google Access, scoped firewalls, Shielded VM + encrypted Persistent Disk, encrypted GCS evidence bucket, optional Cloud SQL (`external_database_url`).
-- **`terraform/azure/`**: Private VNet + NSG with explicit `DenyInboundPostgres`, encrypted Premium Managed Disk, private encrypted Azure Blob container, optional Azure Database for PostgreSQL (`external_database_url`).
+Each template makes a private network, one machine without a public address, an encrypted data disk for Guard's records, and a private bucket. The machine installs Docker and makes the settings. It starts nothing, because Guard needs your limits first. You sign in, edit the three files and start it.
 
 :::caution[Starting points, not finished set-ups]
-The AWS, GCP and Azure Terraform modules and the Helm chart have been checked offline only (`terraform fmt`, `helm lint`, YAML checks). They are **starter templates**. Adapt them to your own access rules (IAM), keys (KMS), incoming traffic and network rules. Try them in a test account before you use them for real work.
+We start the Compose set-up and the Helm chart for real and send calls through them. We check the Terraform templates only for form, and have not applied them in a cloud account. Adapt them to your own access rules (IAM), keys (KMS), incoming traffic and network rules. Try them in a test account before you use them for real work. Nothing copies the daily record to the bucket yet.
 :::
 
 ## The page your team works in {#workspace}
@@ -91,9 +119,9 @@ The AWS, GCP and Azure Terraform modules and the Helm chart have been checked of
 `geo-workspace` is a web page where your team signs in once and sees four things.
 
 1. **Rules.** Each job under control, the Charter (rules file) for it, who signed it off, what the agent may do alone and what needs a person, what is left out, and the level it has reached (`G1` to `G4`). An open unknown never raises the level by itself.
-2. **Approvals.** One list of actions that need approval, from Guard and from Commerce, Markets, SecOps and Payments. The person sees what would change, when the request runs out and what Guard cannot see, and then approves or declines. Declining needs a reason.
+2. **Approvals.** One list of the actions that Guard holds. The person sees what would change, when the request runs out and what Guard cannot see, and then approves or declines. Declining needs a reason.
 3. **Comparisons.** `geo bench` results: candidates beside the plain program, as counts, with the cost of each finished job and what was left out.
-4. **Records and permissions.** Signed records that the page can check without a network, receipts for erased data and privacy modes, and the permissions for each job (keeping, replay, training, sharing), which all start as off. One click withdraws and deletes.
+4. **Records and permissions.** Signed records that you put into its folder, which the page can check without a network. Also the permissions for each job (keeping, replay, training, sharing), which all start as off. One click withdraws them. The daily copies of Guard's record are files, and the page does not show them yet.
 
 <details>
 <summary>In technical terms</summary>
@@ -101,9 +129,9 @@ The AWS, GCP and Azure Terraform modules and the Helm chart have been checked of
 `geo-workspace` is a single Go program with no dependencies (a backend for its own web page). The web page is built in, loads nothing from a CDN and has a strict content security policy (no inline scripts or styles). Sessions use HMAC-SHA256 `HttpOnly; SameSite=Strict` cookies and constant-time token comparison. The four tabs are:
 
 1. **Workflows & Charters (`geometer.charter/1`):** active governed workflows, canonical SHA-256 Charter digests, human owner sign-off, autonomy partitions (`allow`, `require_human`, `forbid`, `on_unknown_outcome`), explicit coverage exclusions, and `G1`–`G4` standing.
-2. **Cross-Product Approvals Inbox:** a queue bound to each exact action across `geo-guard`, Commerce, Markets, SecOps, and Payments, showing proposed payload diffs, redacted fields, bound SHA-256 payload hashes, expiry timers, declared Guard blind spots, and **Approve / Deny** actions limited by role. A hash mismatch is rejected with `409 Conflict`.
+2. **Approvals Inbox:** a queue bound to each exact action that `geo-guard` holds, showing proposed payload diffs, redacted fields, bound SHA-256 payload hashes, expiry timers, declared Guard blind spots, and **Approve / Deny** actions limited by role. A hash mismatch is rejected with `409 Conflict`. Guard's record names the approver `workspace`, not the person who signed in.
 3. **Tests & Comparisons (`geo bench`):** side-by-side candidate and deterministic baseline runs with raw counts, replayable witness IDs, exclusions, and all-in cost per confirmed completion.
-4. **Evidence, Privacy & Permissions:** reconciled `geometer.envelope/1` evidence packs with offline SHA-256 verification inside the workspace, Memory erasure receipts, Privacy mode receipts, per-workflow **Permission Worksheets** (`retention`, `replay`, `training`, `sharing`, all `false` at the start, with no pooling between tenants), one-click **Withdraw & Purge**, and an append-only hash-chained **Withdrawal & Deletion Audit Log**.
+4. **Evidence, Privacy & Permissions:** reconciled `geometer.envelope/1` evidence packs with offline SHA-256 verification inside the workspace, per-workflow **Permission Worksheets** (`retention`, `replay`, `training`, `sharing`, all `false` at the start, with no pooling between tenants), a one-click withdrawal, and an append-only hash-chained **Withdrawal & Deletion Audit Log**.
 
 </details>
 
@@ -116,11 +144,7 @@ AI assistants can also read the workspace over MCP, the way many AI tools connec
 
 </details>
 
-To try it on your own computer with four ready-made examples (`secops.alert-triage`, `payments.refund-agent`, `commerce.margin-guard`, `markets.order-guard`), run:
-
-```sh
-go run ./cmd/geo-workspace --demo --addr 127.0.0.1:8090
-```
+To try it on your own computer with four ready-made examples (`secops.alert-triage`, `payments.refund-agent`, `commerce.margin-guard`, `markets.order-guard`), run `./enterprise-install.sh --demo` and open `http://127.0.0.1:8090`.
 
 For access for your company, licences or help with set-up in your network, write to [hello@geometer.dev](mailto:hello@geometer.dev).
 

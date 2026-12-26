@@ -51,10 +51,6 @@ bash ~/geometer/geometer-packs/install.sh --pairing-code-file <(printf '%s\n' '<
 
 It asks for your domain, says what it will do and asks before it changes anything. It takes about ten minutes. (The account page's lines already carry your pairing code, so it is not asked for again.)
 
-:::note[The Guard image is a file for now]
-The Guard image is not in a public registry yet, so Geometer gives it to you as a file. Without it the install still finishes and the panel starts, but no shop can start. Copy the file to the server (`scp`) and run the install again with `--guard-image-file <the file>`: it finds what is there, checks the file against the pinned checksum for your server's CPU and carries on, and the pairing already kept on the server is reused (no new code). Also, until Geometer names a release, the install stops (a copy with no release named is refused); `--use-this-checkout` is for a trial only.
-:::
-
 ## 6. Check that it works {#check}
 
 1. Log in to the server as `builder` (cloud-init path) or your own user, and run `geometer status`. It lists each shop (none yet), the Guards and the last backup.
