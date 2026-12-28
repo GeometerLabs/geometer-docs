@@ -15,7 +15,7 @@ Any host works if it gives you an Ubuntu 22.04 or 24.04 server (Intel or AMD, or
 - A normal user with `sudo` (not root). To make one as root: `adduser builder && usermod -aG sudo builder`, then log in as `builder`.
 - A domain with an `A` record pointing at the server's public address.
 - Ports **22, 80 and 443** open to the server in the host's firewall and on the server (`sudo ufw status` shows whether Ubuntu's own firewall is on; allow `80/tcp` and `443/tcp` if it is). Port 80 is needed for the certificate.
-- A pairing code from [geometer.dev/account](https://geometer.dev/account), **Add a server**. It works once and runs out after two hours.
+- A pairing code from [agents.geometer.dev/account](https://agents.geometer.dev/account/), **Add a server**. It works once and runs out after two hours.
 - The release tag Geometer gave you.
 
 ## Run the install {#install}
@@ -40,7 +40,7 @@ If your host has a user data or cloud-init field, paste [`bundle/cloud-init.yaml
 
 1. Log in to the server as `builder` (cloud-init path) or your own user, and run `geometer status`. It lists each shop (none yet), the Guards and the last backup.
 2. Run `geometer invite builder` and open the one-time sign-in link it prints. The panel opens at `https://<your domain>`.
-3. On [geometer.dev/account](https://geometer.dev/account) the server appears under your servers once it is paired.
+3. On [agents.geometer.dev/account](https://agents.geometer.dev/account/) the server appears under your servers once it is paired.
 4. Finish the panel's first run: the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
 If something is wrong: `geometer server logs` shows the server's containers, and [Put Geometer on your own server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.

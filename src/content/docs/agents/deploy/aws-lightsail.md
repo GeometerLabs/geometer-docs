@@ -18,7 +18,7 @@ This guide takes you from nothing to a Geometer server on AWS Lightsail. Geomete
 
 ## 1. Get your pairing code {#pairing}
 
-Sign in at [geometer.dev/account](https://geometer.dev/account), choose **Add a server** and copy the one-time code (it starts `gfp_`). It works once and runs out after two hours, so make the server soon after you copy it. The page shows the code only once.
+Sign in at [agents.geometer.dev/account](https://agents.geometer.dev/account/), choose **Add a server** and copy the one-time code (it starts `gfp_`). It works once and runs out after two hours, so make the server soon after you copy it. The page shows the code only once.
 
 ## 2. Make the server {#create}
 
@@ -54,7 +54,7 @@ It asks for your domain, says what it will do and asks before it changes anythin
 
 1. Log in to the server as `builder` (cloud-init path) or your own user, and run `geometer status`. It lists each shop (none yet), the Guards and the last backup.
 2. Run `geometer invite builder` and open the one-time sign-in link it prints. The panel opens at `https://<your domain>`.
-3. On [geometer.dev/account](https://geometer.dev/account) the server appears under your servers once it is paired.
+3. On [agents.geometer.dev/account](https://agents.geometer.dev/account/) the server appears under your servers once it is paired.
 4. Finish the panel's first run: the model and its key, the backup bucket and its key, and Google if your shops use a calendar. Then add a shop.
 
 If something is wrong: `geometer server logs` shows the server's containers, and [Put Geometer on your own server](/agents/deploy-on-your-server/) has the rest. For a cloud-init install, the install's own log is `/var/log/cloud-init-output.log` on the server.

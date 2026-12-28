@@ -36,7 +36,7 @@
   "agents/templates/meeting-follow-through": { "title": "Meeting follow-up (planned)", "group": "Planned, not built", "description": "A plan, not a working agent. A group could see who promised what at a meeting, and whether it happened." },
   "agents/templates/self-help-group": { "title": "Savings group (planned)", "group": "Planned, not built", "description": "A plan, not a working agent. A savings group could keep one open book of who paid in and who paid back." },
 
-  "agents/guides": { "title": "Selling guides", "description": "For local Operators who visit a shop. What to say, what to show and what to set up." },
+  "agents/guides": { "title": "Selling guides", "description": "For Operators who visit a place. What to say, what to show and what to set up." },
   "agents/guides/bookings": { "title": "Offer Bookings to a shop", "description": "What to say, what to show and what to set up at a salon, a studio or a sports court." },
   "agents/guides/bookings-equipment-rental": { "title": "Offer Bookings to an equipment rental", "description": "What is different for someone who rents out a tractor, a pump or a tent. Read the main Bookings guide first." },
   "agents/guides/bookings/ask-card": { "title": "Checklist for a Bookings visit", "description": "What to ask the shop for, and nothing more." },
