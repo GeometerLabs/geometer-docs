@@ -11,7 +11,7 @@ The one-step install is tested by Geometer's own tests, not yet on a real cloud 
 
 ## The one-step path {#one-step}
 
-1. **Make an Ubuntu server.** Ubuntu 22.04 or 24.04, 2 vCPU and 4 GB for about ten shops, with ports 22, 80 and 443 open. Pick your host: [DigitalOcean](/agents/deploy/digitalocean/) (Bangalore), [AWS Lightsail](/agents/deploy/aws-lightsail/) (Mumbai), [Google Cloud Compute Engine](/agents/deploy/google-cloud/) (Mumbai), [Hetzner](/agents/deploy/hetzner/), or [any Ubuntu server](/agents/deploy/ubuntu-server/).
+1. **Make an Ubuntu server.** Ubuntu 22.04 or 24.04, 2 vCPU and 4 GB for about ten shops, with ports 22, 80 and 443 open. Pick your host: [DigitalOcean](/agents/deploy/digitalocean/) (Bangalore), [AWS Lightsail](/agents/deploy/aws-lightsail/) (Mumbai), [Google Cloud Compute Engine](/agents/deploy/google-cloud/) (Mumbai), [Hetzner](/agents/deploy/hetzner/), or [any Ubuntu server](/agents/deploy/ubuntu-server/). Running a custom AI agent or GPU model on [Render](/agents/deploy/render/), [Modal](/agents/deploy/modal/) or [RunPod](/agents/deploy/runpod/)? Those platforms do not run root Ubuntu cloud-init or Docker-in-Docker, so keep Guard on one of the small Ubuntu servers above and run the custom AI or GPU workload there.
 2. **Point your domain at it.** An `A` record to the server's address. HTTPS gets its certificate by itself.
 3. **Get a pairing code.** On [agents.geometer.dev/account](https://agents.geometer.dev/account/) choose **Add a server**. The code works once and runs out after two hours.
 4. **Run the install**, one of two ways:
@@ -40,6 +40,18 @@ After the install, `geometer status`, `geometer logs`, `geometer invite builder`
 - **One-command MCP connect (runs on your laptop):** Run `geometer connect claude --url https://<domain>/s/<shop>/mcp` (or `cursor`, `vscode`, `print`, with `--dry-run` and automatic `.bak` backups) directly on your laptop to connect the shop's limited public MCP endpoint without exposing admin or provider keys. When run on a server or over SSH (`--server <folder>`), `connect` avoids editing the server's home folder and prints the copy-paste command for your laptop instead.
 - **Orchestrator-agnostic SDKs & adapters (`v0.2.0`):** Connect custom agents and existing workflow engines with `@geometer/guard-client` (TypeScript client + Temporal adapter), `github.com/GeometerLabs/geometer-sdk/go/geotemporal` (Go Temporal adapter), `geometer-guard-client` (`orchestrators.py` for LangGraph & Google ADK), or `geo-mcp-relay`. See [Connect Guard to the tools you have](/agents/integrations/).
 - **Company APIs and Approvals Inbox:** Import a Workflow Review bundle with `npx @geometer/init --from ./review-bundle` or use the Unified Guard CLI (`node openapi-guard/cli.ts spec draft` / `approvals`) so named approvers review and approve held calls in a browser instead of using `curl`.
+
+## Connect a custom place to Streetlist {#streetlist}
+
+Custom agents do not run on Streetlist's shared Operator server. You run your custom agent on your own paired server or on [Render](/agents/deploy/render/), [Modal](/agents/deploy/modal/) or [RunPod](/agents/deploy/runpod/), calling its Guard endpoints (`https://<your-domain>/g/<agent>/<service>`) with its bearer credentials from `secrets/agents/<agent>/credentials.env`.
+
+To give that custom place a Streetlist address (`https://streetlist.in/<slug>`) and a stable QR address (`https://streetlist.in/p/<id>`), connect it from your paired Ubuntu server:
+
+```sh
+geometer agent streetlist <name> --slug <slug> --page-url <https://...>
+```
+
+Or open `https://<your-domain>/agents/<name>` in the builder panel and choose **Connect to Streetlist** (disconnect with `geometer agent streetlist <name> --disconnect` or **Disconnect from Streetlist**). Streetlist proxies customer visits to `https://<your-domain>/s/<name>/` with a strict no-script CSP and per-visitor rate limits, Caddy forwards `/s/<name>/*` to your `--page-url`, and owner pages (`/owner`, `/o/*`) redirect to your own domain (`https://<your-domain>/s/<name>/owner`). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
 
 ## Shops run on Go {#go}
 
@@ -127,7 +139,7 @@ Restart=always
 
 ## A model you host (optional) {#own-model}
 
-The model Guard calls a hosted provider with the key you hand in. You can point it at a model you run yourself instead: any server that speaks OpenAI-compatible chat completions, such as vLLM, llama.cpp's server or Ollama. Every call still goes through the model Guard, with the same model pin, daily cap and kill switch. If you do nothing, nothing changes. Geometer's Operator server does not take this setting.
+The model Guard calls a hosted provider with the key you hand in. You can point it at a model you run yourself instead: any server that speaks OpenAI-compatible chat completions, such as vLLM (including on [Modal](/agents/deploy/modal/#own-model) or [RunPod](/agents/deploy/runpod/#own-model)), llama.cpp's server or Ollama. Every call still goes through the model Guard, with the same model pin, daily cap and kill switch. If you do nothing, nothing changes. Geometer's Operator server does not take this setting.
 
 ```json
 "model": {

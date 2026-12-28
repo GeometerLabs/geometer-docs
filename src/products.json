@@ -61,7 +61,11 @@
             "agents/deploy/digitalocean",
             "agents/deploy/aws-lightsail",
             "agents/deploy/google-cloud",
-            "agents/deploy/hetzner"
+            "agents/deploy/hetzner",
+            "agents/deploy/connect-to-streetlist",
+            "agents/deploy/render",
+            "agents/deploy/modal",
+            "agents/deploy/runpod"
           ]
         },
         {
