@@ -91,7 +91,7 @@ modal deploy app.py
 
 Modal prints an HTTPS address such as `https://<workspace>--my-agent-serve.modal.run`. For a single-route handler, `@modal.fastapi_endpoint()` produces an HTTPS URL in the same form.
 
-Keep customer pages as plain server-rendered HTML and CSS (Streetlist applies a strict no-script CSP), and put owner pages under `/owner` or `/o/*`. If you want to avoid cold-start delay on customer visits, set `min_containers=1` in Modal.
+Keep customer pages as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and put owner pages under `/owner` or `/o/*`. If you want to avoid cold-start delay on customer visits, set `min_containers=1` in Modal.
 
 ## 4. Connect the place to Streetlist {#streetlist}
 
@@ -112,7 +112,7 @@ geometer agent streetlist my-agent
 geometer agent show my-agent
 ```
 
-Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your Modal endpoint, and `/owner` or `/o/*` redirects to `https://<your-domain>/s/my-agent/owner`. See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
+Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your Modal endpoint with cookies stripped and redirects rewritten cleanly, and `/owner` or `/o/*` redirects to `https://<workspace>--my-agent-serve.modal.run/owner` (isolated on your Modal origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
 
 ## 5. Run the crash test before launch {#check}
 
@@ -148,7 +148,7 @@ Every model call still goes through the model Guard with the same model pin, dai
 
 ## The provider's own pages {#provider}
 
-- [Web endpoints (`@modal.fastapi_endpoint` and `@modal.asgi_app`)](https://modal.com/docs/guide/web-endpoints)
+- [Web endpoints (`@modal.fastapi_endpoint` and `@modal.asgi_app`)](https://modal.com/docs/guide/webhooks)
 - [Secrets](https://modal.com/docs/guide/secrets)
 - [Run OpenAI-compatible LLM inference with vLLM](https://modal.com/docs/examples/vllm_inference)
 - [Modal pricing](https://modal.com/pricing)

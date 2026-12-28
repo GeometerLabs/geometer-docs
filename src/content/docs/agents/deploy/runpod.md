@@ -61,7 +61,7 @@ Do not put the client's real Razorpay, WhatsApp or Google Calendar keys in RunPo
 
 1. Deploy your custom agent container as a **Load Balancing** Serverless HTTP endpoint so it serves direct HTTPS traffic at `https://<endpoint-id>.api.runpod.ai` (with a `/ping` health route as RunPod requires), or run it on an always-on Pod exposing an HTTPS address.
 2. Keep at least one active worker if you want customer visits and webhooks to answer without cold-start delay.
-3. Serve customer pages as plain server-rendered HTML and CSS (Streetlist applies a strict no-script CSP), and keep owner pages under `/owner` or `/o/*`.
+3. Serve customer pages as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and keep owner pages under `/owner` or `/o/*`.
 
 ## 4. Connect the place to Streetlist {#streetlist}
 
@@ -82,7 +82,7 @@ geometer agent streetlist my-agent
 geometer agent show my-agent
 ```
 
-Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your RunPod URL, and `/owner` or `/o/*` redirects to `https://<your-domain>/s/my-agent/owner`. See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
+Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your RunPod URL with cookies stripped and redirects rewritten cleanly, and `/owner` or `/o/*` redirects to `https://<endpoint-id>.api.runpod.ai/owner` (isolated on your RunPod origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
 
 ## 5. Run the crash test before launch {#check}
 
@@ -118,7 +118,8 @@ Every model call still goes through the model Guard with the same model pin, dai
 
 ## The provider's own pages {#provider}
 
-- [Deploy vLLM on RunPod Serverless](https://docs.runpod.io/serverless/vllm/deploy)
-- [Load balancing vLLM endpoints](https://docs.runpod.io/serverless/vllm/load-balancing)
-- [Manage Secrets](https://docs.runpod.io/pods/manage-secrets)
+- [Deploy vLLM on RunPod Serverless](https://docs.runpod.io/serverless/vllm/get-started)
+- [Load balancing endpoints](https://docs.runpod.io/serverless/load-balancing/overview)
+- [Build a load balancing worker](https://docs.runpod.io/serverless/load-balancing/build-a-worker)
+- [Manage Secrets](https://docs.runpod.io/pods/templates/secrets)
 - [RunPod pricing](https://www.runpod.io/pricing)

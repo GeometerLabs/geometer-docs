@@ -54,7 +54,7 @@ Do not place the client's real Razorpay, WhatsApp or Google Calendar keys in Ren
 1. Configure your build and start commands so the app listens on `PORT` (Render sets `PORT` for web services).
 2. Choose a region close to your paired Ubuntu server and customers (for example Singapore on Render, near Bangalore or Mumbai).
 3. Deploy the service and copy its HTTPS URL (for example `https://my-agent.onrender.com`, or a custom domain configured on Render).
-4. Check that customer pages work as plain server-rendered HTML without client-side scripts, and that owner pages sit under `/owner` or `/o/*`.
+4. Check that customer pages work as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and that owner pages sit under `/owner` or `/o/*`.
 
 ## 4. Connect the place to Streetlist {#streetlist}
 
@@ -75,7 +75,7 @@ geometer agent streetlist my-agent
 geometer agent show my-agent
 ```
 
-When a visitor opens `https://streetlist.in/glow-salon/`, Streetlist proxies customer traffic to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, and Caddy on your server forwards it to your Render service. Owner pages (`/owner`, `/o/*`) redirect to `https://<your-domain>/s/my-agent/owner`. See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/) for how to inspect or disconnect it.
+When a visitor opens `https://streetlist.in/glow-salon/`, Streetlist proxies customer traffic to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, and Caddy on your server forwards it to your Render service with cookies stripped and redirects rewritten cleanly. Owner pages (`/owner`, `/o/*`) redirect straight to `https://my-agent.onrender.com/owner` (isolated on your Render origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/) for how to inspect or disconnect it.
 
 ## 5. Run the crash test before launch {#check}
 
