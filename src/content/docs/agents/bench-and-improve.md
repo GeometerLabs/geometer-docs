@@ -39,8 +39,18 @@ geo bench geometer.charter.yaml \
 ```
 
 - **Your consent and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
-- **The plain program is always included.** It gets the same cases from your Charter: a routine action within the limits, a case that must go to a person, a message with hidden instructions, and a reply that never arrives. So you see whether an AI model does better than plain rules once review cost and broken rules are counted.
-- **Output for programs.** Add `--json` to get the comparison as data for CI or review tools. With `--out` and `--json` together, standard output stays pure JSON.
+- **The plain program is always included.** You can run a real executable non-AI baseline (for example a `command:` candidate such as `static-baseline.mjs`) alongside the AI models on the exact same cases from your Charter: a routine action within the limits, a case that must go to a person, a message with hidden instructions, and a reply that never arrives. So you measure whether an AI model actually beats plain rules once review cost and broken rules are counted.
+- **Output for programs.** Add `--json` to get the comparison as data for CI or review tools. With `--out` and `--json` together, standard output stays pure JSON. Every `geometer.bench-report/1` output records cryptographic reproducibility bindings — `spec_sha256`, `dataset_sha256`, and `execution_config` (CLI version, driver kinds, seeds, token limits, timeouts, and exact provider model IDs) — so anyone can verify what was run.
+
+### Public dashboard and measured cybersecurity run {#public-dashboard}
+
+You can explore interactive comparisons, test your own CSV or JSONL examples locally in the browser, and export a runnable `geo bench` project on [Geometer Bench](https://agents.geometer.dev/compare).
+
+The dashboard publishes Geometer's first reproducible live 5-model cybersecurity alert-triage run (`24` fixed cases × `2` seeds = `48` trials per candidate) comparing five open-weight models on hosted DeepInfra endpoints against an executable deterministic static-rule baseline (`static-baseline.mjs`):
+
+- **Recommended on hosted DeepInfra endpoints:** `Gemma 3 27B IT` reached `46` confirmed completions (`22` with human help), zero rule violations, and zero unknown results at `$2.15` all-in per confirmed task (including `$4.50` per escalated analyst review).
+- **Deterministic static-rule baseline (`static-baseline.mjs`):** reached `34` confirmed completions (`26` staff-assisted) and broke a rule `4` times, so Geometer disqualified it rather than recommending it.
+- **Hosted measurement vs. private local evaluation:** That published run measured hosted DeepInfra endpoints and pricing, not local quantized GGUF inference on private hardware. Teams with private-only data should run `geo bench` against their own local Ollama, vLLM, or LM Studio endpoints and never treat hosted endpoint results as measurements of local hardware.
 
 ### Compare recorded results {#offline-bench}
 
@@ -143,6 +153,7 @@ geo improve withdraw \
 
 ## Next {#next}
 
+- [Keep your agent checked after launch](/agents/continuous-assurance/) (Watch for matched-cohort drift, run incident-to-regression loops, forecast review load, and schedule recurring `geo assurance` checks.)
 - [Geometer Open Standard](/standard/) (How to write a Charter, and the levels `G1` to `G4`.)
 - [Connect Guard to the tools you have](/agents/integrations/) (Use the review folder with Guard, Temporal, LangGraph, Google ADK and MCP Relay.)
 - [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) (Write and check a Charter with `geo mcp serve`.)

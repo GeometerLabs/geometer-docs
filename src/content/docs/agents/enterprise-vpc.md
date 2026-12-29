@@ -135,6 +135,28 @@ We start the Compose set-up and the Helm chart for real and send calls through t
 
 </details>
 
+### Enterprise governance controls in `geo-workspace` {#governance-controls}
+
+Beyond single-workflow approvals, `geo-workspace` brings multi-agent and multi-environment governance into the same self-hosted console:
+
+- **Central Agent Registry.** Keeps one authoritative inventory of governed agents, each with plain-English **6-boundary profiles** (Spatial, Temporal, Material, Informational, Economic, and Cognitive), version history, and fail-closed pause or retire controls.
+- **Environments, promotion, drift and rollback.** Tracks snapshots across five ordered environments (`development` → `testing` → `staging` → `shadow` → `production`) with deterministic `ConfigSHA256` digests. Promotions require **maker-checker** sign-off (the proposer cannot self-approve, and paused, retired, or expired agents are blocked), runtime configuration drift is flagged whenever the observed digest differs from the approved digest, and prior approved snapshots support atomic rollback.
+- **4-state Runtime Enforcement.** Connects governance decisions in `geo-workspace` to `geo-guard` with explicit confirmation states instead of assuming a console click took effect: **Requested** → **Accepted by governance** → **Applied by runtime** → **Independently confirmed**. When Guard or the target runtime cannot be reached, the change stays visibly marked **Enforcement pending**.
+- **Multi-Agent Delegations.** Issues bounded parent-to-child authority grants with **monotonic attenuation** — a child agent can never widen allowed actions, per-action spend limits, delegation depth, data restrictions, or expiry beyond its parent — and recursive **cascading revocation** that revokes every descendant grant whenever a parent grant is revoked.
+- **6-Boundary Multi-Resource Budgets.** Tracks shared authority and spend limits across four separated buckets — reserved, consumed, unreconciled, and remaining. Timed-out or uncertain operations stay held in unreconciled until explicitly settled rather than quietly returning capacity to remaining.
+- **Policy-Aware Routing.** Routes requests across models, human review, or a paused state by operational condition and **fails closed on fallback widening**: a fallback route can never widen data scope (`private_only` → `vpc_only` → `hosted_allowed`) or authority tier (`read_only` → `draft_only` → `bounded_action`).
+- **Continuous Assurance CLI imports.** Imports JSON reports directly from [`geo assurance`](/agents/continuous-assurance/) so offline drift checks and incident-loop denominators appear alongside workspace schedules and weekly reports.
+- **Verified fresh-machine DR export and restore.** Exports full workspace state alongside daily signed Guard evidence packs and restores cleanly onto a fresh machine, keeping quorum records, governance platform state, and deletion tombstones intact across cold restarts.
+
+<details>
+<summary>In technical terms</summary>
+
+- **Continuous Assurance import endpoints:** `POST /api/v1/assurance/import-drift` accepts `geo assurance drift --json` output and `POST /api/v1/assurance/import-incident-loop` accepts `geo assurance incident-loop --json` output (requiring `approver` role or higher).
+- **MCP read-only surface:** `geo-workspace` serves 13 read-only tools over `/mcp`, including `workspace_agents`, `workspace_assurance`, `workspace_memory`, and `workspace_integrations` in addition to workflow, approval, benchmark, and evidence reads.
+- **Delegation and budget accounting:** Parent-child grants share a single `SharedBudgetID` so delegating work never duplicates spending authority, and cascading revocation traverses the full descendant tree atomically.
+
+</details>
+
 AI assistants can also read the workspace over MCP, the way many AI tools connect to other programs. They can only read. Nobody can approve an action or grant a permission over MCP.
 
 <details>
@@ -150,6 +172,7 @@ For access for your company, licences or help with set-up in your network, write
 
 ## Next {#next}
 
+- [Keep your agent checked after launch](/agents/continuous-assurance/) (`geo assurance drift`, `incident-loop`, `report`, and `schedule`.)
 - [Connect Guard to the tools you have](/agents/integrations/) (Connect Temporal, LangGraph, Google ADK, or MCP servers to `geo-guard`.)
 - [Compare AI models on your own work](/agents/bench-and-improve/) (`geo bench`, `geo review export`, and `geo improve`.)
 - [Put Geometer on your own server](/agents/deploy-on-your-server/) (A shop server that Builders and Operators run themselves.)

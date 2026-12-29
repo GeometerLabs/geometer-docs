@@ -22,7 +22,7 @@
         { "label": "Start here", "items": ["agents", "agents/introduction", "agents/install", "agents/quickstart", "agents/studio", "agents/concepts"] },
         {
           "label": "Test your agent",
-          "items": ["agents/check-your-agent", "agents/agent-checklist", "agents/fix-and-keep-a-check", "agents/run-in-ci", "agents/choose-a-model", "agents/bench-and-improve"]
+          "items": ["agents/check-your-agent", "agents/agent-checklist", "agents/fix-and-keep-a-check", "agents/run-in-ci", "agents/choose-a-model", "agents/bench-and-improve", "agents/continuous-assurance"]
         },
         {
           "label": "Control what it does",
