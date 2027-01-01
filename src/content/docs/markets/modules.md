@@ -1,12 +1,12 @@
 ---
 title: "Four extra checks, and the console"
-description: "Try a strategy on hard market days, watch a live one, and see what each order really cost."
+description: "Try a strategy on hard market days, see when live trading moves away from your tests, and check your broker's fees."
 ---
 
 The free part of Geometer Markets already tests, limits and records your orders. Four extra checks look harder.
 
 - **Stress Gauntlet** asks whether a strategy only fits the past.
-- **Drift Monitor** compares live trading with the same strategy on simulated orders.
+- **Drift Monitor** compares your live results with your tests, and tells you when to stop.
 - **Portfolio Shock Lab** shows what a hard day would do to your options.
 - **Execution and Fee Audit** compares the fees that your broker took with the fees that should apply.
 
@@ -14,245 +14,320 @@ You can try all four with sample data before you pay. This page also describes t
 
 ## Nothing more to install {#single-binary-zero-per-module-docker}
 
-All four checks and the console are already inside the program that you installed. You add or remove a check on your monthly plan, then run `geometer-markets licence renew`. You do not need to reinstall anything or change your server.
+All four checks and the console are already inside the program that you installed. When you add a check to your monthly plan, we send you a new licence file. You do not need to install the program again or change your server.
 
-Add `--demo` to any paid check to see it on sample data first.
+Add `--demo` to any check to see it on sample data first.
 
 <details>
 <summary>In technical terms</summary>
 
-There are no per-module Docker containers, sidecar processes, extra images, or plugin downloads. Every capability (`core`, `guard`, `gauntlet`, `monitor`, `scenarios`, `tca`, and the local Guard Console) ships inside the same `geometer-markets` binary. `--demo` uses bundled synthetic data and shows the exact CLI output, JSON format and Guard Console views. Refreshing your signed lease needs no container rebuild.
+There are no extra containers, images or plugin downloads. Every part has a short name in the program and in the licence file:
+
+| Name | Commands |
+| --- | --- |
+| `core` | `init`, `backtest`, `paper`, `builder`, `report`, `verify`, `kill` |
+| `guard` | `guard`, `address`, `login`, `mcp` for live orders |
+| `gauntlet` | `gauntlet`, `backtest --gauntlet` |
+| `monitor` | `monitor` |
+| `scenarios` | `scenarios` |
+| `tca` | `tca` |
+
+`--demo` uses invented data that is built into the program.
 
 </details>
 
-| Module ID | Plan and price a month | Main commands | What you get |
-| --- | --- | --- | --- |
-| `core` | Free forever (₹0 / $0) | `backtest`, `paper`, `builder`, `report --pdf`, `verify`, `init`, `kill` | The strategy framework, simulated orders with `core/paperfill`, the Blank-Canvas Rule & Exit-Target Builder (`builder --demo`), the guard for simulated orders, the signed record, the daily A4 PDF report, offline checking and `--demo` looks at all 4 add-ons. |
-| `guard` | Paid base: Personal ₹199/mo ($3/mo, 1 account) or Pro ₹599/mo ($9/mo, up to 5 accounts) | `guard`, `run`, `address`, `report`, `login`, `mcp` | The live guard, fixed IPv6 address set-up, the signed daily report (HTML, JSON and PDF), a licence refresh each morning when you sign in, and the Guard Console. |
-| `gauntlet` | Add-on: ₹99/mo ($2/mo) | `gauntlet`, `backtest --gauntlet` | Stress Gauntlet: walk-forward splits, CPCV overfitting checks, transaction-cost stress, market-regime splits and LORD FDR holdout accounting. |
-| `monitor` | Add-on: ₹99/mo ($2/mo) | `monitor` | Drift Monitor: compares live with simulated trading, watches for rising trading costs and switches to `no_new_risk` by itself. |
-| `scenarios` | Add-on: ₹149/mo ($2/mo) | `scenarios` | Portfolio Shock Lab: reprices options (Black-76) under changes in price, volatility and time, replays past stressful periods, ranks what loses most and marks legs that could not be priced. |
-| `tca` | Add-on: ₹99/mo ($2/mo) | `tca`, `report` | Execution and Fee Audit: the price difference from arrival price, and a check of fees against your broker's contract note, also inside the signed daily report. |
-
 ### What it costs {#accessible-modular-pricing-summary}
 
-| Option | A month (INR / USD) | Notes |
+| Plan | A month (INR / USD) | What you get |
 | --- | --- | --- |
-| **Free Core** | ₹0 / $0 forever | Unlimited tests on past prices, simulated trading with `paperfill`, your own fixed IPv6 set-up and `address proxy`, the Blank-Canvas Rule & Exit-Target Builder, the coding assistant instruction file (`init --skill`), the guard for simulated orders, daily A4 PDF reports (`report --pdf`), the signed record and offline `verify`, plus `--demo` looks at every add-on. |
-| **Order Guard, Personal** | ₹199/mo · $3/mo | 1 live broker account and 1 hosted fixed IPv6 address in Mumbai (or your own). |
-| **Order Guard, Pro** | ₹599/mo · $9/mo | Up to 5 live broker accounts and the hosted fixed address in Mumbai. Add-ons cover every account on the Pro plan. |
-| **Single add-ons** | ₹99–₹149/mo · $2/mo each | `gauntlet` ₹99/mo ($2/mo), `monitor` ₹99/mo ($2/mo), `scenarios` ₹149/mo ($2/mo), `tca` ₹99/mo ($2/mo). |
-| **All four add-ons together** | ₹299/mo · $5/mo | Saves about 33% compared with ₹446/mo ($8/mo) bought one by one. |
-| **Hosted fixed IPv6 address alone** | ₹99/mo · $2/mo | Included with Personal and Pro. Can be bought alone for Free Core at home without a cloud server. |
+| **Free Core** | ₹0 / $0 | Tests on past prices, simulated orders, the guard for simulated orders, the signed record, the daily report and a look at every extra check with sample data. |
+| **Order Guard, Personal** | ₹199 / $3 | Live orders on one broker account, and one fixed address in Mumbai that we host. You can also use your own. |
+| **Order Guard, Pro** | ₹599 / $9 | Live orders on up to five broker accounts, and the hosted address. Extra checks cover every account of the plan. |
+| **One extra check** | ₹99 or ₹149 / $2 | Stress Gauntlet, Drift Monitor and Execution and Fee Audit cost ₹99 each. Portfolio Shock Lab costs ₹149. |
+| **All four extra checks** | ₹299 / $5 | One by one they cost ₹446 ($8). |
+| **Hosted address alone** | ₹99 / $2 | For Free Core on a home computer, without a cloud server. |
 
 Usual monthly totals:
 
-- One person trading live with the guard: ₹199/mo ($3/mo).
-- One person with all four add-ons: ₹498/mo ($8/mo).
-- Pro with 5 accounts and all four add-ons: ₹898/mo ($14/mo).
+- One person who trades live with the guard pays ₹199 ($3).
+- One person with all four extra checks pays ₹498 ($8).
+- Five accounts on Pro with all four extra checks cost ₹898 ($14).
 
-Pay monthly or once, with no forced autopay. Paying by the year saves 2 months (about 17% off).
+You can pay monthly or once, with no forced autopay. If you pay by the year, you save two months.
 
 ## See what your plan includes {#inspect-compiled-modules-and-licence-status}
 
-This command lists all six parts inside your program and whether your plan includes each one:
+This command lists all six parts of the program and whether your plan includes each one:
 
 ```bash
 geometer-markets modules
 ```
 
-The states are `allowed`, `grace_warning`, `active_until_close`, `locked_not_entitled` and `locked_expired`. If you run a paid check that your plan does not include, the program shows its state and the renewal command (`geometer-markets licence renew`), and reminds you that `--demo` works at once.
+The status of a part is `free`, `active`, `grace` or `locked`. If you run a check that your plan does not include, the program tells you so. It also reminds you that `--demo` works at once.
 
 <details>
 <summary>In technical terms</summary>
 
-Guard HTTP routes for locked modules respond with structured `HTTP 402 Payment Required` JSON naming the module, state, and `?demo=1` preview option.
+Add `--json` for the exact state: `allowed`, `grace_warning`, `active_until_close`, `locked_not_entitled` or `locked_expired`. The console answers a request for a locked part with `HTTP 402 Payment Required` and JSON that names the part, its state and the `?demo=1` option.
 
 </details>
 
 ## Use each check {#how-to-use-each-module}
 
-Every check works only on your own data, your own code and your own records. In line with the [tools-only boundary](/markets/what-it-does-not-do/), none of them produces trade picks, market views or position sizes.
+Every check works only on your own data and your own code. None of them gives trade ideas, market views or position sizes. See [What Geometer Markets does not do](/markets/what-it-does-not-do/).
 
 ### 1. Stress Gauntlet (`gauntlet`) {#1-stress-gauntlet-gauntlet}
 
-A strategy can look good on past prices only because it was tuned to them. Run this before you move a strategy to simulated or live orders. It also shows how much higher trading costs would hurt.
+A strategy can look good on past prices only because somebody tuned it to them. Run this check before you move a strategy to simulated or live orders.
 
 ```bash
-# Preview Stress Gauntlet offline on bundled synthetic data
+# Look at it with sample data
 geometer-markets gauntlet --demo
 
-# Run Stress Gauntlet on your own JSON input file
-geometer-markets gauntlet --input ./strategy_runs.json
-
-# Run a deterministic backtest with the Stress Gauntlet suite attached
+# Add the check to a test on past prices
 geometer-markets backtest \
   --strategy "python3 bot.py" \
-  --limits ./limits.json \
+  --limits ~/.geometer-markets/limits.json \
   --data ./bars.jsonl \
   --gauntlet
 ```
 
 What it checks:
 
-- **Walk-forward:** it tests on later periods that the strategy was not fitted on, with gaps between the periods so that data does not leak across.
-- **CPCV overfitting check:** it tries many splits and variants and estimates how likely it is that the result is only fitted to the past.
-- **Higher costs:** it runs your fills again with more slippage and higher fees.
-- **Different market moods:** it splits results by volatile, calm and trending periods, so that dependence on one kind of market stands out.
-- **Repeated testing:** it keeps count of how many tests you have run, so that the luck of trying many times stays visible.
+- **Later periods:** it tests on later periods that the strategy has not seen.
+- **Luck:** it tries many splits of the data, and estimates how likely it is that the result only fits the past.
+- **Higher costs:** it counts the results again with higher fees and worse prices.
+- **Different markets:** it splits the results into volatile, calm and trending periods. You see when a strategy needs one kind of market.
+- **Number of tries:** with many tries, one good result can be luck. Tell the `gauntlet` command with `--trials` how many versions you have tested.
 
 <details>
-<summary>In technical terms</summary>
+<summary>In technical terms: your own results as input</summary>
 
-- **Walk-forward validation:** splits historical series into sequential in-sample and out-of-sample windows with purging and embargo gaps so boundary bars do not leak across folds.
-- **CPCV overfitting checks:** runs Combinatorially Purged Cross-Validation across multiple parameter or variant trials to quantify probability of backtest overfitting and deflated Sharpe diagnostics.
-- **Cost stress:** re-evaluates your fills under escalated slippage and fee multipliers.
-- **Regime splits:** slices outcomes across volatility and trend regimes.
-- **LORD FDR holdout tracking:** maintains sequential False Discovery Rate accounting across repeated strategy tests.
+`geometer-markets gauntlet --input ./strategy_runs.json` reads the returns of a strategy from a JSON file, for example one number for each trading day:
+
+```json
+{
+  "strategy": { "name": "crossover" },
+  "returns": [0.0042, -0.0017, 0.0008, 0.0031]
+}
+```
+
+Use at least a few months of returns. With `trades` or `trade_pnls` in place of `returns`, it works from single trades. The optional field `perturbed_returns` holds the returns of other versions of the strategy.
+
+The checks are walk-forward validation with purging and embargo gaps, combinatorially purged cross-validation (CPCV) with the probability of backtest overfitting, the deflated Sharpe ratio, cost stress, and splits by market regime. The exact fields are in the open source package [`packs/markets/core/gauntlet`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/markets/core/gauntlet).
 
 </details>
 
 ### 2. Drift Monitor (`monitor`) {#2-drift-monitor-monitor}
 
-It runs the same strategy on simulated orders next to your live one. When live trading moves further away than you allow, it stops new risk for that strategy.
+A strategy can behave well in a test and worse with real orders. This check compares your live results with your tests. When they are too far apart, it tells you to stop new positions.
 
 ```bash
-# Preview Drift Monitor offline on bundled synthetic parity data
+# Look at it with sample data
 geometer-markets monitor --demo
 
-# Evaluate drift from your own live-vs-paper snapshot input
+# Compare your own results
 geometer-markets monitor --input ./parity_snapshot.json
 ```
 
-- **Live against simulated:** it compares fills, how often orders fill and the results.
-- **Costs:** it watches live slippage and charges against what you expect, to see early that the market or broker is giving worse prices.
-- **The stop:** when your limit is crossed, it turns on `no_new_risk` for that strategy and writes a signed `stop_switch` entry. Cancelling and making positions smaller still work. Only you can turn it back to `normal` (`geometer-markets kill`).
+- **Results:** it compares the daily results, the largest loss and the up-and-down movement with the values in your tests.
+- **Costs:** it compares the prices and fees of your fills with the ones that you expected.
+- **The advice:** when a limit is crossed, the answer says `no_new_risk_advised: YES`. You then turn on the stop switch yourself:
+
+```bash
+geometer-markets kill --scope strategy --account default --target crossover \
+  --mode no_new_risk --reason "live results are worse than the test"
+```
+
+Cancelling and making positions smaller still work after that.
 
 <details>
-<summary>In technical terms</summary>
+<summary>In technical terms: the input file</summary>
 
-The monitor applies sequential e-process and CUSUM drift tests comparing live fills, fill rates and realized outcomes against the parallel paper engine running the exact same strategy code.
+The file holds daily returns. `oos` and `baseline` are returns from your tests, with at least 120 days each. `live` holds the returns since you went live.
+
+```json
+{
+  "strategy_id": "crossover",
+  "mode": "live",
+  "oos": [0.0012, -0.0031],
+  "baseline": [0.0009, 0.0024],
+  "live": [-0.0018, 0.0006]
+}
+```
+
+The optional field `fills` holds single fills for the cost check. The monitor applies CUSUM and sequential e-process tests. The exact fields are in the open source package [`packs/markets/core/monitor`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/markets/core/monitor).
 
 </details>
 
 ### 3. Portfolio Shock Lab (`scenarios`) {#3-portfolio-shock-lab-scenarios}
 
-What would a hard day do to your shares, futures and index options? Give it your current or planned positions.
+What would a hard day do to your shares, futures and index options? Write your positions in a file, and the check shows you.
 
 ```bash
-# Preview Portfolio Shock Lab offline on a bundled synthetic portfolio
+# Look at it with sample data
 geometer-markets scenarios --demo
 
-# Reprice your own portfolio across spot/vol/time shocks and historical stress episodes
+# Check your own positions, also on five typical hard days
 geometer-markets scenarios --portfolio ./portfolio.json --episodes
 ```
 
-- **Options:** it prices each option again under many changes of price, expected volatility and time left, together with your shares and futures.
-- **Past stressful periods (`--episodes`):** it replays earlier Indian market shocks (price gaps, volatility spikes and expiry-week squeezes) on your positions.
-- **What hurts most:** it shows which instruments and option legs cause most of the worst loss.
-- **No hidden gaps:** if a position lacks a price, strike, expiry or volatility input, it is marked as not priced. It is not dropped, and no value is invented.
+This `portfolio.json` has one future that you bought and one call option that you sold:
+
+```json
+[
+  {
+    "symbol": "INDEX-FUT",
+    "underlying": "INDEX",
+    "currency": "INR",
+    "kind": "future",
+    "qty": 1,
+    "lot_size": 10,
+    "entry_price": 24000,
+    "spot": 24000
+  },
+  {
+    "symbol": "INDEX-24000-CE",
+    "underlying": "INDEX",
+    "currency": "INR",
+    "kind": "option_call",
+    "qty": -1,
+    "lot_size": 10,
+    "entry_price": 310,
+    "spot": 24000,
+    "strike": 24000,
+    "expiry_days": 14,
+    "implied_vol": 0.14
+  }
+]
+```
+
+The value of `kind` is `equity`, `future`, `option_call` or `option_put`. A minus sign in `qty` means that you sold.
+
+- **Many changes at once:** it values each position again for many changes of price and volatility. `--time-days` adds days that pass.
+- **Hard days (`--episodes`):** a sharp fall, a sudden drop, a rally in which volatility falls, a slow fall over five days, and a fall just before expiry.
+- **What hurts most:** it shows which positions cause most of the worst loss.
+- **No hidden gaps:** if a position lacks a price, a strike, an expiry or a volatility, the answer says that it could not be valued. The check does not invent a number.
 
 <details>
 <summary>In technical terms</summary>
 
-Black-76 option repricing across multi-dimensional spot, implied-volatility and time-to-expiry shock grids, alongside linear equity and futures legs, using exact decimal inputs and deterministic pricing math.
+Options are valued again with Black-76, and shares and futures in a straight line, over a grid of spot and implied-volatility shocks. The result leaves out trading costs, margin and the effect of large orders on the price.
 
 </details>
 
 ### 4. Execution and Fee Audit (`tca`) {#4-execution--fee-audit-tca}
 
-It shows what each order really cost: how far the fill price was from the price when you decided, and whether the fees on your broker's contract note match.
+It shows what each order really cost: how far the price was from the price at the moment you decided, and whether the fees on your broker's contract note are right.
 
 ```bash
-# Preview Execution & Fee Audit offline on synthetic fills and contract notes
+# Look at it with sample data
 geometer-markets tca --demo
 
-# Reconcile your signed record fills against broker contract notes
+# Compare your own orders with the contract notes of your broker
 geometer-markets tca --records ./records_export.json --notes ./contract_notes.json
 ```
 
-- **Price difference (arrival-price implementation shortfall):** it splits the cost between the decision and the fill into spread, timing and market impact.
-- **Fee check:** it compares each fee from the dated India rate card (brokerage, STT, exchange transaction fee, SEBI turnover fee, stamp duty and GST) with your broker's contract note (JSON), and marks differences to the paisa, by order and fee.
-- **In your daily report:** when `tca` is on, `geometer-markets report` adds the day's summary and fee table to your evening report, as HTML, JSON and PDF. See [Check a trading record](/markets/verify/).
+- **Price difference:** it splits the cost between your decision and the fill into parts, such as the spread and the time that passed.
+- **Fee check:** it compares each fee with the dated fee table: brokerage, STT, exchange fee, SEBI fee, stamp duty and GST. It lists every difference, to the paisa, by order and by fee.
+
+<details>
+<summary>In technical terms: the two input files</summary>
+
+Both files are JSON. `contract_notes.json` is a list of contract notes with their orders and charges. `records_export.json` is a list of your orders with their fills, the quotes at the decision and at arrival, and the expected charges. Developers make this file with the function `Assemble` of the open source Go package [`packs/markets/core/tca`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/markets/core/tca), where you also find the exact fields. If you want help with your broker's contract notes, write to hello@geometer.dev.
+
+</details>
 
 ## The console on your own computer {#embedded-local-guard-console-1270017879admin}
 
-The Guard Console is a page in your browser where you see your limits, stop switches and these checks. It is there while `geometer-markets guard` is running:
+The console is a page in your browser where you see your limits, your stop switches and these checks. It opens when you start the guard like this:
+
+```bash
+geometer-markets start
+```
+
+With the plain `guard` command, add `--admin-ui`. The program shows a code in the terminal, and you type it on this page:
 
 ```text
 http://127.0.0.1:7879/admin
 ```
 
-It sends nothing to the internet. If your guard runs on a Mumbai server, open the private connection first (`geometer-markets connect`) and then visit the same address in your browser. See [Get a fixed address](/markets/static-address/).
+The page sends nothing to the internet. If your guard runs on a cloud server, start it there with `--admin-ui`, and open a second private connection for the page on your own computer:
 
-On it you can:
+```bash
+geometer-markets connect --provider gcp --project my-trading-project \
+  --local-port 7879 --remote-port 7879
+```
 
-- **Change limits and watch how much is used.** Daily loss, order limits and price ranges, inside hard upper bounds. Every save writes `limits.json` and adds a signed `limits_change` entry.
-- **Go through the first live checklist** before you switch from `paper` to `run`: simulated trading checked, fixed address checked (`address check`), starting limits confirmed and stop switch tested.
-- **Get help when a broker stops answering** (`OUTCOME_UNKNOWN`). New positions stay locked while you check the order's `G...` tag in your broker's order book.
-- **Build a strategy with parts**: your own legs, loss limits and exits that only close positions (`geometer-markets builder --demo`). Percentage exits are blocked where the loss has no upper end.
-- **Download the daily report** as a PDF, with HTML and JSON: itemised charges, fee differences and your full 64-hex Ed25519 check status.
-- **Use the stop switches** for `global`, `account`, `strategy` and `symbol`.
-- **See the Portfolio Shock Lab** as an interactive coloured grid of price and volatility shocks, with past periods, the biggest loss causes and marks for legs not priced.
-- **See the latest Stress Gauntlet, Drift Monitor and fee audit results** on one screen.
-- **See each module's licence state,** days until renewal and a `--demo` switch.
+On the page you can:
+
+- **Change limits and watch how much is used.** Every save writes `limits.json` and adds a signed entry to your record.
+- **Go through a checklist before your first live order:** simulated orders tried, fixed address checked, starting limits confirmed and stop switch tested.
+- **Sign in to your broker** in the morning, and make keys for scripts and AI agents.
+- **Get help when a broker stops answering.** New positions stay locked while you look for the order in your broker's order book.
+- **Build a strategy from parts:** your own positions, loss limits and exits.
+- **Download the daily report** as a PDF.
+- **Use the stop switches** for everything, for one account, one strategy or one symbol.
+- **Run the four extra checks,** also with sample data.
+- **See your plan** and the days that are left.
 
 <details>
 <summary>In technical terms</summary>
 
-- **Zero external network requests:** every HTML view, stylesheet and script is compiled into the `geometer-markets` binary. Opening `/admin` makes zero requests to external CDNs, font hosts or analytics endpoints, and never transmits positions, P&L or order data off your host.
-- **Loopback-only privilege boundary:** served only on `127.0.0.1`, separated from script keys, and protected by local human-session authentication.
+- **No external requests:** every page, style and script is built into the `geometer-markets` program. Opening `/admin` loads nothing from other servers.
+- **Only on your machine:** the page is served on `127.0.0.1`, apart from the script keys, and needs a sign-in with the code from the terminal.
 
 </details>
 
 ## When a plan ends {#per-module-billing-and-safety-first-enforcement}
 
-The licence check happens on your own machine. A plan that ends never stops you from making a position smaller, cancelling orders, using the stop switch or checking your records. The add-ons do not make you depend on Geometer's servers while they run.
+The program checks the licence on your own machine. A plan that ends never stops you from making a position smaller, cancelling orders, using the stop switch or checking your records.
 
-### What the licence file says {#signed-ed25519-gl1-lease-with-modules-claim}
+### The licence file {#signed-ed25519-gl1-lease-with-modules-claim}
 
-Your subscription gives you a signed monthly licence file. It says which parts you pay for. The program checks it on your machine, without internet.
+Your plan comes as a signed file. It says which parts you pay for and until which day. The program checks it without internet. When you pay for the next period or change your plan, we send you a new file. Install it like this:
 
 ```bash
-geometer-markets licence renew
+geometer-markets licence install --file ./markets-licence.gl1
+geometer-markets licence status
 ```
 
-Your morning broker sign-in (`geometer-markets login`) also refreshes it in the background. If the renewal server cannot be reached, the program uses the file that it already has. Renewal sends only licence details. No order history, positions, symbols, strategies or broker tokens leave your machine.
+No orders, positions, symbols, strategies or broker keys leave your machine for this.
 
 <details>
 <summary>In technical terms</summary>
 
-An Ed25519-signed `gl1` monthly lease contains your plan tier, hashed broker account identifiers, validity timestamps, and an explicit `modules` claim listing every enabled capability (for example, `["guard", "gauntlet", "scenarios"]`). The binary verifies the signature and claims **completely offline** on startup and before module execution. Adding, removing or renewing a module takes effect locally as soon as you run `geometer-markets licence renew`.
+The file is a `gl1` lease, signed with Ed25519. It contains your plan, hashed broker account identifiers, the validity dates and a `modules` list, for example `["guard", "gauntlet", "scenarios"]`. The program verifies the signature and the list offline, when it starts and before a paid part runs.
 
 </details>
 
 ### A plan belongs to your broker account, not your computer {#broker-account-binding}
 
-So you can move between a laptop and a Mumbai server.
+So you can move between a laptop and a server in Mumbai.
 
-- **Personal plan:** `1` live broker account.
-- **Pro plan:** up to `5` live broker accounts.
-- `core` (tests on past prices, simulated orders, the guard for simulated orders, signed records, offline `verify`) stays free forever and needs no live broker account.
+- **Personal:** one live broker account.
+- **Pro:** up to five live broker accounts.
+- **Free Core** needs no live broker account.
 
-The licence holds only a hash of the broker account number, and nothing about your computer's hardware.
+The licence holds only a fingerprint of the broker account number, and nothing about your computer.
 
 ### Reminders before a plan ends {#renewal-warnings-and-post-market-close-expiry-1530-ist}
 
-- **Early warnings:** the program, the Guard Console and the daily report remind you **7 days**, **3 days** and **1 day** before the plan ends. After that there are 7 more days (`grace_warning`).
-- **Never during market hours:** if those extra days end while markets are open (before `15:30 IST` on NSE and BSE, or the venue close), your parts stay on (`active_until_close`) until the close. They lock only after the close.
+- **Early reminders:** the program and the console remind you **7 days**, **3 days** and **1 day** before the plan ends. After that there are 7 more days.
+- **Never during market hours:** if those extra days end while markets are open, your parts stay on until the close (`15:30 IST` on NSE and BSE).
 
 ### What always keeps working {#safety-first-invariant}
 
-An ended plan, a removed add-on or a renewal server that is down **never** stops you from protecting or closing positions.
+These things work without a plan, and also after a plan has ended:
 
-- Orders that make a position smaller (`reduce_only`) are always allowed.
-- Cancelling orders (`DELETE /v1/orders/{id}`) is always allowed.
-- The stop switch (`geometer-markets kill`) always works, in every scope and mode.
-- Writing the signed record and checking it offline with `geometer-markets verify` always work.
-- Simulated orders (`paper`), tests on past prices (`backtest`) and `--demo` looks always work.
+- orders that make a position smaller (`reduce_only`)
+- cancelling orders
+- the stop switch (`geometer-markets kill`), in every scope and mode
+- writing the signed record, and checking it with `geometer-markets verify`
+- simulated orders, tests on past prices and every `--demo`
 
 ## Next steps {#next-steps}
 
 - Install the program and make a practice folder in [Install Geometer Markets](/markets/install/).
 - Set your limits and stop switches in [Set order limits](/markets/limits/).
-- Read the full limits of what the product does in [What Geometer Markets does not do](/markets/what-it-does-not-do/).
+- Read what the product does not do in [What Geometer Markets does not do](/markets/what-it-does-not-do/).

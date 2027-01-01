@@ -29,7 +29,7 @@ The guard cannot stop or block an order that you place in your broker's web or m
 What the guard does about it:
 
 - While Indian markets are open, it reads your broker's order book every **5 seconds**.
-- An order with no matching guard record and `G` tag is written at once as an `outside_order` entry in your signed record.
+- It writes an order that it does not know into your signed record, as an `outside_order` entry.
 - Outside orders, and the positions and P&L that come from them, are **counted against your limits in `limits.json`** (daily loss, position size, option worst-case loss, daily trade count). So scripts behind the guard cannot pile more risk on top of your own trades.
 - You can set the guard to turn on your account stop switch by itself when an outside order appears.
 - Every outside order has its own section in your evening report.
@@ -47,7 +47,7 @@ Protecting that computer is the owner's responsibility. Some measures reduce the
 - secrets are stored encrypted
 - script keys are kept apart from broker credentials and cannot gain more rights over HTTP
 - the self-hosted Google Cloud set-up disables public SSH in favour of IAP
-- evening reports kept off the server, and OpenTimestamps time stamps, show it if past days were deleted or rolled back
+- evening reports that you keep in another place show it if somebody deleted or changed past days
 
 ### Broker, exchange and network failures {#broker-exchange-and-network-outages}
 

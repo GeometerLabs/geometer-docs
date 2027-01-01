@@ -34,9 +34,9 @@ One command sets up a small server for trading in your own Google Cloud project,
 geometer-markets address create --gcp --project my-trading-project
 ```
 
-When it finishes, it prints your new fixed IPv6 address. You paste that address into the fixed address field in your broker's developer console yourself. Geometer never asks for your broker password.
+When it finishes, it prints your new fixed IPv6 address. You paste that address into the fixed address field in your broker's developer console yourself. Geometer never asks for your broker password. Add `--dry-run` to read every step first, without making anything.
 
-The address is reserved for you. If you rebuild or upgrade the server, it stays the same, so you do not use up your one change of the week.
+The address is reserved for you. If you build the server again, it stays the same, so you do not use up your one change of the week.
 
 <details>
 <summary>In technical terms</summary>
@@ -45,40 +45,73 @@ What `address create --gcp` sets up in **your own** Google Cloud project:
 
 1. A dual-stack VPC subnet in `asia-south1` with external IPv6 enabled.
 2. A **reserved static external IPv6 address**, kept independent of the VM lifecycle.
-3. A minimal compute VM sized for the Order Guard.
+3. A minimal compute VM sized for the Order Guard, with the name `geometer-markets-guard`.
 4. Firewall rules allowing **zero public ingress** to the guard port (`7878`). SSH management and loopback tunneling are allowed only through Google Cloud Identity-Aware Proxy (IAP).
-5. `geometer-markets guard` installed and configured as a hardened `systemd` service under a dedicated non-root user.
+5. A hardened `systemd` service for the guard, under a dedicated non-root user. It starts when you have put the program on the server.
 
 </details>
+
+### Put the guard on the new server {#guard-on-the-server}
+
+The server has no open door to the internet, so you copy the program to it from your own computer. Download the archive for Linux, x86_64, from the [install page](/markets/install/#manual) and unpack it. Get the [fee tables](/markets/install/#fee-tables) too. Then copy both:
+
+```bash
+gcloud compute scp --recurse --tunnel-through-iap \
+  --project my-trading-project --zone asia-south1-a \
+  geometer-markets-0.1.0-linux-x86_64/geometer-markets \
+  ~/geometer-packs/packs/markets/refdata \
+  geometer-markets-guard:
+```
+
+Sign in to the server:
+
+```bash
+gcloud compute ssh geometer-markets-guard --tunnel-through-iap \
+  --project my-trading-project --zone asia-south1-a
+```
+
+On the server, install the program, answer the four questions, save your fixed address and start the guard:
+
+```bash
+sudo install -m 0755 geometer-markets /usr/local/bin/
+sudo cp -r refdata /var/lib/geometer-markets/
+sudo chown -R geometer-markets: /var/lib/geometer-markets/refdata
+sudo -u geometer-markets geometer-markets init --data-dir /var/lib/geometer-markets
+sudo -u geometer-markets geometer-markets address use --data-dir /var/lib/geometer-markets <your fixed address>
+sudo -u geometer-markets cp /var/lib/geometer-markets/config.json /etc/geometer-markets/
+sudo systemctl enable --now geometer-markets
+```
+
+The guard starts with simulated orders. On this server, every later command needs `sudo -u geometer-markets` in front and `--data-dir /var/lib/geometer-markets` as an option. For live orders, set `"mode": "live"` and the name of your broker in `/etc/geometer-markets/config.json`, [sign in to the broker](/markets/brokers/#daily-login-geometer-markets-login) and run `sudo systemctl restart geometer-markets`.
 
 ## Choice 2: use a Linux server that you already have {#option-2-use-an-existing-linux-server}
 
 If your server already has a fixed IPv6 or IPv4 address, tell the guard to use it:
 
 ```bash
-geometer-markets address use 2400:1a00:b010::42
+geometer-markets address use --verify-local 2400:1a00:b010::42
 ```
 
-The command first checks that the address is a public address that is really on this server. Then it saves it and writes an `address_change` entry into your signed record.
+The command first checks that the address really is on this server. Then it saves the address and writes an `address_change` entry into your signed record. Stop the guard before you run it, so that the entry can be written.
 
 ## Choice 3: send only your orders through the address {#option-3-domain-locked-local-https-connect-tunnel-address-proxy}
 
 Use this if your script (Python, Node or `curl`) already talks to a broker's own library. A small forwarder on your machine (`address proxy`) sends your order requests (`place`, `modify`, `cancel`) out from your registered address. Quotes, past candles and live price streams (WebSockets) can stay direct.
 
 ```bash
-# Preview the bound IP and allowlisted broker hosts (all 9 refdata brokers by default)
+# See the address that it uses and the brokers that it may reach
 geometer-markets address proxy --dry-run --ip 2400:1a00:b010::42
 
-# Start the loopback-only domain-locked CONNECT tunnel
+# Start the forwarder on your own machine
 geometer-markets address proxy \
   --listen 127.0.0.1:7881 \
   --ip 2400:1a00:b010::42
 
-# Route ONLY your order client through the proxy
+# Send only the orders through it
 HTTPS_PROXY=http://127.0.0.1:7881 python3 place_order.py
 ```
 
-The forwarder only connects to broker addresses on its list, and it cannot read what passes through it.
+The forwarder only connects to broker addresses on its list, and it cannot read what passes through it. The list comes with the [fee tables](/markets/install/#fee-tables). To add another broker, name its server with `--allow-host`.
 
 <details>
 <summary>In technical terms</summary>
@@ -95,12 +128,12 @@ This is a built-in pure-Go HTTPS `CONNECT` tunnel.
 The guard on your Mumbai server has no door open to the internet. You reach it through a private, signed-in connection:
 
 ```bash
-geometer-markets connect --gcp --project my-trading-project --instance geometer-guard
+geometer-markets connect --provider gcp --project my-trading-project
 ```
 
-Your script or MCP client then talks to `http://127.0.0.1:7878` as if the guard were on your laptop. Every live order still leaves from your server's fixed IPv6 address.
+Your script or AI tool then talks to `http://127.0.0.1:7878` as if the guard were on your laptop. Every live order still leaves from your server's fixed IPv6 address. Keep the port number 7878 on your laptop, because the guard refuses requests that come in through another one.
 
-If you forward to a different local port, pass `--allow-forwarded-port <port>`, so that the guard accepts only forwarded ports that you have allowed.
+For a server that is not at Google, use SSH: `geometer-markets connect --provider ssh --host <address of the server> --user <your user name>`.
 
 <details>
 <summary>In technical terms</summary>
@@ -111,10 +144,10 @@ The Order Guard listens only on `127.0.0.1:7878` on your Mumbai VM with no publi
 
 ## You can change the address once a week {#the-weekly-change-rule-mondaysunday-ist}
 
-Indian exchanges allow at most one change of the fixed address in a calendar week. The week runs from Monday `00:00:00 IST` to Sunday `23:59:59 IST`. The guard helps you not to lock yourself out in the middle of a week:
+Indian exchanges allow at most one change of the fixed address in a calendar week. The week runs from Monday `00:00:00 IST` to Sunday `23:59:59 IST`. The program helps you not to lock yourself out in the middle of a week:
 
-- It shows you the current address, the new one and a reminder of the weekly rule before it replaces anything.
-- If you already changed the address this week, `address create` and `address use` refuse a second change.
+- `geometer-markets address status` shows the address that you use now, and when you set it.
+- If you already changed the address this week, `address use` refuses a second change and tells you the rule.
 - If you really need one, for instance you fixed a typing mistake before you pasted the earlier address into your broker console, pass `--i-understand-the-broker-may-refuse`. The record then says `override_used: true`.
 
 <details>
@@ -128,9 +161,13 @@ Every address activation or change is recorded in local SQLite (`address_history
 
 Not every Indian broker accepts orders over IPv6. For example, `api.fyers.in` and `api-t1.fyers.in` are IPv4 only, because they publish no IPv6 (`AAAA`) DNS record.
 
-The program knows this for each broker. When you set up a broker marked IPv4 only, such as Fyers:
+The program knows this for each broker. Name your broker when you make the server:
 
-- `geometer-markets address create` reserves a fixed **IPv4** address instead of IPv6.
+```bash
+geometer-markets address create --gcp --project my-trading-project --broker fyers
+```
+
+- It then also reserves a fixed **IPv4** address.
 - It says why, and notes that cloud providers charge a recurring fee for fixed IPv4 addresses.
 - Orders go out only over `tcp4` from that address.
 
@@ -141,17 +178,17 @@ The broker table in [Connect your broker](/markets/brokers/) shows the IPv6 stat
 Run `address check` in two steps before you place any real order. The first checks which address the world sees. The second checks that your broker accepts it.
 
 ```bash
-# Stage 1: verify outgoing source IP against an echo endpoint (safe anywhere)
+# Step 1: which address does the world see?
 geometer-markets address check
 
-# Stage 2: verify that your broker's order gateway accepts the registered IP
-geometer-markets address check --broker zerodha
+# Step 2: does your broker accept it?
+geometer-markets address check --probe --broker zerodha
 ```
 
 1. **Step 1:** it connects to a service that reports your address and confirms that it is exactly your fixed one.
-2. **Step 2:** it sends a test order for 1 unit of a heavily traded index ETF, at a price below the lowest price allowed for the day, so the exchange should reject it. If the broker rejects the price, your address is accepted. If the broker rejects the address, it is not registered. If a broker ever accepts the test order, the guard cancels it at once and marks this test as not fit to use for that broker.
+2. **Step 2:** it shows you a test order and sends it only when you answer yes. The order is for 1 unit of a heavily traded index ETF, at a price below the lowest price allowed for the day, so the exchange should reject it. If the broker rejects the price, your address is accepted. If the broker rejects the address, it is not registered. If a broker ever accepts the test order, the guard cancels it at once and marks this test as not fit to use for that broker.
 
-The result is written into your signed record.
+Step 2 needs the [fee tables](/markets/install/#fee-tables) and your broker sign-in for the day. Its result is written into your signed record.
 
 <details>
 <summary>In technical terms</summary>

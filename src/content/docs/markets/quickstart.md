@@ -1,9 +1,9 @@
 ---
 title: "Quickstart"
-description: "Run a practice script with no broker account and no real money, see an order refused, and check the signed record."
+description: "Send one simulated order, see a larger one refused, try the stop switch and check the signed record."
 ---
 
-In about ten minutes you install Geometer Markets, start a practice script, see the guard refuse an order, stop everything with one switch, and check the signed record. You need no broker account, and no real money moves.
+In about ten minutes you install Geometer Markets, send one simulated order, see the guard refuse a larger one, stop everything with one switch, and check the signed record. You need no broker account, and no real money moves.
 
 The guard is the Order Guard. It is the small program that stands between your script and your broker.
 
@@ -34,14 +34,12 @@ The page has five steps.
 <details>
 <summary>In technical terms</summary>
 
-- `geometer-markets start` sets up a paper workspace with generic fixed default limits, starts the Order Guard on `http://127.0.0.1:7878` and opens the local **Admin Console** on `http://127.0.0.1:7879/admin`.
-- It signs your browser in with a one-time link, which is cleared from browser history right away. A manual login code is still printed in your terminal for `--no-open` or SSH sessions.
-- The `address proxy` listens on port `7881`, separate from the Admin Console on `7879`.
-- You can also build a standalone Python wheel locally with `make wheel`.
+- `geometer-markets start` makes the folder `~/.geometer-markets` with the same starting limits for everybody, starts the Order Guard on `http://127.0.0.1:7878` and opens the local **Guard Console** on `http://127.0.0.1:7879/admin`.
+- It signs your browser in with a one-time link, which is cleared from browser history right away. A sign-in code is also printed in your terminal, for `--no-open` or a connection over SSH.
 
 </details>
 
-To connect Claude Desktop, Cursor, VS Code or Codex in one step, run the lines below. The AI tool gets a key with as few rights as possible, for simulated or live orders, and never an admin key. Your old settings file is kept as a `.bak` copy.
+To connect Claude Desktop, Cursor, VS Code or Codex in one step, run the lines below. The AI tool gets a key with as few rights as possible, for simulated or live orders, and never an admin key. The first line only shows what would change. Your old settings file is kept as a `.bak` copy.
 
 ```bash
 geometer-markets connect claude --dry-run
@@ -60,74 +58,73 @@ geometer-markets --version
 
 ## 2. Make a practice folder {#2-create-a-paper-workspace}
 
-This folder holds your limits, your practice script and your records. You make it with `geometer-markets init`.
+This command asks four questions and writes the folder `~/.geometer-markets`. The folder holds your limits, your keys and your records.
 
 ```bash
-mkdir paper-demo && cd paper-demo
 geometer-markets init
 ```
 
-Answer the four questions:
-
 1. Broker: `paper`
-2. Limits: review the default limits, change any value you want, and confirm
-3. Target: `local`
-4. Language: `python`
+2. Limits: read the starting limits, then confirm or edit them
+3. Where the guard runs: `local`
+4. Language of the starter script: `python`
 
-The program prints a key of the form `gm_paper_...`. Your script uses it to talk to the guard. Copy it and set it in your terminal:
+The program prints a key of the form `gm_paper_...`. Your script uses it to talk to the guard. Copy it now, because it is printed only once, and set it in your terminal:
 
 ```bash
 export GEOMETER_GUARD_KEY="gm_paper_a1b2c3d4_your_generated_secret"
 ```
 
-Also write down the 64-character `signer_pub_key` that is printed. You use it later to check your record.
+Also keep the signing public key, which has 64 characters. You use it later to check your record.
 
-## 3. Test the script on past prices {#3-run-a-deterministic-backtest}
+If you used `geometer-markets start` before, the folder is already there. Then keep the guard running, go on with step 4, and make a key with `geometer-markets key create --name my-script`.
 
-The practice script is `bot.py`. This runs it on sample price bars that come with the program, with no internet. The same limit checks and the same `limits.json` apply as in live trading.
-
-```bash
-geometer-markets backtest \
-  --strategy "python3 bot.py" \
-  --limits ./limits.json \
-  --data ./synthetic_niftybees_5m.jsonl
-```
-
-Run the exact same command a second time. Both runs print the identical SHA-256 digest, a long fingerprint of the result. The engine uses exact decimal math and a fixed clock, so nothing changes between runs.
-
-## 4. Start the guard for simulated orders {#4-start-the-local-order-guard-in-paper-mode}
+## 3. Start the guard {#4-start-the-local-order-guard-in-paper-mode}
 
 Open one terminal window and start the guard. It listens only on your own machine, on `127.0.0.1:7878`, and sends orders to a simulated market on your computer.
 
 ```bash
-geometer-markets guard --data-dir .
+geometer-markets guard
 ```
 
-Check that it is running:
+Check in a second terminal that it is running:
 
 ```bash
 curl -s http://127.0.0.1:7878/healthz
 # {"status":"ok"}
 ```
 
-## 5. Run the script and see an order refused {#5-run-the-paper-bot-and-watch-a-limit-check}
+## 4. Send an order, then one that is too large {#5-run-the-paper-bot-and-watch-a-limit-check}
 
-In a second terminal, with `GEOMETER_GUARD_KEY` set, run the script with simulated orders (`paper`):
-
-```bash
-geometer-markets paper --strategy "python3 bot.py" --guard http://127.0.0.1:7878
-```
-
-Each time the script `bot.py` says how many shares it wants to hold, that becomes an order. The order goes to the guard at `http://127.0.0.1:7878/v1/orders`.
-
-Now use `curl` to send an order that is too large on purpose. It is worth ₹2,60,000, and the default limit for one order, `max_order_value_inr`, is `50000`:
+In the second terminal, with `GEOMETER_GUARD_KEY` set, send a simulated order for 10 units of an index fund:
 
 ```bash
 curl -s -X POST http://127.0.0.1:7878/v1/orders \
   -H "Authorization: Bearer $GEOMETER_GUARD_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "client_order_id": "demo_refusal_0001",
+    "client_order_id": "demo-order-0001",
+    "account_id": "default",
+    "strategy_id": "example-bot",
+    "instrument": "NSE:NIFTYBEES",
+    "side": "buy",
+    "order_type": "limit",
+    "product": "delivery",
+    "quantity": "10",
+    "price": "250.00"
+  }'
+```
+
+The order goes ahead, and the answer says `"status":"COMPLETE"`. If you send it again with the same `client_order_id`, you get the same answer and no second order.
+
+Now send an order for 1,000 units. The starting limits allow 100 units in one order.
+
+```bash
+curl -s -X POST http://127.0.0.1:7878/v1/orders \
+  -H "Authorization: Bearer $GEOMETER_GUARD_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_order_id": "demo-order-0002",
     "account_id": "default",
     "strategy_id": "example-bot",
     "instrument": "NSE:NIFTYBEES",
@@ -135,39 +132,39 @@ curl -s -X POST http://127.0.0.1:7878/v1/orders \
     "order_type": "limit",
     "product": "delivery",
     "quantity": "1000",
-    "price": "260.00"
+    "price": "250.00"
   }'
 ```
 
-The guard refuses it before it reaches the market. The answer names the rule that was broken and gives the decision a number, `decision_id`:
+The guard refuses it before it reaches the market. The answer names the limit and gives the decision a number, `decision_id`:
 
 ```json
 {
   "refused": {
-    "code": "order_notional_cap",
-    "message": "Order value 260000 INR exceeds per-order limit 50000 INR.",
-    "limit": "order_notional_cap",
-    "decision_id": "dec_019b8c7d6e5f4a3b2c1d0e9f8a7b6c5d"
+    "code": "position_size_cap",
+    "message": "order quantity 1000 is above the cap 100",
+    "limit": "order.max_quantity",
+    "decision_id": "dec_823aca642ef4a191908a18a78f2b75b6"
   }
 }
 ```
 
-Approved and refused orders are both written to your signed record.
+Both orders are now in your signed record.
 
-## 6. Try the stop switch {#6-test-the-human-stop-switch}
+## 5. Try the stop switch {#6-test-the-human-stop-switch}
 
 The stop switch holds back new risk at once. Turn it on from your terminal:
 
 ```bash
-geometer-markets kill --data-dir . --scope account --target default --mode no_new_risk --reason "quickstart drill"
+geometer-markets kill --scope account --target default --mode no_new_risk --reason "quickstart drill"
 ```
 
-Any new order sent with `$GEOMETER_GUARD_KEY` that would open a new position is now refused with `stop_switch_active`. You can still cancel orders and make positions smaller.
+Any new order that would open a position is now refused with `stop_switch_active`. You can still cancel orders and make positions smaller.
 
 A script key can never clear this switch. Only you, at the terminal, can turn it back off:
 
 ```bash
-geometer-markets kill --data-dir . --scope account --target default --mode normal --reason "drill complete"
+geometer-markets kill --scope account --target default --mode normal --reason "drill complete"
 ```
 
 <details>
@@ -177,19 +174,40 @@ The command talks over the privileged local Unix socket `guard-admin.sock`, neve
 
 </details>
 
-## 7. Make the report and check the record {#7-generate-the-report-and-verify-the-record-offline}
+## 6. Make the report and check the record {#7-generate-the-report-and-verify-the-record-offline}
 
-A checkpoint is a signature over everything written so far. The guard also writes one by itself at the close of each day, on every stop switch change and when it shuts down cleanly. Write one now, make the report and check the record. All of it works without internet.
+The report shows the day: the orders, the charges, every refusal and every use of the stop switch. The second command checks the signed record. Both work without internet.
 
 ```bash
-geometer-markets record checkpoint --data-dir . --account default --mode paper
-geometer-markets report --data-dir . --account default --mode paper
-geometer-markets verify ./records/default/paper --expect-key <your-64-hex-signer-pub-key>
+geometer-markets report
+geometer-markets verify --expect-key <your-64-character-public-key> ~/.geometer-markets/records/default/paper
 ```
 
-`geometer-markets verify` exits `0` after it has checked that no line is missing, every entry matches its fingerprint and every checkpoint signature is correct.
+`verify` prints `PASS` and ends with `0` after it has checked that no line is missing, every entry matches its fingerprint and every signature is correct. Add `--pdf ./reports/` to `report` to get a page that you can print.
 
-Now change one byte in `records/default/paper/segments/*.jsonl` and run `verify` again. It exits `1` and names the exact line number (sequence number) that failed.
+The guard signs the record when you change a limit or a stop switch, and when you stop it. If you sent an order after the last signature, `verify` stops with `UNCHECKPOINTED_TAIL`. Stop the guard with Ctrl+C and check again.
+
+Now copy the record folder, change one number in the copy and check the copy. `verify` ends with `1` and names the exact line (`seq`) that was changed.
+
+## 7. Test a strategy on past prices {#3-run-a-deterministic-backtest}
+
+This runs a small example strategy on sample prices, with your own limits. The examples, the sample prices and the fee tables of the exchanges are in a public folder on GitHub, so get that first:
+
+```bash
+git clone --depth 1 https://github.com/GeometerLabs/geometer-packs ~/geometer-packs
+cd ~/geometer-packs/packs/markets
+```
+
+Then run the test. It needs Python 3.11 or newer:
+
+```bash
+geometer-markets backtest \
+  --strategy "python3 examples/python/01_ma_crossover.py" \
+  --data examples/data/synthetic_niftybees_5m.jsonl \
+  --limits ~/.geometer-markets/limits.json
+```
+
+Run the same command a second time. Both runs print the same `digest`, a long fingerprint of the result. The engine uses exact decimal numbers and a fixed clock, so nothing changes between runs.
 
 ## Where to go next {#where-to-go-next}
 

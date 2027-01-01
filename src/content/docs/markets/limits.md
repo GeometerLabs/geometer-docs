@@ -7,7 +7,7 @@ The Order Guard is a small program on your own computer or server. Your script s
 
 You write your limits in one file, `limits.json`. A script or an AI agent cannot change it.
 
-The guard listens only on `127.0.0.1:7878`, and refuses to start on an address that is open to a network. When it runs on a cloud server, you reach it through an SSH or IAP tunnel (`geometer-markets connect`), which is a private, signed-in connection from your computer.
+The guard listens only on `127.0.0.1:7878`, and refuses to start on an address that is open to a network. When it runs on a cloud server, you reach it through a private, signed-in connection from your computer. See [Connect your computer](/markets/static-address/#connect-from-your-laptop-via-iap--ssh-tunnel).
 
 ## What the guard checks before every order {#pre-trade-checks-before-every-order}
 
@@ -37,7 +37,7 @@ Every order submission (`POST`) and modification (`PUT`) runs through the same p
 
 ## Write your limits in `limits.json` {#configuring-limitsjson}
 
-This file is your rulebook. The guard reads it, and a half-finished edit is rejected, so it cannot open new risk by mistake. This is a complete example:
+This file is your rulebook. `geometer-markets init` writes the first version to `~/.geometer-markets/limits.json`. This is a complete example:
 
 ```json
 {
@@ -64,16 +64,21 @@ This file is your rulebook. The guard reads it, and a half-finished edit is reje
 }
 ```
 
-Write money, quantities and percentages as text in quotes, as exact decimal numbers. The guard rejects the file when it loads it if it finds a field it does not know, a `null` or a floating-point number.
+Write money, quantities and percentages as text in quotes, as exact decimal numbers. The guard does not start with a file that has a field it does not know, a `null` or a floating-point number.
 
 Optional fields include `post_loss_pause_minutes`, `post_loss_min_inr` and `max_charges_share_pct`.
 
-Every change that you make to the limits is itself written into the signed record, and every later decision names which version of the limits it used.
+You can change a limit in two ways:
+
+- **On the guard's own page.** The new limit works at once. The change itself is written into your signed record. See [the console](/markets/modules/#embedded-local-guard-console-1270017879admin).
+- **In the file.** Change `limits.json`, and then stop and start the guard. It reads the file only when it starts.
+
+Every decision in the record names the version of the limits that it used.
 
 <details>
 <summary>In technical terms</summary>
 
-Every time you update `limits.json` through the human control plane, the guard computes a new SHA-256 `limits_hash`, increments `limits_version`, records a `limits_change` entry in your signed chain, and stamps that version onto every subsequent decision.
+Each version of the limits has a SHA-256 `limits_hash` and a `limits_version`, which the guard writes onto every decision. A change on the console also adds a signed `limits_change` entry to the chain. A change in the file shows as a new `limits_version` and `limits_hash` from the next decision on.
 
 </details>
 
@@ -83,15 +88,19 @@ If your script already uses Kite Connect (`kiteconnect`), take the first way. Fo
 
 ### 1. You use Kite Connect: change the address and the key {#1-kite-connect-drop-in-kite}
 
-Point `root` at the guard and use your local guard key in place of the broker key. The rest of your script stays.
+Point `root` at the guard, and use the key of the guard in place of your broker's access token. The rest of your script stays.
 
 ```python
+import os
 from kiteconnect import KiteConnect
 
 kite = KiteConnect(
-    api_key="gm_live_a1b2c3d4_your_local_bot_key",
-    root="http://127.0.0.1:7878/kite",
+    api_key="local",
+    access_token=os.environ["GEOMETER_GUARD_KEY"],
+    root="http://127.0.0.1:7878",
 )
+# The guard keeps the Kite Connect addresses under /kite.
+kite._routes = {name: "/kite" + path for name, path in kite._routes.items()}
 
 order_id = kite.place_order(
     variety=kite.VARIETY_REGULAR,
@@ -105,13 +114,32 @@ order_id = kite.place_order(
 )
 ```
 
+`GEOMETER_GUARD_KEY` holds the key that `geometer-markets init` showed you. To make another key, use `geometer-markets key create`.
+
 Orders, portfolio and margin requests use the same JSON shapes as Kite Connect v3 (`/kite/...`), and every guard check applies to them. Requests that only read data (quotes, instruments, past candles) are passed straight on, and need no registered fixed address.
 
 ### 2. Any language: the Geometer Order API {#2-geometer-order-api-v1}
 
 This is one set of web addresses under `/v1/` that works for new scripts in any language, for AI agents and across brokers.
 
-Send `Authorization: Bearer gm_live_<key_id>_<secret>` (or `gm_paper_...`) and `Content-Type: application/json`. A body may be at most 64 KiB, and prices and quantities are exact decimal strings.
+```bash
+curl http://127.0.0.1:7878/v1/orders \
+  -H "Authorization: Bearer $GEOMETER_GUARD_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_order_id": "first-order-0001",
+    "account_id": "default",
+    "strategy_id": "example-bot",
+    "instrument": "NSE:NIFTYBEES",
+    "side": "buy",
+    "order_type": "limit",
+    "product": "delivery",
+    "quantity": "10",
+    "price": "250.00"
+  }'
+```
+
+The `strategy_id` must be one that the key allows. The first key allows `example-bot`. A body may be at most 64 KiB, and prices and quantities are exact decimal strings.
 
 | Method and path | Permission | Purpose |
 | --- | --- | --- |
@@ -120,7 +148,7 @@ Send `Authorization: Bearer gm_live_<key_id>_<secret>` (or `gm_paper_...`) and `
 | `DELETE /v1/orders/{id}` | `orders:write` | Cancel an open order that belongs to this key's strategy. Allowed even under `no_new_risk` and `cancel_all`. |
 | `GET /v1/orders` and `GET /v1/orders/{id}` | `orders:read` | See the orders of an allowed account. You can filter by `strategy_id`, `status` and `outside_only`. |
 | `GET /v1/positions`, `/v1/holdings`, `/v1/funds` | `portfolio:read` | Read positions matched with the broker, T+1 holdings, and broker margin plus the worst-case amount set aside. |
-| `POST /v1/charges/preview` | `charges:read` | Try an order: itemised India charges, break-even price and the limit checks, with nothing sent to the broker. |
+| `POST /v1/charges/preview` | `charges:read` | See the charges of an order and its break-even price, with nothing sent to the broker. It needs the [fee tables](/markets/install/#fee-tables). |
 | `GET /v1/limits` | `limits:read` | Read the active `limits.json`, `limits_version`, `limits_hash` and today's counters. |
 | `GET /v1/stop` and `POST /v1/stop` | `limits:read`, `stop:engage` | See the stop switches, or turn on `no_new_risk` or `cancel_all` for one strategy. It cannot turn trading back on. |
 | `GET /v1/record/head` | `record:read` | Read the latest line number of the record, `head_hash`, the last checkpoint number and `signer_pub_key`. |
@@ -131,8 +159,8 @@ Every refusal has the same shape:
 {
   "refused": {
     "code": "price_band",
-    "message": "Limit price 290.00 INR is outside the 0.5% / 2 INR collar around last price 250.00 INR.",
-    "limit": "price_band",
+    "message": "limit price 265 is 15 from reference price 250, outside the band of 2",
+    "limit": "order.price_band",
     "decision_id": "dec_019b8c7d6e5f4a3b2c1d0e9f8a7b6c5d"
   }
 }
@@ -158,12 +186,12 @@ A script key **can never**:
 Privilege separation is enforced at the transport layer. Keys are `gm_live_<key_id>_<secret>` or `gm_paper_<key_id>_<secret>`. Each key is:
 
 - Separated by mode: `gm_paper_` cannot touch live accounts, and `gm_live_` cannot touch paper accounts.
-- Limited to explicit `allowed_accounts`, `allowed_strategies`, a named limits profile, and explicit permissions (`orders:write`, `orders:read`, `portfolio:read`, `charges:read`, `limits:read`, `stop:engage`, `record:read`).
+- Limited to explicit `allowed_accounts`, `allowed_strategies` and explicit permissions (`orders:write`, `orders:read`, `portfolio:read`, `charges:read`, `limits:read`, `stop:engage`, `record:read`).
 - Stored in SQLite only as salted SHA-256 hashes and verified in constant time.
 
 </details>
 
-Your own controls are the commands in your terminal and a page called the Guard Console at `http://127.0.0.1:7879/admin`. The console has live meters, stop switches and three helpers:
+Your own controls are the commands in your terminal and the console, a page at `http://127.0.0.1:7879/admin`. It opens with `geometer-markets start`, or with `geometer-markets guard --admin-ui`. The console shows how much of each limit is used. It has the stop switches and three helpers:
 
 - **A limits editor.** Change daily loss limits, order limits and price ranges, inside hard upper bounds. Saving writes `limits.json` in one step and adds a signed `limits_change` entry to the record.
 - **A checklist before your first live order.** It takes you through the practice with simulated orders, the fixed address check (`address check`), your starting limits and a live test of the stop switch.
@@ -176,8 +204,7 @@ See [Four extra checks, and the console](/markets/modules/) for the full console
 
 - The controls are `guard-admin.sock` and `127.0.0.1:7879/admin`.
 - Local CLI commands (`geometer-markets kill`, `key`, `login`, `address`) connect over a `0600` Unix domain socket inside a `0700` runtime directory, verified via OS peer credentials (`SO_PEERCRED` on Linux, `LOCAL_PEERCRED` on macOS).
-- The morning broker login (`geometer-markets login`) refreshes your signed monthly `gl1` licence lease automatically in the background. It sends no orders, positions or broker tokens, and falls back to your cached offline lease if the server cannot be reached.
-- The Guard Console is served from the same program, makes no external network requests, and sits behind local sign-in for a person.
+- The console is served from the same program, makes no external network requests, and sits behind local sign-in for a person.
 
 </details>
 
@@ -199,7 +226,7 @@ Turn it on, or back off, from your terminal. Only you can turn it back off:
 geometer-markets kill --scope account --target default --mode no_new_risk --reason "volatility check"
 
 # Cancel all working orders for a single strategy
-geometer-markets kill --scope strategy --target crossover --mode cancel_all --reason "bug detected"
+geometer-markets kill --scope strategy --account default --target crossover --mode cancel_all --reason "bug detected"
 
 # Re-arm back to normal (human control plane only)
 geometer-markets kill --scope account --target default --mode normal --reason "verified"
@@ -209,4 +236,4 @@ geometer-markets kill --scope account --target default --mode normal --reason "v
 
 The guard cannot block an order that you place in your broker's web or mobile app, or that another program sends with your raw broker API key. It can see such orders afterwards.
 
-While markets are open, it reads the broker's order book every 5 seconds. It writes each order it does not know into the record as an `outside_order`, counts it against your daily limits and lists it in your evening report. You can set it to turn on your stop switch too. See [What Geometer Markets does not do](/markets/what-it-does-not-do/).
+While markets are open, it reads the broker's order book every 5 seconds. It writes each order it does not know into the record as an `outside_order`, counts it against your daily limits and lists it in your evening report. With the option `--outside-order-action` of the `guard` command, it can turn on your stop switch too. See [What Geometer Markets does not do](/markets/what-it-does-not-do/).

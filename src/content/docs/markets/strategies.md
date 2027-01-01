@@ -1,16 +1,18 @@
 ---
 title: "Write a strategy in Python"
-description: "Write it once. Run the same code on past prices, then with simulated orders, then live."
+description: "Write it once, in Python or Go. Test it on past prices, then with simulated orders."
 ---
 
-You write a strategy once. The same code then runs on past prices (`backtest`), with simulated orders (`paper`) and live (`run`). Most people write it in Python. Go works too, and so does any language that reads and writes lines of JSON.
+You write a strategy once. The same code then runs on past prices (`backtest`) and with simulated orders through your own guard (`paper`). Most people write it in Python. Go works too, and so does any language that reads and writes lines of JSON.
+
+To trade live, your own script reads the prices from your broker and sends its orders to the guard. See [Write your own loop](#calling-the-order-guard-directly-from-python).
 
 ## Your script says how much it wants to hold {#target-positions-not-raw-orders}
 
 Your strategy does not write orders itself. It looks at the market and says what it wants to hold, for example 100 shares of one fund, or that nothing should change. The program compares this with what you already have, builds the orders and sends them through your limit checks. So a script that loops cannot go around the guard.
 
 - On past prices, the orders pass the same checks and the same `limits.json` as in live trading.
-- With simulated orders and live, every order goes to your running [Order Guard](/markets/limits/) with a local key. There is no back door around the guard.
+- With simulated orders, every order goes to your running [Order Guard](/markets/limits/) with a local key.
 
 <details>
 <summary>In technical terms</summary>
@@ -18,13 +20,14 @@ Your strategy does not write orders itself. It looks at the market and says what
 The strategy inspects a market `View` and outputs **desired target positions** (`self.target({...})`) or `self.hold()`. The Go engine reconciles the desired target against current positions and open orders, constructs the resulting orders, and sends them through the risk gate:
 
 - In **`backtest`** mode, orders run against the local simulator, which models T+1 equity delivery settlement, intraday square-off cut-offs, circuit price bands, tick sizes, and dated India charges.
-- In **`paper`** and **`run`** (live) modes, the engine sends every order over loopback HTTP (`/v1/orders`) with a scoped local key.
+- In **`paper`** mode, the engine reads the prices from a file and sends every order over loopback HTTP (`/v1/orders`) with a scoped local key.
+- The command `run` does the same against a live guard. It reads its prices from a file too, so it is not made for daily live trading.
 
 </details>
 
 ## A small example in Python {#a-minimal-python-strategy}
 
-This script compares a short moving average with a long one. All the bundled examples use index funds and similar instruments or sample data. They show how the code is written, and are not guidance on what to trade.
+This script compares a short moving average with a long one. All our examples use index funds and similar instruments or sample data. They show how the code is written, and are not guidance on what to trade.
 
 ```python
 from geometer_markets import Hold, Strategy, Target, View, run
@@ -60,23 +63,32 @@ if __name__ == "__main__":
     raise SystemExit(run(CrossOver))
 ```
 
-The same file runs in all three ways, with no change to the code:
+You need the [Python package](/markets/install/#wheel) for the import, and the [fee tables](/markets/install/#fee-tables) for a test on past prices. Save the script as `crossover.py` and test it without internet:
 
 ```bash
-# Deterministic offline backtest on your historical or synthetic bars
-geometer-markets backtest --strategy "python3 crossover.py" --limits ./limits.json --data ./bars.jsonl
+geometer-markets backtest --strategy "python3 crossover.py" \
+  --limits ~/.geometer-markets/limits.json --data ./bars.jsonl
+```
 
-# Paper trading through the local Order Guard with realistic paperfill flags
-geometer-markets paper --strategy "python3 crossover.py" --guard http://127.0.0.1:7878 \
-  --paper-tick 0.05 --paper-band-pct 5 --paper-slippage-bps 3
+The price file `bars.jsonl` has one line for each price bar:
 
-# Live trading through the local Order Guard (requires active daily broker login and live key)
-geometer-markets run --strategy "python3 crossover.py" --guard http://127.0.0.1:7878
+```json
+{"seq":1,"ts":"2026-04-06T03:45:00Z","bar":{"instrument":"NSE:NIFTYBEES","interval":"5m","open":"250.00","high":"252.65","low":"249.50","close":"252.20","volume":"14534"}}
+```
+
+Then run the same file with simulated orders. The guard must be running, and `GEOMETER_GUARD_KEY` must be set, as in the [Quickstart](/markets/quickstart/):
+
+```bash
+geometer-markets paper --strategy "python3 crossover.py" --data ./bars.jsonl
 ```
 
 ## Make simulated orders behave more like real ones {#realistic-corepaperfill-simulation-flags}
 
-A real market rounds prices, limits how far they may move and fills a little off your price. Three settings copy this in simulated trading (`paper` and `guard --paper`):
+A real market rounds prices, limits how far they may move and fills a little off your price. Three settings of the guard copy this for simulated orders:
+
+```bash
+geometer-markets guard --paper-tick 0.05 --paper-band-pct 5 --paper-slippage-bps 3
+```
 
 - **`--paper-tick`:** rounds simulated fills to your instrument's smallest price step (for example `0.05`).
 - **`--paper-band-pct`:** checks prices against a band around the current price (for example `5` for a 5% band).
@@ -85,7 +97,7 @@ A real market rounds prices, limits how far they may move and fills a little off
 <details>
 <summary>In technical terms</summary>
 
-Both `geometer-markets paper` and `geometer-markets guard --paper` route orders through the deterministic `core/paperfill` simulator.
+In paper mode, the guard fills orders with the deterministic `core/paperfill` simulator.
 
 </details>
 
@@ -132,7 +144,7 @@ In Python (`geometer_markets.strategy`), the strategy gets a `view` of the marke
 
 ## How the engine talks to your script {#the-gm-strategy1-local-protocol}
 
-The program starts your script and the two exchange short text messages. If your script is late or sends nonsense during live trading, what you hold stays as it is. After **three faults in a row**, the stop switch for that strategy is turned on (`no_new_risk`). You need the details below only if you write a strategy in a language other than Python or Go.
+The program starts your script and the two exchange short text messages. If your script is late or sends nonsense, what you hold stays as it is. After **three faults in a row**, the stop switch for that strategy is turned on (`no_new_risk`). You need the details below only if you write a strategy in a language other than Python or Go.
 
 <details>
 <summary>In technical terms: the <code>gm-strategy/1</code> protocol</summary>
@@ -147,7 +159,7 @@ Message lifecycle:
 4. **`decide` then `targets` (or `error`)**: the engine sends the deterministic `view` snapshot. The strategy replies with signed target quantities or `"hold": true`.
 5. **`shutdown`**: clean termination notice at backtest completion or market close.
 
-**Fault handling in live mode:** live `decide` requests enforce a reply deadline (default `2 seconds`; no timeout in backtest). A late, malformed, out-of-universe, or `error` reply holds positions unchanged and increments the strategy's fault counter. **Three consecutive faults automatically trip that strategy's stop switch to `no_new_risk`.**
+**Fault handling:** outside a backtest, each `decide` request has a reply deadline (default `2 seconds`). A late, malformed, out-of-universe, or `error` reply holds positions unchanged and increments the strategy's fault counter. **Three consecutive faults automatically trip that strategy's stop switch to `no_new_risk`.**
 
 </details>
 
@@ -165,9 +177,9 @@ Run the same test on past prices twice and you get the same SHA-256 digest, a fi
 
 </details>
 
-## The four examples that come with it {#bundled-white-box-examples}
+## Four examples to read and run {#bundled-white-box-examples}
 
-Four open examples (Apache-2.0) come in both Python and Go. They use only general index instruments (`NSE:NIFTYBEES`, `NFO:NIFTY...`) and sample JSONL price data.
+Four open examples (Apache-2.0) are in the [public folder](/markets/install/#fee-tables) on GitHub, under `packs/markets/examples`, in both Python and Go. They use only general index instruments (`NSE:NIFTYBEES`, `NFO:NIFTY...`) and sample price data.
 
 1. **Moving-average crossover** (`01_ma_crossover.py`): a small `gm-strategy/1` strategy on `NSE:NIFTYBEES`.
 2. **Opening-range breakout** (`02_opening_range_breakout.py`): uses a fixed IST clock (the `09:15–09:30` range) and closes intraday positions before the cut-off.
@@ -176,18 +188,20 @@ Four open examples (Apache-2.0) come in both Python and Go. They use only genera
 
 ## Write your own loop instead {#calling-the-order-guard-directly-from-python}
 
-If you do not want to use the `Strategy` class, your script can talk to the guard itself with `geometer_markets.guard.GuardClient`:
+For live trading, and when you do not want to use the `Strategy` class, your script talks to the guard itself. It reads the prices from your broker and sends each order with `geometer_markets.guard.GuardClient`:
 
 ```python
+import os
 from geometer_markets.guard import GuardClient, RefusedError
 
 client = GuardClient(
     base_url="http://127.0.0.1:7878",
-    api_key="gm_paper_a1b2c3d4_your_local_key",
+    api_key=os.environ["GEOMETER_GUARD_KEY"],
 )
 
 try:
-    preview = client.preview_order(
+    order = client.place_order(
+        client_order_id="my-order-0001",
         account_id="default",
         strategy_id="example-bot",
         instrument="NSE:NIFTYBEES",
@@ -197,7 +211,7 @@ try:
         quantity="10",
         price="250.00",
     )
-    print(preview)
+    print(order["status"], order["order_id"])
 except RefusedError as err:
     print(err.code, err.limit, err.message, err.decision_id)
 ```

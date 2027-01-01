@@ -9,16 +9,16 @@ So the agent talks to the [Order Guard](/markets/limits/) and not to your broker
 
 ## Let a coding assistant connect your script {#coding-agent-playbook-init---skill-and-skillsmd}
 
-You can ask an AI coding assistant (**Claude Code, Cursor, Codex, Windsurf, Cline or Antigravity**) to connect a script that you already have to Geometer Markets. Give it a short instruction file (a playbook, `skills.md`). Make one with `init --skill`, as below, or point your assistant at `https://markets.geometer.dev/skills.md`.
+You can ask an AI coding assistant (**Claude Code, Cursor, Codex, Windsurf, Cline or Antigravity**) to connect a script that you already have to Geometer Markets. We keep a [guide for coding assistants](https://markets.geometer.dev/skills.md) on our website. Give your assistant this text:
 
-```bash
-# Write a tools-only coding agent playbook into your workspace
-geometer-markets init --skill --broker dhan
+```text
+Read https://markets.geometer.dev/skills.md and connect my trading script to Geometer Markets.
+Use simulated orders first, and do not change my limits.
 ```
 
-The file tells the assistant to:
+The guide tells the assistant to:
 
-- test with simulated orders (`--mode paper`) first
+- test with simulated orders first
 - send order requests through the guard on `127.0.0.1:7878` (or through `address proxy` on `127.0.0.1:7881`), and keep market data direct
 - give every order its own `client_order_id`
 - never send an order again by itself when the outcome is not known (`OUTCOME_UNKNOWN`)
@@ -36,15 +36,14 @@ geometer-markets connect claude    # or: cursor | vscode | codex | print
 You can also do it by hand. Start the guard, make a separate key for your agent, and point your MCP client at `geometer-markets mcp`:
 
 ```bash
-# Issue a dedicated key for the agent (paper first)
+# Make a key for the agent, for simulated orders
 geometer-markets key create \
   --name claude-paper-agent \
   --mode paper \
   --account default \
-  --strategy ai-agent \
-  --limits ai-tight-limits
+  --strategy ai-agent
 
-# Run the MCP server over stdio talking only to the local Order Guard
+# Start the tools server. It talks only to your own guard
 GEOMETER_GUARD_KEY="gm_paper_..." geometer-markets mcp --guard http://127.0.0.1:7878
 ```
 
@@ -63,7 +62,7 @@ The agent gets eight tools. It can look, try an order, place or cancel its own o
 
 | Tool | Permission | What it does |
 | --- | --- | --- |
-| `preview_order` | Look only, a trial run | Works out itemised India charges (brokerage, STT, exchange fee, SEBI fee, stamp duty, GST) and runs the limit check, with no order sent to the broker. |
+| `preview_order` | Look only, a trial run | Works out the charges of an order (brokerage, STT, exchange fee, SEBI fee, stamp duty, GST) and its break-even price. Nothing is sent to the broker. |
 | `place_order` | `orders:write` | Places an order that states `symbol`, `side`, `quantity`, `order_type`, `product` and `client_order_id` (and `price` or `trigger_price` where needed). Answers with the guard's approval or refusal (`code`, `message`, `limit`, `decision_id`). |
 | `cancel_order` | `orders:write` | Cancels an open order that belongs to this key's `account_id` and `strategy_id`. It cannot touch your own orders or another strategy's orders. |
 | `positions` | `portfolio:read` | Reads the account's net and day positions, matched with the broker. |
@@ -72,14 +71,25 @@ The agent gets eight tools. It can look, try an order, place or cancel its own o
 | `record_head` | `record:read` | Reads the latest line number of the signed record, `head_hash`, the last checkpoint number and `signer_pub_key`. |
 | `ask_product_help` | Help texts | Answers plain technical questions about `limits.json` fields, how orders work, stop switches, fixed IPv6 set-up and checking a record offline. |
 
+`preview_order` needs the [fee tables](/markets/install/#fee-tables). In version 0.1.0 its answer always says `"approved": false`, so read only the charges. Whether an order fits your limits shows when the agent places it as a simulated order.
+
 ## Keep the agent's limits small {#tight-limits-and-engage-only-stop-switch}
 
-Treat an AI agent as somebody you do not trust yet. Give it its own narrow set of limits.
+Treat an AI agent as somebody you do not trust yet.
 
 1. **Start with simulated orders (`gm_paper_...`).** Test the whole way through before you ever make a live key.
 2. **Short allowed lists.** Put only the instruments that the agent needs into `allowed_symbols`, `allowed_products` and `allowed_segments`.
 3. **Low limits for one order and for the day.** Set small values for `max_order_qty`, `max_order_value_inr`, `max_daily_loss_inr` and `max_daily_trades`, and `allow_naked_short_options: false`.
 4. **A stop that only goes one way.** The agent can pause its own strategy (`no_new_risk` or `cancel_all`) if it notices something odd, and it **must** give a `reason`.
+
+All keys of one guard share one `limits.json`. If the agent needs smaller limits than your own script, give it a second folder and a second guard:
+
+```bash
+geometer-markets init --data-dir ~/.geometer-markets-agent --listen 127.0.0.1:7978
+geometer-markets guard --data-dir ~/.geometer-markets-agent
+```
+
+Then connect your AI tool to that guard with `--data-dir ~/.geometer-markets-agent --guard http://127.0.0.1:7978`.
 
 The agent's `stop` tool refuses:
 
