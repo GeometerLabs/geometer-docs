@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { commandsIn, problemWith, split } from "../scripts/commands.mjs";
+import { commandsIn, commandsInHtml, problemWith, split } from "../scripts/commands.mjs";
 
 const DOCS = new URL("../src/content/docs/", import.meta.url).pathname;
 const kept = JSON.parse(readFileSync(new URL("./commands.json", import.meta.url), "utf8"));
@@ -26,6 +26,10 @@ test("a command is read as a shell reads it", () => {
   assert.deepEqual(
     commandsIn("Run `npx -y @geometer/cli@0.2.5 demo` or:\n\n```sh\nKEY=1 ./geo ci \\\n  --json\n```\n\n```json\ngeo nothing\n```\n").map(({ program, words, line }) => [program, words.join(" "), line]),
     [["geo", "demo", 1], ["geo", "ci --json", 4]],
+  );
+  assert.deepEqual(
+    commandsInHtml('<p>Run <code>geo demo</code></p><pre><code class="sh"><span>geometer</span> restore &lt;shop&gt; \\\n  --identity &quot;my key&quot;</code></pre>').map(({ program, words }) => [program, ...words]),
+    [["geo", "demo"], ["geometer", "restore", "<shop>", "--identity", "my key"]],
   );
 });
 

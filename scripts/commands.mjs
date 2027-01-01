@@ -1,7 +1,7 @@
 // The commands that our pages show, compared with what each program says in its own help.
 // A reader copies a command and runs it. So a command that the released program does not know must not reach a page.
 // scripts/pull-commands.mjs asks the released programs and keeps their answers in tests/commands.json. tests/commands.test.mjs reads every page
-// with the functions below and compares. Nothing here starts a program.
+// with the functions below and compares. The websites use the same reader and the same answers for their own pages. Nothing here starts a program.
 
 /** The programs whose commands we check. `optionsFirst`: written in Go, where an option after the first other word is not read. */
 export const PROGRAMS = {
@@ -100,6 +100,14 @@ export function commandsIn(markdown) {
     } else for (const [, code] of lines[i].matchAll(/(?<!`)`([^`]+)`(?!`)/g)) take(code, i + 1);
   }
   return found;
+}
+
+/** Every command of our programs on a built page. There each <code> holds what a reader can copy: one command, or several lines. */
+export function commandsInHtml(html) {
+  const marks = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#x27;": "'", "&#39;": "'", "&amp;": "&" };
+  return [...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)].flatMap(([, code]) =>
+    commandsIn(`\`\`\`sh\n${code.replace(/<[^>]+>/g, "").replace(/&(?:lt|gt|quot|amp|#x27|#39);/g, (mark) => marks[mark])}\n\`\`\``),
+  );
 }
 
 const optionName = (word) => word.replace(/^-{1,2}/, "").replace(/=.*$/s, "");

@@ -43,7 +43,13 @@ For **Claude Code**, run this in a terminal:
 claude mcp add --scope user geometer -- npx -y @geometer/cli mcp serve
 ```
 
-For **Cursor** or **VS Code**, add this under `mcpServers` in `~/.cursor/mcp.json` or your project `.mcp.json`:
+For **Codex**, run this:
+
+```sh
+codex mcp add geometer -- npx -y @geometer/cli mcp serve
+```
+
+Other editors read a settings file. Add this to `~/.cursor/mcp.json` for **Cursor**, or to `.mcp.json` in your project for **VS Code**:
 
 ```json
 {
@@ -118,7 +124,9 @@ Geometer needs Docker, a program that runs the closed-off test area. When Docker
 
 ## Where the setup lines come from {#source}
 
-The Claude Code line follows the current Claude Code documentation for adding a local server (`claude mcp add [options] <name> -- <command> [args...]`, with `--scope user` for all your projects, stored in `~/.claude.json`): https://code.claude.com/docs/en/mcp. The Cursor file follows the current Cursor documentation (`mcpServers` with `command` and `args`; `~/.cursor/mcp.json` for all projects, `.cursor/mcp.json` for one): https://cursor.com/docs/context/mcp. Both were read on 27 October 2026. Check those pages if a client changes its format.
+The line for Claude Code follows the [Claude Code documentation](https://code.claude.com/docs/en/mcp), and the file for Cursor follows the [Cursor documentation](https://cursor.com/docs/context/mcp). We read both on 27 October 2026. The line for Codex follows the [Codex documentation](https://developers.openai.com/codex/mcp), and the file for VS Code follows the [VS Code reference](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration). We read both on 2 January 2027.
+
+If your assistant changes its format, its own documentation is right.
 
 ## Next {#next}
 

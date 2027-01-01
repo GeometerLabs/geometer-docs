@@ -2,13 +2,14 @@
 // Asks our released programs about every command that the pages show, and keeps the answers in tests/commands.json.
 // Run it after a release, or when a page shows a command that is new. Give each program that changed:
 //   node scripts/pull-commands.mjs geometer-markets=/path/to/geometer-markets "geometer=node /path/to/bundle/geometer.ts"
+// The websites show commands too, and compare them with the same answers. PAGES=<folder of built pages> reads those as well.
 // It only ever asks for help, and it asks about a word only when the help of the command before it names that word. So it never starts anything else.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PROGRAMS, commandsIn } from "./commands.mjs";
+import { PROGRAMS, commandsIn, commandsInHtml } from "./commands.mjs";
 
 const DOCS = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 const KEPT = fileURLToPath(new URL("../tests/commands.json", import.meta.url));
@@ -86,6 +87,10 @@ function reader(name, command) {
 
 const pages = readdirSync(DOCS, { recursive: true }).filter((file) => /\.mdx?$/.test(file) && !/^(hi|ml|kn)\//.test(file));
 const used = pages.flatMap((page) => commandsIn(readFileSync(join(DOCS, page), "utf8")));
+if (process.env.PAGES) {
+  for (const file of readdirSync(process.env.PAGES, { recursive: true }).filter((name) => /\.(?:html|md|txt)$/.test(name)))
+    used.push(...(file.endsWith(".html") ? commandsInHtml : commandsIn)(readFileSync(join(process.env.PAGES, file), "utf8")));
+}
 /** Everything that we keep about one program, given as `name=command`. */
 async function pull(pair) {
   const at = pair.indexOf("=");
@@ -94,7 +99,9 @@ async function pull(pair) {
   if (!Object.hasOwn(PROGRAMS, name)) throw new Error(`${name} is not in the list of programs in scripts/commands.mjs`);
   const help = reader(name, command);
   const paths = { "": null };
-  for (const { words } of used.filter((command) => command.program === name)) {
+  // The commands on the pages, and the ones that we asked about before: a website may use them.
+  const asked = [...used.filter((command) => command.program === name).map(({ words }) => words), ...Object.keys(kept[name]?.paths ?? {}).map((path) => path.split(" "))];
+  for (const words of asked) {
     let path = "";
     for (const word of words) {
       if (!/^[a-z][a-z0-9-]*$/.test(word) || ![await help(path), await help("")].some((text) => names(text, name, path, word))) break;

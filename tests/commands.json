@@ -217,6 +217,7 @@
     "version": "0.1.0",
     "paths": {
       "": {"group":true,"options":[]},
+      "check": {"options":["dir=","engine=","max-qty="]},
       "connect": {"options":["config=","dir=","dry-run","name=","transport=","url="]},
       "dispute": {"options":["dir=","out="]},
       "feed": {"options":["dir=","format=","out="]},
