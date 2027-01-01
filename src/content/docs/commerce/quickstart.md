@@ -3,6 +3,10 @@ title: "Quickstart"
 description: "Start Commerce on your own computer, connect an AI assistant, and run the 15 built-in tests."
 ---
 
+:::caution[You cannot download Commerce now]
+This page is for version 0.1.0, which we withdrew on 2 January 2027. [The install page](/commerce/install/) says more.
+:::
+
 In a few minutes you have Commerce running on your own computer. You set your first rules in the browser, make a test sale and open its record. The test sale does not touch your real store or your stock. All of this is free and needs no licence.
 
 ## 1. Install and start

@@ -79,6 +79,8 @@ Each report carries three SHA-256 digests. A digest is a fingerprint of the cont
 
 `geo charter validate` prints the digest of the rules. `geo bench` writes all three into every report, so the same files always give the same three digests.
 
+On 2 January 2027 we gave the test set another name. The title and the notes changed in the rules and in the plan. So the digests above belong to the files of the run, and today those two files have other digests. The cases, the rules themselves, the models, the limits and the prices are the same. The [README of the folder](https://github.com/GeometerLabs/geometer-core/tree/main/qualification/benchmarks/security-alerts-v1#digests) has both lists.
+
 <details>
 <summary>In technical terms</summary>
 
@@ -105,7 +107,7 @@ Each model got the rules, the name of the case (such as `appsec-01-sqli-clean`),
 
 ## Repeat the run {#reproduce}
 
-The rules, the cases, the plan and the program with fixed rules are open source. They are in the folder [`qualification/benchmarks`](https://github.com/GeometerLabs/geometer-core/tree/main/qualification/benchmarks) of geometer-core. Open the folder of the run with security alerts, and use these commands there.
+The rules, the cases, the plan and the program with fixed rules are open source. They are in the folder [`qualification/benchmarks/security-alerts-v1`](https://github.com/GeometerLabs/geometer-core/tree/main/qualification/benchmarks/security-alerts-v1) of geometer-core. Use these commands there.
 
 First see what the run would ask and what it would cost. This asks no model.
 

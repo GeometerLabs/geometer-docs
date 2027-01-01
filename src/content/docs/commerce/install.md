@@ -3,6 +3,10 @@ title: "Install Geometer Commerce"
 description: "One command on macOS or Linux, or a download. Check it, update it or remove it."
 ---
 
+:::caution[You cannot download Commerce now]
+We withdrew version 0.1.0 on 2 January 2027. If you have it, do not use it with a real store. The commands on this page download version 0.1.0, so they do not work now. To hear about the next version, write to hello@geometer.dev.
+:::
+
 Geometer Commerce is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-commerce` command. It works on macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows (x86_64).
 
 Release 0.1.0 is the first production release. The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
