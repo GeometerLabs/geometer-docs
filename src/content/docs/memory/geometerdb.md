@@ -26,7 +26,7 @@ There are ready-made packages, or you can build it from the source code.
 <details>
 <summary>Changes to the npm package in `v0.2.0`</summary>
 
-In `v0.2.0`, the TypeScript/Node.js SDK moved from legacy unscoped `geometerdb` (`0.1.x`) to the scoped **`@geometer/memory`** package (keeping all exported symbols `GeometerDB`, `GeometerDBError`, `ToolAborted`, `ToolUncertain`, the `geometerdb` CLI shim, and `GEOMETERDB_BIN` backwards-compatible). Prebuilt binaries and Python wheels remain available on [PyPI](https://pypi.org/project/geometerdb/), [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases), and GitHub Container Registry (GHCR).
+In `v0.2.0`, the TypeScript/Node.js SDK moved from legacy unscoped `geometerdb` (`0.1.x`) to the scoped **`@geometer/memory`** package (keeping all exported symbols `GeometerDB`, `GeometerDBError`, `ToolAborted`, `ToolUncertain`, the `geometerdb` CLI shim, and `GEOMETERDB_BIN` backwards-compatible). Prebuilt binaries and Python wheels remain available on [PyPI](https://pypi.org/project/geometerdb/), [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases), and GitHub Container Registry (GHCR).
 
 </details>
 
@@ -52,7 +52,7 @@ geometerdb serve --demo
 
 - **npm (`@geometer/memory` `0.2.0`):** ESM client with no dependencies, with `.d.mts` TypeScript declarations, `geometer-memory` and backwards-compatible `geometerdb` CLI shims, replacing legacy unscoped `geometerdb`.
 - **PyPI (`geometerdb`):** Prebuilt platform wheels for macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) published via OIDC Trusted Publishing.
-- **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` and `geometerdb.rb` on [GitHub Releases](https://github.com/GeometerLabs/geometer-memory/releases).
+- **Standalone binaries:** macOS (Apple Silicon and Intel) and Linux (x64 and ARM64) archives with `SHA256SUMS.txt` on [GitHub Releases](https://github.com/GeometerLabs/geometerdb/releases).
 
 </details>
 
@@ -155,7 +155,7 @@ You can add your own limits and policies from the command line or from a file. I
 ```sh
 geometerdb put customer_418 billing.cap 5000 --branch billing
 geometerdb allow support_bot --branch billing
-geometerdb ask --agent support_bot "credit cap"
+geometerdb ask --as support_bot "credit cap"
 geometerdb status
 ```
 
@@ -267,6 +267,6 @@ GeometerDB `v0.1.0` is published under the **Apache-2.0** license at [GeometerLa
 - [GeometerDB Product Overview (memory.geometer.dev/db)](https://memory.geometer.dev/db): plain-language overview, comparison cards, and open-core boundary.
 - [GeometerDB on GitHub](https://github.com/GeometerLabs/geometer-memory): Apache-2.0 source code (`v0.1.0`), prebuilt release artifacts, CLI, Studio, MCP server, Python/TypeScript/Rust clients, and benchmark harness.
 - [PyPI (`geometerdb`)](https://pypi.org/project/geometerdb/) and [npm (`@geometer/memory`)](https://www.npmjs.com/package/@geometer/memory): the ready-made Python package (`v0.1.0`) and the one for Node.js and TypeScript (`v0.2.0`).
-- [Check the rule again before acting](/memory/action-checks/): HTTP API, MCP tools, `ActionReceipt` verification, and task-scoped proposed writes.
+- [Check the rule again before acting](/memory/action-checks/): the same check step by step, with its signed record.
 - [Geometer Memory](/memory/): how the enterprise product layers SSO, Remote OAuth MCP, connectors, setup wizard, Visualiser, and privacy modes on top of GeometerDB.
 - [Check a signed record](/memory/verify/): standalone Apache-2.0 verification CLI and WebAssembly library.

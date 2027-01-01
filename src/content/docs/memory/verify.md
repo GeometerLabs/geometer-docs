@@ -118,9 +118,9 @@ Each receipt in a tenant's audit stream links to the previous receipt via `prev_
 
 ## Check inside a browser {#webassembly-offline-verification}
 
-The same check also runs in a web page, as WebAssembly. An audit screen can use it without sending the file anywhere else.
+The same check also runs in a web page, as WebAssembly. An audit screen can use it without sending the file anywhere else. There is no ready package for this. A developer builds it from the [public source code](https://github.com/GeometerLabs/geometer-memory/tree/main/crates/memory-verify), with the Cargo feature `wasm`.
 
-For browser audit consoles and edge runtimes, `memory-verify` compiles to WebAssembly via `wasm-bindgen`. It has four pure functions that return a `VerificationResult` as JSON:
+Each of its functions returns a `VerificationResult` as JSON:
 
 - `verify_receipt_wasm(json, expected_pubkey_hex?)`: auto-detects and verifies any attestation or receipt chain.
 - `verify_chain_wasm(json, expected_pubkey_hex?)`: verifies a JSON array of chained receipts.
@@ -128,7 +128,7 @@ For browser audit consoles and edge runtimes, `memory-verify` compiles to WebAss
 - `verify_erasure_wasm(json, expected_pubkey_hex?)`: verifies an `ErasureReceipt` including 4-path zero-recall probes.
 
 ```ts
-import init, { verify_receipt_wasm } from "memory-verify-wasm";
+import init, { verify_receipt_wasm } from "./memory_verify.js"; // the file that you built
 
 await init();
 const report = JSON.parse(

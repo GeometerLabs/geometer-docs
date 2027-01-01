@@ -3,254 +3,201 @@ title: "Check the rule again before acting"
 description: "A price, a limit or an approval can change while AI is still working. Memory checks it once more at the last moment."
 ---
 
-An AI reads a rule, works for a minute and then acts. In that minute the rule can change. Take a support credit of ₹5,000. Your finance team may lower the limit, another ticket may use up what was left, or a manager may take the approval back.
+An AI reads a rule, works for a minute and then acts. In that minute the rule can change. Take a support credit of $2,500. Your finance team may lower the limit, another ticket may use up what was left, or a manager may take the approval back.
 
-Memory checks the rule, the limit and the approval once more at the last moment. If one of them changed, Memory refuses the action and writes down why. Some tools cannot wait for such a check, and [this page says what happens with them](#legacy-tools-without-conditional-writes).
+Memory checks the rule, the limit and the approval once more at the last moment. If one of them changed, the action stops, and a signed record says why. Some tools cannot wait for such a check, and [this page says what happens with them](#legacy-tools-without-conditional-writes).
 
-<details>
-<summary>In technical terms</summary>
+The check is part of [GeometerDB](/memory/geometerdb/), the open-source database under Memory. [Install it](/memory/geometerdb/#install-locally) to follow the steps below on your own computer. In your own program, [one line](#in-your-own-program) does all of them.
 
-**Pre-Action Checks** and **Proposed Changes** work on top of the [Who may read and write](/memory/write-guard/) and [GeometerDB](/memory/geometerdb/).
+## Make a small example {#example}
 
-- **Before acting**, `prepare_action` persists a durable `prepared_action_id` binding principal, delegation, target entities, canonical `args_digest`, ACL revision, full canonical preparation intent (`PrepareIntentFingerprint`), dual-scope required evidence preconditions (`ValidityScope`), and a signed `ContextReceipt`. Idempotent prepare retries return the exact original bundle even after a policy update, changed intent on the same key returns `409 Conflict`, and missing or unauthorized required evidence fails closed.
-- **At commit and reconciliation time**, `commit_action_atomic` runs inside a single database transaction so that a retry, or two commits at the same moment, count once, separates server `received_at_ms` from trusted connector `executed_at_ms` (`ClockSource`), distinguishes historical `CaseTime` facts from `ExecutionTime` approvals, and records `awaiting_reconciliation` whenever an external system timed out or committed after a local check expired or went stale — instead of falsely claiming the action was blocked. Later, `reconcile_action` (`POST /v1/actions/reconcile` / `geometerdb reconcile-action`) settles an `awaiting_reconciliation` action atomically with a signed resolution receipt (`supersedes_receipt_id`) while preserving both events in `explain_action`.
-- **When writing back**, the agent does not overwrite official `world` records. It attaches cited proposals to an open task, and `merge_task_atomic` re-validates live permissions and snapshots in a single transaction with deterministic proposal fact IDs — sending any `world` change or conflict to the human review inbox.
+These commands make a file with one rule and one customer. The rule says that a credit may be at most 5000. The agent `support_bot` may see this customer only.
 
-</details>
-
-## The words on screen and what they mean {#plain-english-terms-and-api-mapping}
-
-The Console has a Simple mode with everyday labels:
-
-- **Pre-Action Check** checks the rule before anything happens.
-- **Action Commit & Receipt** looks again, and records what happened.
-- **Reconciliation Resolution** closes a case that was left open.
-- **Action Timeline** shows the whole story of one action later.
-- The three **Stopped** labels say why the tool did not act: a fact changed, permission was taken away, or the time ran out.
-- **Completed (target app could not double-check rules)** means that the checks passed, but the other program could not check again as it wrote.
-- **Needs manual reconciliation** means that the other system may already have acted, and a person has to sort it out.
-- **Pending Agent Proposals** are changes that an agent suggests and a person has not yet approved.
-
-<details>
-<summary>Each label and its name in the program</summary>
-
-In the embedded Console's Simple mode, non-technical teams see everyday labels mapped directly to the underlying engine operations and outcomes:
-
-| Simple mode label | Engine operation or status | What it means |
-| --- | --- | --- |
-| **Pre-Action Check** | `prepare_action`, `POST /v1/actions/prepare`, MCP `geometer_prepare_action`, CLI `geometerdb check-action` | Persists a durable `prepared_action_id` binding principal, delegation, targets, canonical `args_digest`, `PrepareIntentFingerprint`, dual-scope required evidence (`ValidityScope`), and a signed `ContextReceipt`. Returns exact original bundle on idempotent retry, `409 Conflict` on changed intent, and fails closed if required evidence is missing or unauthorized. |
-| **Action Commit & Receipt** | `commit_action`, `POST /v1/actions/commit`, MCP `geometer_commit_action`, CLI `geometerdb commit-action` | Re-checks TTL, ACL revision, `args_digest`, `ValidityScope` preconditions, distinct `received_at_ms` / `executed_at_ms` (`ClockSource`), and downstream outcome inside a single atomic transaction, then signs an idempotent `ActionReceipt`. |
-| **Reconciliation Resolution** | `reconcile_action`, `POST /v1/actions/reconcile`, CLI `geometerdb reconcile-action` | Atomically settles an `awaiting_reconciliation` action with a signed resolution receipt (`supersedes_receipt_id`) while preserving both the initial and resolution receipts in the audit chain. |
-| **Action Timeline** | `GET /v1/actions/{receipt_id}/explain`, CLI `geometerdb explain-action` | Reconstructs what rule applied, what balance was seen, who approved it, whether anything changed mid-flight, and all linked receipts (including initial and resolution receipts when reconciled). |
-| **Stopped — policy or balance changed** | `aborted_stale_precondition` | The external tool did not commit because one or more required facts expired, changed, or failed downstream CAS/ETag checks between prepare and commit. |
-| **Stopped — approval was revoked** | `aborted_revoked_acl` | The external tool did not commit because tenant ACL or delegated user authorization changed between prepare and commit. |
-| **Stopped — authorization window expired** | `aborted_expired` | The external tool did not commit because the short-lived `valid_until_ms` authorization deadline elapsed before commit. |
-| **Completed (target app could not double-check rules)** | `committed_unconditional_warning` | Engine checks passed, but the downstream tool lacked enforced CAS/ETag support (`advisory_only` or `unknown`). |
-| **Needs manual reconciliation** | `awaiting_reconciliation` | The external system already committed (or timed out ambiguously) after a local precondition expired, ACL changed, or `args_digest` mismatched. Recorded honestly instead of falsely reporting the action as blocked. |
-| **Pending Agent Proposals** | `POST /v1/tasks`, `propose`, `merge`, CLI `geometerdb task` | Source-cited candidate updates held outside `world` truth until atomically re-validated and approved by a person. |
-
-</details>
+```bash
+geometerdb put policy_credit max_credit 5000 --branch billing --db credit.db
+geometerdb put customer_418 remaining_credit 5000 \
+  --customer customer_418 --branch billing --db credit.db
+geometerdb allow support_bot --branch billing --for customer_418 --db credit.db
+```
 
 ## The two steps: check, then record {#bound-prepared-actions--commit-time-safety}
 
 Your program asks Memory before it calls the tool that acts. After the tool ran, or did not, your program tells Memory what happened.
 
-### 1. Check before the tool runs (`prepare_action` / `POST /v1/actions/prepare`) {#1-prepare-and-bind-the-action-prepare_action--post-v1actionsprepare}
+### 1. Check before the tool runs {#1-prepare-and-bind-the-action-prepare_action--post-v1actionsprepare}
 
-Say what you want to do, for whom, and which facts it depends on, such as the credit limit. If one of those facts is missing or the caller may not see it, Memory refuses here. The check is valid for a short time only.
+Say what you want to do, for whom, and which facts it depends on, such as the credit limit. If one of those facts is missing or the agent may not see it, Memory refuses here. The check is valid for one minute, unless you give another time with `--ttl-ms`.
 
-Call `prepare_action` (or `POST /v1/actions/prepare`, MCP `geometer_prepare_action`, or `geometerdb check-action`) before a tool that does something that matters. Pass the customer’s or employee’s token in `X-Geometer-Act-As`, so that only what both the agent and that person may see is used:
+```bash
+geometerdb check-action --db credit.db \
+  --agent support_bot --for customer_418 --branch billing \
+  --action billing.issue_credit --target customer_418 \
+  --ask "May I give a credit of 2500?" \
+  --require policy_credit:max_credit \
+  --require customer_418:remaining_credit \
+  --args-json '{"amount":2500}' \
+  --enforcement enforced_cas
+```
 
-```http
-POST /v1/actions/prepare HTTP/1.1
-Authorization: Bearer gm_mem_agent_demo_key
-X-Geometer-Act-As: user_token_cust_418
-Content-Type: application/json
+The answer starts with an ID. You need it in step 3:
 
-{
-  "action_kind": "billing.issue_credit",
-  "target_entity_ids": ["customer_418", "policy_india_credit_v1"],
-  "branch_id": "india_retail",
-  "query": "Can I issue a 5000 INR credit?",
-  "ttl_ms": 60000,
-  "source_enforcement_mode": "enforced_cas",
-  "required_evidence": [
-    {
-      "entity_id": "policy_india_credit_v1",
-      "predicate": "policy.max_credit_inr",
-      "validity_scope": "case_time"
-    },
-    {
-      "entity_id": "customer_418",
-      "predicate": "billing.remaining_credit_inr",
-      "validity_scope": "execution_time"
-    }
-  ],
-  "args_json": { "amount_inr": 5000 }
-}
+```text
+Prepared Action ID: prep_107b2b866c8141b795aeca890173801c
 ```
 
 <details>
 <summary>In technical terms</summary>
 
-The persisted prepared bundle binds and returns:
+The prepared action holds:
 
-- **`prepared_action_id`**: durable database handle (`prep_...`) referenced at commit time so callers do not pass mutable precondition blobs back and forth.
-- **`context_receipt`**: a signed `ContextReceipt` covering the exact authorized facts returned for that principal, branch, and customer.
-- **`args_digest`**: canonical RFC 8785 JCS SHA-256 digest of `args_json`, verified at commit time so parameters cannot drift between prepare and execute.
-- **`acl_revision_prepared`**: the tenant ACL and delegation revision active at prepare time.
-- **`valid_until_ms`**: short-lived authorization deadline (`prepared_at_ms + ttl_ms`).
-- **`preconditions[]`**: explicit `ActionPrecondition` entries (`fact_id`, `fact_digest`, `entity_id`, `predicate`, `expected_valid_from`, `expected_valid_to`, `expected_recorded_at`, `validity_scope`, and optional `external_version_token` / ETag).
+- **`prepared_action_id`**: the handle that you give back at commit time.
+- **`context_receipt`**: a signed `ContextReceipt` with the exact facts returned for that agent, branch and customer.
+- **`args_digest`**: the SHA-256 digest of the canonical JSON (RFC 8785) of `args`. The same arguments have to come back at commit time.
+- **`acl_revision_prepared`**: the revision of the access rights at this moment.
+- **`valid_until_ms`**: the end of the check, `prepared_at_ms + ttl_ms`.
+- **`preconditions[]`**: one entry for each fact that the action depends on, with its `fact_digest` and its `validity_scope`.
 
-**Fail-closed required evidence & dual-scope deduplication:** Every entry in `required_evidence` must resolve to an authorized fact meeting any optional `min_authority` threshold. If a required policy, cap, or approval is missing, expired, or outside the caller's `agent ∩ user` scope, `prepare_action` refuses preparation rather than issuing an incomplete bundle. Evidence is deduplicated by `(entity_id, predicate, validity_scope, fact_id)` so the same policy fact can be pinned at both `case_time` and `execution_time` without colliding.
+Add `:case` to a `--require` entry, for example `policy_credit:max_credit:case`, to check the version that applied on the day of the case. Without it, the fact has to be still active at the moment of the action (`execution_time`).
 
-**Canonical intent fingerprinting (`PrepareIntentFingerprint`):** When `idempotency_key` is supplied, GeometerDB fingerprints the full canonical preparation intent (action kind, targets, canonical args, required evidence, enforcement mode, branch/subject scope, and query). Retrying with the same key and matching intent returns the exact original `authorized_facts`, `preconditions`, and signed `ContextReceipt` even if a policy changed in the meantime; reusing the same key with changed intent fails with `409 Conflict`.
-
-**`ValidityScope` (`case_time` vs. `execution_time`):**
-
-- `case_time` checks that a historical fact (for example, the policy in force when an order or dispute occurred) has not been retracted or superseded for that historical timestamp.
-- `execution_time` (default) checks that a live balance, limit, or approval is still active and within its `valid_to` window at `committed_at_ms` (or trusted connector `executed_at_ms`), catching natural expiry before the tool executes.
+With `--idempotency-key`, a retry of the same request returns the same prepared action, also when a policy changed in the meantime. The same key with a changed request fails with a conflict.
 
 </details>
 
 ### 2. Let the tool act only if nothing changed {#2-run-the-downstream-tool-conditionally}
 
-Some billing systems can refuse a write when the data changed in the meantime. If yours can, give it what the check returned. If it cannot, say so.
+Some billing systems can refuse a write when the data changed in the meantime. If yours can, give it what the check returned, and say `--enforcement enforced_cas` in step 1. If it cannot, leave that option out. The record then says so.
 
 <details>
 <summary>In technical terms</summary>
 
-When your billing service, ERP or ledger supports conditional writes (`enforced_cas`, such as SQL `WHERE version = ?`, HTTP `If-Match` ETags or optimistic concurrency tokens), pass the returned preconditions into that write transaction.
-
-If the other system does not support conditional writes, set `source_enforcement_mode` to `advisory_only` or `unknown` (see [Older tools](#legacy-tools-without-conditional-writes)).
+Conditional writes are, for example, SQL `WHERE version = ?`, HTTP `If-Match` with ETags, or optimistic concurrency tokens. Pass the returned preconditions into that write transaction. For a tool that cannot do this, the value is `advisory_only` (the default) or `unknown`. See [Older tools](#legacy-tools-without-conditional-writes).
 
 </details>
 
-### 3. Write down what happened (`commit_action` / `POST /v1/actions/commit`) {#3-record-the-commit-atomically-by-prepared_action_id-commit_action--post-v1actionscommit}
+### 3. Write down what happened {#3-record-the-commit-atomically-by-prepared_action_id-commit_action--post-v1actionscommit}
 
-Right after the tool ran or stopped, report the result honestly. Memory checks the rule, the limit and the approval again and signs a record. Sending the same report twice gives the same record, not a second one.
-
-Send the id from step 1 and the result: `confirmed_committed`, `confirmed_aborted`, or `awaiting_reconciliation` when nobody knows yet.
-
-```http
-POST /v1/actions/commit HTTP/1.1
-Authorization: Bearer gm_mem_agent_demo_key
-X-Geometer-Act-As: user_token_cust_418
-Content-Type: application/json
-
-{
-  "prepared_action_id": "prep_0194...",
-  "external_outcome": {
-    "status": "confirmed_committed",
-    "commit_ref": "ledger_tx_1001"
-  },
-  "args_digest": "e3b0c442..."
-}
-```
-
-Or on the command line, after you [installed GeometerDB](/memory/geometerdb/#install-locally):
+Suppose that finance lowers the limit to 2000 just now:
 
 ```bash
-geometerdb commit-action \
-  --db ./demo.sqlite \
-  --id <PREPARED_ACTION_ID> \
-  --outcome committed \
-  --ref ledger_tx_1001 \
-  --args-json '{"amount_inr":5000}' \
+geometerdb put policy_credit max_credit 2000 --branch billing --db credit.db
+```
+
+The billing tool sees the change and does not pay. Report that it stopped:
+
+```bash
+geometerdb commit-action --db credit.db \
+  --id <prepared action id> \
+  --outcome aborted --reason "the limit changed" \
   --out ./action_receipt.json
 ```
 
+Memory checks the rule, the limit and the approval again, and signs a record with the reason:
+
+```text
+Outcome:  aborted_stale_precondition
+Verdict:  ABORTED (STALE PRECONDITION): Action 'billing.issue_credit' was blocked because
+          state changed between read and commit
+```
+
+When the tool did pay, report `--outcome committed --ref <number in the other system>` in the same way. If you send the same report twice, you get the same record, and not a second one.
+
 <details>
-<summary>How the result is decided</summary>
+<summary>In technical terms</summary>
 
-`commit_action_atomic` runs inside a single database transaction so concurrent callers cannot double-commit and retries with the same `prepared_action_id` idempotently return the exact same signed `ActionReceipt`.
+The commit runs inside one database transaction, so two reports at the same moment count once. It checks, in this order: an earlier result for the same ID, the end time, the access rights, the arguments, and every precondition.
 
-**Distinct execution vs. receipt clocks (`ClockSource`):** GeometerDB records server `received_at_ms` distinctly from trusted connector `executed_at_ms` alongside `ClockSource` (`server_clock` vs. `trusted_connector`). For delayed webhooks or connector reports, pass `--connector-id <id> --executed-at <unix_ms>` (or `executed_at_ms` + `clock_source: "trusted_connector"` via HTTP/Rust) so the engine separates when the downstream action executed from when the report reached GeometerDB.
-
-Evaluation proceeds deterministically:
-
-1. **Idempotent replay check:** If `prepared_action_id` was already finalized, return the persisted `ActionReceipt` unchanged.
-2. **Local validation checks:** Verify TTL (`valid_until_ms`), `acl_revision_committed == acl_revision_prepared`, matching `args_digest` (when bound), and every `ActionPrecondition` under its `ValidityScope` (`case_time` vs. `execution_time`, including natural `valid_to` expiry).
-3. **Honest external-outcome reconciliation:**
-   - If the external system reported `awaiting_reconciliation` (timeout or ambiguous result), record **`awaiting_reconciliation`**.
-   - If the external system reported `confirmed_committed` **after** any local check failed (expired TTL, revoked ACL, expired/stale precondition, or `args_digest` mismatch), record **`awaiting_reconciliation`** rather than falsely reporting the action as aborted or blocked.
-   - If the external system reported `confirmed_aborted`, record **`aborted_expired`**, **`aborted_revoked_acl`**, or **`aborted_stale_precondition`** according to the failing check.
-4. **Clean commit outcomes:** When all local checks pass and `external_outcome` is `confirmed_committed`, record **`committed`** for `enforced_cas`, or **`committed_unconditional_warning`** for `advisory_only` / `unknown`.
+The record keeps two times apart: when the report arrived (`received_at_ms`) and when the other system acted (`executed_at_ms`). For a delayed report, add `--connector-id <id> --executed-at <unix milliseconds>`.
 
 </details>
 
-### 3b. Close a case that is still open (`reconcile_action` / `POST /v1/actions/reconcile`) {#3b-settle-awaiting_reconciliation-atomically-reconcile_action--post-v1actionsreconcile}
+### 3b. Close a case that is still open {#3b-settle-awaiting_reconciliation-atomically-reconcile_action--post-v1actionsreconcile}
 
-Sometimes nobody knows yet whether the payment went through. When a webhook, your ledger or a person confirms it, record the answer. The first record stays as it was.
-
-```http
-POST /v1/actions/reconcile HTTP/1.1
-Authorization: Bearer gm_mem_curator_demo_key
-Content-Type: application/json
-
-{
-  "prepared_action_id": "prep_0194...",
-  "external_outcome": {
-    "status": "confirmed_committed",
-    "commit_ref": "ledger_tx_1001"
-  },
-  "connector_id": "billing_ledger_webhook",
-  "executed_at_ms": 1700000011200,
-  "clock_source": "trusted_connector"
-}
-```
-
-Or on the command line:
+Sometimes the other system does not answer, and nobody knows whether it acted. Report that with `--outcome reconciling`. The case stays open, as `awaiting_reconciliation`. Look into the other system before you try again, and then close the case:
 
 ```bash
-geometerdb reconcile-action \
-  --db ./demo.sqlite \
-  --id <PREPARED_ACTION_ID> \
-  --outcome committed \
-  --ref ledger_tx_1001 \
-  --connector-id billing_ledger_webhook \
-  --executed-at 1700000011200 \
-  --out ./reconciled_receipt.json
+geometerdb reconcile-action --db credit.db \
+  --id <prepared action id> \
+  --outcome committed --ref ledger_tx_1001 \
+  --out ./settled_receipt.json
 ```
+
+If nothing happened there, use `--outcome aborted`.
 
 <details>
 <summary>In technical terms</summary>
 
-`reconcile_action` makes a new signed `ActionReceipt`. Its `supersedes_receipt_id` names the first record, which had the result `awaiting_reconciliation`. Both records stay in the chain, and `explain_action` shows them together.
+This makes a new signed `ActionReceipt`. Its `supersedes_receipt_id` names the first record. Both records stay in the chain, and `explain-action` shows them together.
 
 </details>
 
-### 4. Look back at a disputed action (`GET /v1/actions/{receipt_id}/explain`) {#4-reconstruct-any-disputed-action-get-v1actionsreceipt_idexplain}
+### 4. Look back at a disputed action {#4-reconstruct-any-disputed-action-get-v1actionsreceipt_idexplain}
 
-A week later a customer or an auditor disputes the ₹5,000 credit. One request shows which rule applied, what balance was seen and what happened.
+A week later, a customer or an auditor asks about the credit. One command shows which rule applied, what balance the agent saw and what happened:
 
-The request:
-
-```http
-GET /v1/actions/act_0194.../explain HTTP/1.1
-Authorization: Bearer gm_mem_curator_demo_key
+```bash
+geometerdb explain-action --db credit.db <action receipt id>
 ```
 
-<details>
-<summary>What the answer holds</summary>
+## What each result means {#plain-english-terms-and-api-mapping}
 
-The signed `ActionReceipt`, the `ContextReceipt` that belongs to it, and the rule and the balance that were valid at step 1. The rights at both moments (`acl_revision_prepared` and `acl_revision_committed`). The time on the server (`received_at_ms`) and the time in the other system (`executed_at_ms`, with its `clock_source`). The result, with any `abort_reason` or `external_commit_ref`. When an open case was closed later, both records.
+| Result | What it means |
+| --- | --- |
+| `committed` | The tool acted, and nothing had changed. |
+| `aborted_stale_precondition` | The tool did not act, because a fact changed or ran out. |
+| `aborted_revoked_acl` | The tool did not act, because somebody took the permission away. |
+| `aborted_expired` | The tool did not act, because the time of the check ran out. |
+| `committed_unconditional_warning` | The tool acted after a passed check, but it could not check again as it wrote. |
+| `awaiting_reconciliation` | The other system may have acted, or it acted after a change. A person has to look. |
 
-</details>
+## In your own program {#in-your-own-program}
 
-## The same two steps for an AI assistant (`geometer_prepare_action` and `geometer_commit_action`) {#mcp-tools-geometer_prepare_action-and-geometer_commit_action}
+In Python and TypeScript, you put the check in front of the function that acts. The library does the check, looks again just before the call, runs your function and writes the record. See [Put a check in front of a tool](/memory/geometerdb/#guard-a-tool).
 
-An AI assistant connected through MCP can do the check and the report itself. It gets no more rights than its key and user have.
+In any other language, use the web addresses of `geometerdb serve`:
+
+```bash
+curl http://127.0.0.1:7432/v1/actions/check \
+  -H "Authorization: Bearer $GEOMETERDB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent": "support_bot",
+    "customer": "customer_418",
+    "branch": "billing",
+    "action": "billing.issue_credit",
+    "targets": ["customer_418"],
+    "ask": "May I give a credit of 2500?",
+    "args": { "amount": 2500 },
+    "rules": [
+      { "arg": "amount", "op": "lte", "entity": "policy_credit", "predicate": "max_credit" },
+      { "arg": "amount", "op": "lte", "entity": "customer_418", "predicate": "remaining_credit" }
+    ]
+  }'
+```
+
+With `rules`, GeometerDB also compares the numbers. An amount over a limit is refused with `RULE_DENIED`, and your tool never runs.
+
+| Address | What you send | When |
+| --- | --- | --- |
+| `POST /v1/actions/check` | the request above | before the action |
+| `POST /v1/actions/recheck` | `id` and `args` | just before your tool acts |
+| `POST /v1/actions/commit` | `id`, `outcome`, `ref` and `args` | after the action |
+| `POST /v1/actions/reconcile` | `id`, `outcome` and `ref` | when an open case is clear |
+| `GET /v1/actions/{receipt_id}` | nothing | to look back |
+
+## The same check for an AI assistant {#mcp-tools-geometer_prepare_action-and-geometer_commit_action}
+
+An AI assistant connected through MCP can ask for the check itself. It gets no more rights than you gave it:
+
+```bash
+geometerdb mcp --db credit.db --agent support_bot
+```
+
+The assistant can search, ask for a check and suggest a change. It cannot change an official fact or give itself more access.
 
 <details>
 <summary>In technical terms</summary>
 
-Agents connected over local stdio (`geometer-memory mcp`) or Remote OAuth MCP (`/mcp`) use the same two-step flow through scoped MCP tools:
-
-- **`geometer_prepare_action`**: runs the Pre-Action Check under the caller's `agent ∩ user` scope, persisting `prepared_action_id` and returning authorized facts, preconditions, `valid_until_ms`, and the signed `ContextReceipt`.
-- **`geometer_commit_action`**: records whether the downstream tool committed, aborted, or timed out, evaluates TTL, ACL revision, `args_digest`, and `ValidityScope` preconditions atomically, and returns the signed `ActionReceipt`.
-
-Every MCP call carries the active OAuth or API-key principal identity; users outside an allowed group are refused before any facts or preconditions are returned.
+The server runs over stdio and binds every call to the identity in `--agent`. The profile `--admin` adds tools that write official facts, grant access and erase data. Keep it for people and programs that you trust.
 
 </details>
 
@@ -261,48 +208,32 @@ Many billing and ticket tools cannot refuse a write when the data changed. Memor
 <details>
 <summary>In technical terms</summary>
 
-Many real-world billing APIs, ticketing tools, and SaaS connectors do not accept atomic compare-and-swap (CAS) predicates, `If-Match` ETags, or version tokens.
-
-Geometer Memory and GeometerDB never pretend an unconditional tool call had atomic CAS enforcement:
-
-- If `source_enforcement_mode` is `advisory_only` or `unknown`, the engine records `outcome = "committed_unconditional_warning"` even when all internal precondition checks passed.
-- The offline verifier rejects any `ActionReceipt` that claims `outcome = "committed"` with a `source_enforcement_mode` other than `enforced_cas` (`counterexample`), and likewise rejects `committed_unconditional_warning` paired with `enforced_cas`.
-- Every verification report on a non-CAS action emits an explicit untested-boundary note stating that concurrent external modification between prepare and commit cannot be ruled out by the receipt alone.
+- If the enforcement is `advisory_only` or `unknown`, the result is `committed_unconditional_warning`, also when all checks passed.
+- The offline verifier refuses a record that says `committed` with an enforcement other than `enforced_cas`, and the other way round.
+- The report of the verifier names what it cannot rule out: a change in the other system between the check and the write.
 
 </details>
 
 ## Check the record, and what it cannot show {#offline-actionreceipt-verification-and-honest-boundaries}
 
-The record of an action is called an `ActionReceipt`. You can check it on your own computer, without a network.
-
-<details>
-<summary>In technical terms</summary>
-
-An `ActionReceipt` (`kind = "action_receipt"`, schema `geometer-memory-attest/1`) is canonicalized with RFC 8785 JCS and signed with `Ed25519` using the same domain-separated envelope as `ContextReceipt` (see [Check a signed record](/memory/verify/)).
-
-</details>
-
-Verify an `ActionReceipt` offline, optionally cross-checking it against its paired `ContextReceipt`:
+The record of an action is called an `ActionReceipt`. You can check it on your own computer, without a network:
 
 ```bash
-# Using the Geometer Memory verifier
-memory-verify auto --pubkey "$GEOMETER_MEMORY_PUBKEY" --json ./action_receipt.json
-
-# Using the GeometerDB CLI (standalone or paired with a ContextReceipt)
 geometerdb verify ./action_receipt.json
-geometerdb verify ./action_receipt.json --context ./context_receipt.json --pubkey "$GEOMETER_MEMORY_PUBKEY"
 ```
 
-The checker looks at the signature, at the order of the times and the rights, and at whether the result fits the kind of system that was called.
+Add `--pubkey <your public key>` to check that your own database signed it. `geometerdb status` shows that key.
 
 <details>
-<summary>Each check</summary>
+<summary>What the checker looks at</summary>
 
-- Valid `Ed25519` signature over the canonical JCS payload matching the pinned `--pubkey`.
-- Presence and SHA-256 format of `context_receipt_hash`, `taxonomy_snapshot_id`, `memory_snapshot_id`, and `prev_receipt_hash` when chained.
-- Monotonic ACL revisions (`acl_revision_committed >= acl_revision_prepared`) and TTL compliance (`committed_at_ms <= valid_until_ms` for `committed` outcomes).
-- Consistency between `outcome` and `source_enforcement_mode` (`committed` requires `enforced_cas`).
-- When paired with the `ContextReceipt`, exact digest match against `context_receipt_hash` and `context_receipt_id`.
+An `ActionReceipt` (`kind = "action_receipt"`, schema `geometer-memory-attest/1`) is canonical JSON (RFC 8785), signed with `Ed25519`. The checker looks at:
+
+- the signature, and the public key when you give one
+- the digests of the `ContextReceipt`, the snapshot and the record before it
+- the order of the access-right revisions and of the times
+- whether the result fits the enforcement of the other system
+- with `--context <file>`, the exact match with the `ContextReceipt` of step 1
 
 </details>
 
@@ -315,41 +246,36 @@ A signed record shows what Memory gave out or wrote down. It does **not** show:
 - that the other system refused a late change, when that system cannot do so (`advisory_only` or `unknown`)
 - that old backups, made before a deletion, were erased too
 
-## How an agent suggests a change (`POST /v1/tasks` and `merge`) {#task-scoped-proposed-agent-writes-post-v1tasks-and-merge}
+## How an agent suggests a change {#task-scoped-proposed-agent-writes-post-v1tasks-and-merge}
 
-An agent may learn something new, such as a promise that support made in a ticket. It cannot write that into your official facts. It puts a suggestion, with its source, into a task. Anything that would change an official fact needs a person's approval.
+An agent may learn something new, such as a promise that support made in a ticket. It cannot write that into your official facts. It sends a suggestion with its source:
 
-<details>
-<summary>In technical terms</summary>
+```bash
+geometerdb propose --db credit.db --as support_bot --for customer_418 \
+  --branch billing --source "ticket 8841" \
+  customer_418 promised_credit 500
+```
 
-When an agent learns something new during a workflow, such as a support promise in a customer ticket or a suspected policy update, it should never silently mutate official `world` facts. Instead, it writes inside an isolated task that is re-validated atomically before merge:
+The suggestion becomes a note, and not an official fact. With `--official`, it waits for a person's approval. You see what is waiting in the Studio page of `geometerdb serve`, under **Quarantine**.
 
-1. **Open a task (`POST /v1/tasks`):** Pins the task to the tenant's live `base_snapshot_id` and `base_acl_revision` under the acting `agent ∩ user` scope.
-2. **Attach cited proposals (`POST /v1/tasks/{task_id}/propose`):** Each `ProposedDelta` names the target `entity_id`, `predicate`, `value_json`, target epistemic `plane`, `sensitivity`, referenced fact IDs, and mandatory source provenance (`episode_sha256`, `span_start`, `span_end`, `extractor_id`).
-3. **Re-validate and merge atomically (`merge_task_atomic` / `POST /v1/tasks/{task_id}/merge`):** Runs inside a single database transaction with idempotent retries and deterministic proposal fact IDs. The engine re-checks live principal authorization, delegation validity, tenant ACL revision, snapshot freshness for referenced facts, and `world`-plane conflicts in strict precedence order:
-
-| Merge disposition | Trigger condition | Resulting state |
-| --- | --- | --- |
-| **`rejected_revoked`** | Principal access was revoked, delegated authorization ended, or `current_acl_revision != base_acl_revision`. | Proposal rejected; no memory state changed. |
-| **`rejected_stale`** | One or more referenced policy or subject facts changed between `base_snapshot_id` and `current_snapshot_id`. | Proposal rejected; agent must re-read current truth before proposing again. |
-| **`quarantined`** | Proposal targets the `world` plane, conflicts with an active `world` fact, touches a guarded predicate, or lacks `episode_sha256` provenance. | Routed to the human review inbox (`world` remains untouched until a human curator promotes or rejects it). |
-| **`accepted`** | Fresh, authorized, source-cited `observation` or `opinion` delta with no `world` conflict. | Committed atomically to the target non-`world` plane with deterministic fact IDs and full lineage. |
-
-</details>
-
-When a customer asks to be deleted (`forget_subject`), suggestions about them are deleted too.
+When you delete a customer, suggestions about that customer are deleted too.
 
 <details>
-<summary>In technical terms</summary>
+<summary>In technical terms: several suggestions in one task</summary>
 
-GeometerDB atomically purges both pending and merged task proposals, quarantine copies and prepared actions alongside facts, persisted `search_text`, edges, experience logs and episodes across all 7 subject-bearing tables.
+`geometerdb task open`, `task propose` and `task merge` collect suggestions in a task and merge them in one transaction. The merge checks the access rights, the facts that a suggestion refers to, and conflicts with official facts:
+
+| Result of a merge | When |
+| --- | --- |
+| `rejected_revoked` | The access rights changed after the task was opened. |
+| `rejected_stale` | A fact that the suggestion refers to has changed. |
+| `quarantined` | The suggestion touches an official fact or has no source. A person decides. |
+| `accepted` | It is a new note with a source and without a conflict. |
 
 </details>
-
-In the Console’s review inbox, a person sees each waiting suggestion next to the ticket or document it came from, and approves it, rejects it or keeps it as a working note.
 
 ## Related docs {#related-docs}
 
-- [GeometerDB](/memory/geometerdb/): the embeddable engine underneath Pre-Action Checks and Proposed Writes, CLI quickstart, Rust API, and measured benchmarks.
-- [Who may read and write](/memory/write-guard/): the four kinds of facts, who may replace what, protected namespaces, and `agent ∩ user` Access Control.
-- [Check a signed record](/memory/verify/): CLI and WebAssembly verification for `ContextReceipt`, `ActionReceipt`, `SnapshotManifest`, `ErasureReceipt`, and hash chains.
+- [GeometerDB](/memory/geometerdb/): install it, put a check in front of a tool, and see measured read speeds.
+- [Who may read and write](/memory/write-guard/): the four kinds of facts, and who may replace what.
+- [Check a signed record](/memory/verify/): the checker for records of answers and deletions.

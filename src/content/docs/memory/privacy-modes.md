@@ -82,6 +82,8 @@ The phone or browser locks each note before it leaves the device. The server kee
 
 Use this mode when you need full search and checks on the server, and the people who run the machine must not read the data. Before your program sends anything, it checks that the sealed server is the real one. If that check fails, nothing is sent.
 
+This mode needs a [licence](/memory/install/#licence) and a server with a special processor. Write to hello@geometer.dev, and we set it up with you.
+
 <details>
 <summary>In technical terms</summary>
 

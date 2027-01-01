@@ -39,7 +39,7 @@ Memory is one program, `geometer-memory`. It runs on your own server, or on a ne
 | You use it through | Command or address |
 | --- | --- |
 | Your AI assistant (MCP) | `geometer-memory mcp`, or `POST /mcp` for a team |
-| Your own program (HTTP or gRPC) | `geometer-memory serve`, on `127.0.0.1:7445` and `127.0.0.1:7446` |
+| Your own program (HTTP) | `geometer-memory start`, on `127.0.0.1:7445` |
 | A page in your browser | `http://127.0.0.1:7445/console` |
 | A terminal | `geometer-memory` |
 
@@ -50,7 +50,7 @@ Memory is one program, `geometer-memory`. It runs on your own server, or on a ne
 | **Taxonomy compiler (ETC)** | Turns your own hierarchies (org charts, RBAC trees, product catalogs, policy manuals) into an exact prefix index, so rules and permissions inherit without guessing. | [Use your company’s own structure](/memory/taxonomy/) |
 | **Four planes and graph search** | Keeps `world`, `experience`, `observation` and `opinion` facts apart on a bitemporal ledger, and runs subgraph-fenced Personalized PageRank in Rust, with no model call at query time. | [Who may read and write](/memory/write-guard/) |
 | **Access control and guards** | Applies a 5-tier authority lattice, protected namespaces, quarantine and the `agent ∩ user` intersection before any query reaches SQL, BM25, vectors or the graph. | [Who may read and write](/memory/write-guard/) |
-| **Action checks** | Checks active policies, balances and approvals before an action (`prepare` and `commit`, with a signed `ActionReceipt`), and warns when a tool cannot do a conditional write. | [Check the rule again before acting](/memory/action-checks/) |
-| **Records and deletion** | Writes `Ed25519`-signed `ContextReceipt`, `ActionReceipt` and `ErasureReceipt` files that `memory-verify` checks offline, and deletes a person’s data by destroying its `AES-256-GCM` key. | [Delete a person’s data](/memory/erasure/), [Check a signed record](/memory/verify/) |
+| **Action checks** | Part of [GeometerDB](/memory/geometerdb/). Checks active policies, balances and approvals before an action, signs an `ActionReceipt`, and warns when a tool cannot do a conditional write. | [Check the rule again before acting](/memory/action-checks/) |
+| **Records and deletion** | Writes `Ed25519`-signed `ContextReceipt` and `ErasureReceipt` files that `memory-verify` checks offline, and deletes a person’s data by destroying its `AES-256-GCM` key. | [Delete a person’s data](/memory/erasure/), [Check a signed record](/memory/verify/) |
 
 Read speed is measured on SQLite and on a local PostgreSQL with TLS. Tests with an empty cache and with several servers in different places are still to be done. The numbers are on the [GeometerDB](/memory/geometerdb/) page.

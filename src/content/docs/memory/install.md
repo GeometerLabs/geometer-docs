@@ -84,19 +84,33 @@ geometer-memory start
 
 This sets up a workspace and opens the private workspace in your browser. Carry on with the [Quickstart](/memory/quickstart/).
 
-## TypeScript / Node.js SDK (`@geometer/memory` `0.2.0`) {#sdk}
+## For your own program {#sdk}
 
-Developers who call Memory from their own program add this library. It is open source (Apache-2.0) and needs Node.js 18+. It replaces the legacy unscoped `geometerdb` `0.1.x` npm package, and all its exports and the `geometerdb` command still work:
+Your program talks to `geometer-memory` over plain HTTP, so it needs no library. See the examples in TypeScript and Python in the [Quickstart](/memory/quickstart/#4-query-from-typescript-geometermemory).
+
+[GeometerDB](/memory/geometerdb/), the open-source database under Memory, has libraries of its own. Use them when you want to put a check in front of one function of your program:
 
 ```bash
-npm install @geometer/memory
+npm install @geometer/memory    # Node.js and TypeScript
+pip install geometerdb          # Python
 ```
-
-See [GeometerDB & SDK usage](/memory/geometerdb/) for migration notes and code examples.
 
 ## Free trial and licence {#licence}
 
-Geometer Memory runs as a free local trial without a licence, on one machine with one workspace. Server mode, many separate workspaces (tenants), cloud connectors, signed proof and MCP (the way AI assistants connect) need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Without a licence, Geometer Memory is a free trial on one computer with one workspace. The trial includes the browser page, questions, deletion, signed records and AI assistants on the same computer.
+
+You need a licence file from Geometer for these things:
+
+- access from other computers, also for AI assistants
+- your company sign-in
+- more than one workspace
+
+To ask for a licence, write to hello@geometer.dev. We send you the file with the command that installs it. You keep the same program and your workspace:
+
+```bash
+geometer-memory licence install ./memory-licence.json
+geometer-memory licence status
+```
 
 ## Update {#update}
 

@@ -48,15 +48,35 @@ Rules, permissions and Guard limits on a higher node are combined from the top d
 
 - A discount floor set on `Catalog > Electronics` applies to every SKU under `Electronics > Audio > Headphones`.
 - An explicit `Deny` rule on `Org > India > Payroll` wins over a wider `Allow` inherited from `Org > India`.
-- To see the rules on an item, use `GET /v1/taxonomy/inspect?node_uuid=<leaf>` or the CLI:
+
+Try it with a small list. Save this as `product-tree.csv`. The third column names the parent, and the last column holds a rule:
+
+```text
+node_uuid,label,parent_uuid,secondary_parents,rules_json
+catalog,Catalog,,,
+electronics,Electronics,catalog,,"{""max_discount_pct"": 10}"
+audio,Audio,electronics,,
+headphones,Headphones,audio,,
+```
+
+Give the list to Memory, and look at the lowest item:
 
 ```bash
-geometer-memory taxonomy compile \
-  --input ./org_and_policy_tree.json \
-  --out ./taxonomy_bundle.json
-
-geometer-memory taxonomy inspect --node-uuid electronics_headphones
+geometer-memory taxonomy compile --data-dir ~/.geometer-memory ./product-tree.csv
+geometer-memory taxonomy inspect --data-dir ~/.geometer-memory headphones
 ```
+
+The rule from Electronics applies to the headphones too:
+
+```text
+node_uuid: headphones
+label: Headphones
+depth: 3
+parent_uuid: audio
+effective_rules: {"max_discount_pct":10}
+```
+
+Your own program gets the same answer from `GET /v1/taxonomy/inspect?node_uuid=headphones`.
 
 ## How a search stays inside one part of the tree {#hierarchy-operators-for-bounded-retrieval}
 

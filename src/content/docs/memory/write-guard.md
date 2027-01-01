@@ -105,7 +105,7 @@ For drop-in prompt ergonomics without self-overwrite risk, `POST /v1/blocks` (an
 - **Read-only authoritative blocks (`mutability: "read_only"`):** `active_policy`, `account_limits`, `customer_record`, and `past_outcomes` are compiled server-side from `world` facts, ETC `resolve_effective_rules`, and `experience` history. Agent write attempts fail deterministically with `block_read_only`.
 - **Agent-writable working-notes blocks (`mutability: "agent_opinion_only"`):** `working_notes` accepts only `opinion` tier `0` writes bounded by token limit, TTL expiry, and the poison/secret screen.
 
-Both SDKs (`renderBlocksForPrompt` in TypeScript and `render_blocks_for_prompt` in Python) wrap returned blocks in an explicit XML envelope separating `<authoritative_memory>` from `<unverified_opinion_memory>` and escape spoofed closing tags inside block text.
+Each returned block names its `mutability`. Keep the two kinds apart in your prompt, and tell the model that the working notes are not checked.
 
 </details>
 
@@ -130,7 +130,7 @@ Geometer Memory enforces multi-layer Access Control across humans (OIDC/SAML SSO
 
 - **Branch-inherited RBAC:** Grants attach to any ETC taxonomy node and inherit down descendants in `O(depth)` time in this order of precedence: **Explicit `Deny` > Inherited `Allow` > Default `Deny`**.
 - **Sensitivity tiers:** Every record carries a label (`public`, `customer_visible`, `internal`, `confidential`, `restricted_pii`); principals cannot read above their granted sensitivity ceiling.
-- **Mandatory `agent ∩ user` intersection:** When a service agent assists an employee or end-customer, pass that user's token in `X-Geometer-Act-As` (via `client.withActAs(token)` / `client.with_act_as(token)`). Effective access is `agent_grant ∩ user_grant`. When acting for customer `S`, `subject_id`-tagged records are restricted to `subject_id == S` and sensitivity is capped at `customer_visible`, stopping confused-deputy cross-customer leaks.
+- **Mandatory `agent ∩ user` intersection:** When a service agent assists an employee or end-customer, send `X-Geometer-Act-As` with `customer:<id>`, `user:<id>` or that person's signed token. Effective access is `agent_grant ∩ user_grant`. When acting for customer `S`, `subject_id`-tagged records are restricted to `subject_id == S` and sensitivity is capped at `customer_visible`, stopping confused-deputy cross-customer leaks.
 - **Explain and simulate:** Call `POST /v1/acl/explain` to see the exact rule ID and ancestor branch behind any decision, or use **View As Principal** (`POST /v1/acl/view-as`) in the Console to preview the pruned tree before deploying an agent.
 
 </details>

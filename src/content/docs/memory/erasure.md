@@ -18,15 +18,16 @@ Personal records in all four planes (`world`, `experience`, `observation`, `opin
 
 First the person’s key is destroyed, so the data can no longer be read. Then the stored data is removed. You start it with one command or one web request.
 
-You need a `privacy_officer` credential and a `request_ref`, such as the ticket number of the deletion request (DSAR):
+Give the number of the deletion request (DSAR) as `--request-ref`. It goes into the signed record:
 
 ```bash
-geometer-memory forget cust_881 \
+geometer-memory forget --data-dir ~/.geometer-memory \
   --request-ref dsar-2026-0881 \
-  --out ./erasure_receipt_cust_881.json
+  --output-receipt ./erasure_receipt_cust_881.json \
+  cust_881
 ```
 
-Or over HTTP:
+Your own program does the same over HTTP. It needs a key with the role `privacy_officer`. The key in `~/.geometer-memory/workspace_keys.json` has it, and the key of an AI agent does not:
 
 ```bash
 curl -s -X POST http://127.0.0.1:7445/v1/forget \
