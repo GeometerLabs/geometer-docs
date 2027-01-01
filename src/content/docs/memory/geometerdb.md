@@ -92,7 +92,16 @@ More reading:
 
 You wrap the function that acts, such as a refund. The function runs only when the rule allows it. In the examples below, a refund of 5001 is refused when the limit is 5000.
 
-With the CLI installed, run `python3 examples/python_agent.py` or `node --experimental-strip-types examples/ts_agent.ts`. Both start a private local process and discard the database when closed. For persistent storage pass a database path to `local`.
+Two small programs show this, one in Python and one in TypeScript. They are in the public repository. [Install the CLI](#install-locally) first, then take a copy of the repository and run one of them.
+
+```sh
+git clone https://github.com/GeometerLabs/geometer-memory.git
+cd geometer-memory
+PYTHONPATH=sdk/python python3 examples/python_agent.py
+node --experimental-strip-types examples/ts_agent.ts
+```
+
+Both start a private local process and discard the database when they close. To keep the data, pass a database path to `local`.
 
 ### Python {#python}
 
@@ -161,7 +170,7 @@ geometerdb status
 
 This branch-wide example stores an unscoped policy. For a private customer record, add `--customer customer_418` on the write and `--for customer_418` on the grant and read. All commands default to tenant `default` and local file `./geometer.db` unless PostgreSQL is configured.
 
-Start from a **new** local path with the `support`, `ecommerce`, `hr` or `finance` template. Import trusted facts only. The importer validates the file before writing, then saves rows individually. Existing matching facts can be superseded. Access grants stay unchanged.
+Start from a **new** local path with the `support`, `ecommerce`, `hr` or `finance` template. Import trusted facts only. The importer validates the file before writing, then saves rows individually. Existing matching facts can be superseded. Access grants stay unchanged. The two example files are in the [public repository](https://github.com/GeometerLabs/geometer-memory/tree/main/examples). Start the commands in the folder of your copy.
 
 ```sh
 geometerdb init --template support --db support.db
