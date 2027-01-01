@@ -8,7 +8,7 @@
     "pull": "node scripts/pull-agents.mjs",
     "pull:trust": "node scripts/pull-trust.mjs",
     "dev": "npm run pull && astro dev",
-    "build": "npm run pull && astro build && node scripts/make-stubs.mjs",
+    "build": "npm run pull && astro build && node scripts/make-stubs.mjs && node scripts/make-llms-txt.mjs",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs",
     "check:redirects": "node scripts/check-redirects.mjs",

@@ -3,7 +3,28 @@ title: "Use Geometer from your coding assistant"
 description: "Add Geometer to Claude Code or Cursor, write your rules with its help, check your agent and fix what broke."
 ---
 
-If you build your agent with Claude Code or Cursor, you can stay in the assistant. It asks you four questions and writes your rules into a file, the [Charter](/standard/charter/). Then you say “check my agent with Geometer”, get a short answer, fix the code together, and check the fix.
+If you build your agent with Claude Code or Cursor, you can stay in the assistant. It inspects your project read-only, asks you four questions and writes your rules into a file, the [Charter](/standard/charter/). Then you say “check my agent with Geometer”, get a short answer, fix the code together, and check the fix.
+
+## Start in two minutes without Docker {#challenge-and-skill}
+
+Before connecting a sandbox or Docker, you and your coding assistant can try a real failure and load Geometer's full playbook directly:
+
+- **Two-minute double-refund challenge (zero Docker, zero keys):** Run this in any terminal to see a lost reply trigger a double refund and inspect the ledger-reconciled fix. Add `--json` when running from an assistant.
+
+```sh
+npx -y @geometer/cli challenge double-refund
+```
+
+- **Geometer coding-assistant skill & docs index:** Print the versioned skill right from the CLI, or point your assistant to the hosted Markdown skill and LLM documentation index.
+
+```sh
+npx -y @geometer/cli skill
+```
+
+  - Skill file: `https://agents.geometer.dev/skills.md`
+  - Docs index for LLMs: `https://docs.geometer.dev/llms.txt` (full Open Standard and Agents core Markdown at `https://docs.geometer.dev/llms-full.txt`)
+
+- **Map your project before editing anything:** Run `geo map` to see your project's agents, tools, and boundaries in one read-only view, and run `geo effects` to list the consequential actions (refunds, messages, deletes, ledger writes) that need a Charter first.
 
 ## Write your rules in Claude.ai or ChatGPT {#streamable-http}
 
@@ -104,5 +125,6 @@ The Claude Code line follows the current Claude Code documentation for adding a 
 
 ## Next {#next}
 
+- [Quickstart](/agents/quickstart/) (Try the double-refund challenge, the demo, or Studio in two minutes.)
 - [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (The same steps in the terminal.)
 - [Check your agent](/agents/check-your-agent/) (What a check does.)

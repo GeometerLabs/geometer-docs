@@ -11,11 +11,11 @@ Connect a model when you want to compare models on your own rules, let a model s
 
 Geometer calls a model only when you ask for one of these three things.
 
-- **Compare models on your rules** (`geo bench --model` and `geo studio`). One or more models and a plain program without AI get the same test cases from your Charter (your rules file). Geometer records the counts, the time taken, the tokens (pieces of text that models charge for) and the cost in `model-benchmarks.jsonl`. See [Compare AI models on your own work](/agents/bench-and-improve/).
+- **Compare models on your rules** (`geo bench --model` and `geo studio`). One or more models get the same test cases from your Charter (your rules file), and you can pass `--baseline-cmd` to compare them alongside ordinary code without AI. Geometer records the counts, the time taken, the tokens (pieces of text that models charge for) and the cost in `model-benchmarks.jsonl`. See [Compare AI models on your own work](/agents/bench-and-improve/).
 - **Suggest rules** (`geo rules propose --model`). A model reads your tests, documents and code and suggests rules. Each one stays a suggestion until you accept it with `geo rules review <ID> --accept`.
 - **See what changes with the model** (`geo model-upgrade`, `geo stability`). See how your agent behaves with a new model version, with differently worded instructions, or when a tool sends a hostile reply. The tools are stand-ins.
 
-Listing rules, reviewing them, running `geo demo`, enforcing Guard rules and running `geo ci` never call a model.
+Listing rules, reviewing them, running `geo demo` or `geo challenge`, enforcing Guard rules and running `geo ci` never call a model.
 
 ## Which models you can connect {#providers}
 
@@ -55,7 +55,7 @@ geo model providers
 geo model providers --json
 ```
 
-This shows the totals from `geo demo`, `geo bench` and `geo studio`: the counts, the time taken and the cost in US dollars for each finished job.
+This shows the totals from `geo bench` and `geo studio`: the counts, the time taken and the cost in US dollars for each finished job.
 
 ```sh
 geo model stats
