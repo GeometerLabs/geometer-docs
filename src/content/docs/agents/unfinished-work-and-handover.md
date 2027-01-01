@@ -1,61 +1,59 @@
 ---
-title: "Unfinished jobs, and moving a shop"
-description: "The list of jobs that need a person, how a shop moves to another Operator with the owner’s agreement, and how to take its files out."
+title: "Open work, and moving a shop"
+description: "See what needs a person, give a shop to another Operator with the owner’s agreement, and download its files."
 ---
 
-Some jobs need a person. The panel lists them in plain sentences. A shop can also move to another Operator, or leave with all its files.
+Some work needs a person, and the panel shows it in plain sentences. A shop can also move to another Operator, or leave with all its files.
 
-## The unfinished-work list {#todo}
+## What needs you {#todo}
 
-The panel's "To do" tab lists, across the shops you can see, the real jobs that need a person. An Operator sees only their own shops. Examples:
+The page **Today** shows what needs you, in all the shops that you look after. For example:
 
-- A deposit was received but there is no confirmed booking.
-- A refund is waiting for the owner, or its outcome is unknown.
-- An answer from the owner has waited too long (12 hours by default).
+- A deposit came in, but the booking is not confirmed.
+- A refund waits for the owner, or nobody knows yet if it went through.
+- The owner has not answered a question for 12 hours.
 
-Each item is one sentence in your language, with the time it began:
+Each line is one sentence:
 
 ```text
-Deposit of ₹200 received, booking b-3 is missing: review recovery
+A deposit of ₹200 came in for booking b-3. The booking is not confirmed.
 ```
 
-An item shows only the buttons that fit it: check the payment again, try to confirm the booking again, ask the owner again, check the refund again. A button only looks again or asks again. It goes through Guard and the same limits as everything else, and it never sends a refund a second time.
+Next to it you find the button that fits, for example **Check the payment again** or **Ask the owner again**. These buttons only look again or ask again. They stay inside the same limits, and they never send a refund twice.
 
-The list is read from the record the deployer exports every quarter of an hour. After you press a button, the shop's agent acts within a minute or two, and the list changes after the next export. The page says "Read from the record of" a time. A shop with no export yet says so, instead of saying "nothing to do".
+The helper does it within a minute or two. The list changes after the next update of the record, which can take a quarter of an hour. Each list says from which time it is.
 
-## Moving a shop to another Operator {#move}
+## Move a shop to another Operator {#move}
 
-Example: an Operator stops serving a shop and hands it to Divya.
+The owner must agree from their own phone.
 
-1. On the shop's page, choose "Move this shop". Type the new person's sign-in name and the reason: they stopped paying, they stopped serving, or the owner asked.
-2. The panel shows a one-use code once. It runs out in 72 hours.
-3. Ask the owner to send `move CODE` from their own phone to the shop's WhatsApp number. The shop must be running to receive it.
-4. When the message arrives, the new person serves the shop. This can take a quarter of an hour.
+1. Open the page of the shop and press **Move this place…**. Write the sign-in name of the new person and the reason.
+2. The panel shows a code one time. It is valid for 72 hours.
+3. Ask the owner to send `move CODE` from their own phone to the WhatsApp number of the shop.
+4. After the message, the new person looks after the shop. This can take a quarter of an hour.
 
-What moves: who can see and change the shop, and the name on the owner's monthly report. What stays: the shop's own WhatsApp number, payment account and calendar. No key is carried across, so whoever serves the shop next enters them again.
+The new person can then see and change the shop, and their name is on the monthly report. The WhatsApp number, the payment account and the calendar stay with the shop. The keys do not move, so the new person enters them again.
 
-A shop can go to another Operator or builder. It cannot go to Geometer. The reason is kept with the move and never sent to Geometer.
+The move works between two people on the same server. To move to another server, download the files and set the shop up there again.
 
-A move is within one server. Moving between two servers is an export and a new `shop add` there, with the keys entered again. There is no import yet.
-
-## Taking a shop's files out {#export}
+## Take the files of a shop with you {#export}
 
 ```sh
 geometer export glow-salon --out ./glow-salon-export
 node bundle/export/check.ts ./glow-salon-export
 ```
 
-The panel's shop page has the same download. You get open files, as a folder and a `.tar.gz`:
+The page of the shop has the same download. You get plain files that open without Geometer:
 
-- the settings and the limits, with their history,
-- the record, as JSON lines,
-- the reports and certificates,
-- a manifest with each file's sha256, and a README.
+- the settings and the limits, with their history
+- the record
+- the reports and the certificates
+- a list of all files and a README
 
-No key or secret is in it. Customers' numbers are short codes. It reads files only, so it works for a stopped shop and for a lapsed plan.
+No key is in it, and the phone numbers of customers are short codes. The download also works when the shop is stopped or the plan has ended.
 
-The second command re-hashes every file against the manifest, finds missing or extra files, and checks every signed paper. A changed byte fails it.
+The second command checks the files. It finds a missing, added or changed file, and it checks each signed paper.
 
-:::note[What a copy with real numbers needs]
-The export holds customers as short codes. A copy with the raw numbers is the shop's own database, and `restore` makes one from the backup.
+:::note[If you need the real phone numbers]
+They are only in the database of the shop, and the nightly backup holds a copy of it. `geometer restore` puts that copy back.
 :::

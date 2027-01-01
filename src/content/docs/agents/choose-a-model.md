@@ -11,7 +11,7 @@ Connect a model when you want to compare models on your own rules, let a model s
 
 Geometer calls a model only when you ask for one of these three things.
 
-- **Compare models on your rules** (`geo bench --model` and `geo studio`). One or more models get the same test cases from your Charter (your rules file), and you can pass `--baseline-cmd` to compare them alongside ordinary code without AI. Geometer records the counts, the time taken, the tokens (pieces of text that models charge for) and the cost in `model-benchmarks.jsonl`. See [Compare AI models on your own work](/agents/bench-and-improve/).
+- **Compare models on your rules** (`geo bench --model` and `geo studio`). One or more models get the same test cases from your Charter (your rules file). With `--baseline-cmd` you can add an ordinary program without AI. Geometer records the counts, the time taken, the tokens (pieces of text that models charge for) and the cost in `model-benchmarks.jsonl`. See [Compare AI models on your own work](/agents/bench-and-improve/).
 - **Suggest rules** (`geo rules propose --model`). A model reads your tests, documents and code and suggests rules. Each one stays a suggestion until you accept it with `geo rules review <ID> --accept`.
 - **See what changes with the model** (`geo model-upgrade`, `geo stability`). See how your agent behaves with a new model version, with differently worded instructions, or when a tool sends a hostile reply. The tools are stand-ins.
 

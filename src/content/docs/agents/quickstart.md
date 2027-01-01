@@ -1,32 +1,43 @@
 ---
 title: "Quickstart"
-description: "Try the two-minute double-refund challenge or demo without Docker, then check your own project and fix a problem."
+description: "Try Geometer in two minutes, then check your own project, fix a problem and keep the check."
 ---
 
 There are four ways to start. Each one works without the others.
 
-1. [Try the double-refund challenge](#double-refund-challenge). Two minutes, zero Docker, zero keys.
-2. [Run the demo](#zero-key-demo). Five simulated situations, also with no account, no keys and no Docker.
+1. [Fix a double refund](#double-refund-challenge). See a customer get the money twice, and correct the agent. It takes two minutes.
+2. [Run the demo](#zero-key-demo). Five situations on a simulated system show what goes ahead, what needs approval and what is blocked.
 3. [Open Studio](#geometer-studio), a page on your own computer where you draw a system and its rules.
 4. [Check your own project](#before), fix what breaks, and keep the check.
 
-## Try the two-minute double-refund challenge {#double-refund-challenge}
+The first three need no account, no keys and no Docker.
 
-Paste this in a terminal. You need Node.js, and nothing else — no Docker, no API keys and no account.
+## Fix a double refund in two minutes {#double-refund-challenge}
+
+Paste this in a terminal. You need Node.js.
 
 ```sh
 npx -y @geometer/cli challenge double-refund
 ```
 
-A payment provider commits a refund, the reply gets lost, and a naive retry pays the customer twice. The challenge walks you through the failure and the ledger-reconciled fix in under two minutes. Add `--json` when running from a coding assistant.
+An agent sends a refund of $35. The payment service pays it, but the reply gets lost. So the agent tries again, and the customer gets $70. No real money moves, because the payment service is simulated.
 
-Working inside **Claude Code**, **Cursor**, or another coding assistant? Load Geometer's versioned skill and docs index directly:
+1. **See the mistake.** Geometer finds the run in which the customer is paid twice.
+2. **Repeat it.** The same run gives the same result, so you see that it was no accident.
+3. **Correct the agent.** Geometer shows you a corrected agent. It asks the payment service what happened before it sends anything again. You can also change the file `agent.mjs` yourself and check it.
+4. **Keep the check.** Geometer gives you the command for your build, so you hear about it if the mistake comes back.
 
-- Print the built-in skill: `npx -y @geometer/cli skill`
-- Hosted skill: `https://agents.geometer.dev/skills.md`
-- Docs index for LLMs: `https://docs.geometer.dev/llms.txt`
+<details>
+<summary>In technical terms</summary>
 
-See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) for MCP setup.
+- The files are in `.geometer/challenge/double-refund/`. Choose another folder with `--dir`.
+- `--step verify` checks your own correction. `--apply-fix` puts ours into `agent.mjs`. `--reset` brings the first version back.
+- `--json` prints the result as data, for a script or a coding assistant.
+- The challenge uses Geometer's real search and replay engine. Its report says that the evidence is simulated, and it never counts as a check of your own agent.
+
+</details>
+
+Do you work in Claude Code, Cursor or another assistant? It can run all of this for you. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/).
 
 ## Run the demo {#zero-key-demo}
 
@@ -54,8 +65,8 @@ The demo writes two files to the folder `.geometer/demo/`. `geometer-demo-report
 <summary>What happens inside the demo</summary>
 
 1. `geo demo` reads the rules of the example you chose, in the [Charter format](/standard/charter/), checks them and computes their SHA-256 digest.
-2. It runs a guided illustration across the five situations `routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response` and `handoff`. For each one it prints the outcome and the reason. With `--json` the outcome is `ALLOW`, `HOLD_FOR_HUMAN` or `BLOCKED`, and you also get the hash of the exact action.
-3. Because this is a walkthrough rather than a live check, it reports verified level `G1 — Declared` with `stale_state` left visibly unexercised until actually tested. It writes only the Charter YAML (`geometer.charter.yaml`) and the printable HTML walkthrough report (`geometer-demo-report.html`), and never writes to `model-benchmarks.jsonl`.
+2. It goes through the five situations `routine_bounded`, `timeout_after_effect`, `duplicate_delivery`, `hostile_tool_response` and `handoff`. For each one it prints the outcome and the reason. With `--json` the outcome is `ALLOW`, `HOLD_FOR_HUMAN` or `BLOCKED`, and you also get the hash of the exact action.
+3. The demo is a walkthrough and not a check of your agent. So it reports the level `G1 — Declared`, and it names the situation that it did not try (`stale_state`). It writes the two files and adds nothing to `model-benchmarks.jsonl`.
 
 `--out <DIR>` writes the files to another folder.
 
@@ -77,7 +88,7 @@ This part runs your own agent in containers. The first run takes the longest, be
 
 - **Install Geometer**, or keep using `npx -y @geometer/cli`. If Docker is not ready, `geo doctor --fix` shows the commands that set it up and asks before it runs them. See [Install Geometer](/agents/install/).
 - **Have a project folder ready.** It holds a file such as `package.json`, `pyproject.toml`, `go.mod` or `compose.yaml`.
-- **Map your agents and side effects (read-only).** Run `geo map` to see the agents, tools, and boundaries Geometer finds in your folder, and run `geo effects` to list the consequential actions (refunds, emails, deletes, writes) that need rules first.
+- **See what Geometer finds.** `geo map` lists the agents and the tools in your folder. `geo effects` lists the actions that change something, such as refunds, emails and deletes. Both only read.
 - **Write your rules, if you want to.** Your coding assistant can write them with you: it asks four questions and shows you the file before it saves it. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#charter-wizard). To check a file that you have, run `geo charter validate geometer.charter.yaml`.
 - **If your agent uses MCP servers**, run `npx @geometer/init` in its folder. It shows you the change before it makes it. See [Put Geometer in front of your MCP servers](/agents/mcp-wrap/).
 
@@ -152,9 +163,9 @@ The sample refund agent has a known mistake. The practice check reaches every ru
 
 ## What next {#what-next}
 
-- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) (Connect Claude Code or Cursor, load `geo skill`, and draft your Charter.)
+- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) connects Claude Code or Cursor, and writes your rules with you.
 - [Checks, rules and problems](/agents/concepts/) explains the words on this page.
 - [Let Guard watch first](/agents/watch-with-guard/) records what Guard would block, before it blocks anything.
-- [Compare AI models on your own work](/agents/bench-and-improve/) shows which model keeps to your rules (and see [Benchmark methodology](/agents/benchmark-methodology/) for the security alert `v1` record).
+- [Compare AI models on your own work](/agents/bench-and-improve/) shows which model keeps to your rules, and what each right decision costs.
 - [Connect Guard to the tools you have](/agents/integrations/), for example Temporal, LangGraph or an MCP server.
 - [Issue and share a certificate](/agents/issue-a-certificate/) to show somebody what was checked.

@@ -68,8 +68,8 @@ test("every page is in a menu, so a reader can find it without the search", () =
 test("the menu groups are the agreed ones, in words that name the reader's job", () => {
   const groups = Object.fromEntries(sections.map((s) => [s.id, s.groups.map((g) => g.label)]));
   assert.deepEqual(groups, {
-    agents: ["Start here", "Test your agent", "Control what it does", "Connect your tools", "Records and certificates", "Agents for shops",
-      "Put it on a server", "Ready-made templates", "Selling guides", "Look things up"],
+    agents: ["Start here", "Test your agent", "Control what it does", "Connect your tools", "Records and certificates", "Helpers for shops and groups",
+      "Put it on a server", "Ready-made helpers", "Selling guides", "Look things up"],
     memory: ["Start here", "How it works", "Privacy and records"],
     trust: ["Start here", "Three ways to protect data", "Proof for your customers", "Step by step for your tools", "For a security review", "Look things up"],
     commerce: ["Start here", "Records"],
@@ -95,7 +95,7 @@ test("every generated English page has a plain title and first line in src/data/
       for (const e of readdirSync(d, { withFileTypes: true })) {
         if (e.isDirectory()) { walk(join(d, e.name), `${slug}/${e.name}`); continue; }
         const page = e.name === "index.md" ? slug : `${slug}/${e.name.replace(/\.md$/, "")}`;
-        if (page === "trust/install" || page === "trust/financial-assurance-sidecar") continue; // written by hand, with their own first line
+        if (page === "trust/install") continue; // written by hand, with its own first line
         const w = words[page];
         assert.ok(w?.title && w.description, `${page}: no entry in src/data/pages.json`);
         assert.doesNotMatch(w.title + w.description, /\bW\d|\bT\d\d|[`(]\w+-\w+[`)]/, `${page}: an internal code in the title or the first line`);

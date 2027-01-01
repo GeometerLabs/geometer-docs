@@ -24,7 +24,7 @@ ending:
   title: "Reproduce the synthetic experiment"
   text: "Download the script, inspect it and run it locally. It uses only a simulated, deterministic in-memory provider."
   code: "node lost-ack.mjs"
-  href: "https://geometer.dev/examples/lost-ack.mjs"
+  href: "https://agents.geometer.dev/examples/lost-ack.mjs"
   linkText: "Download reproduction"
 formerPath: "/research/synthetic-refund-retry"
 ---

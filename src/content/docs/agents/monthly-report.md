@@ -1,15 +1,15 @@
 ---
 title: "The monthly report and certificates"
-description: "What the shop owner gets on WhatsApp each month, and how anyone can check a signed paper."
+description: "What the owner gets on WhatsApp each month, and how anyone can check a signed report."
 ---
 
-On the first morning of each month the owner gets last month's numbers on WhatsApp, in their language, and can read them in ten seconds.
+On the first morning of each month, the owner gets the numbers of the last month on WhatsApp. They are in the owner's language and take ten seconds to read.
 
 ## What the owner gets {#whatsapp}
 
-On the 1st at 09:00 (the shop's time zone), once, even across a restart, the agent sends the owner last month's report on WhatsApp. It is five lines, with a link to the full page. A month with nothing in the record sends nothing. You do nothing to turn it on: the bundle does it for every shop it deploys.
+The report arrives on the 1st at 9 in the morning. It has five lines and a link to the full page. You do not have to switch it on. After a month without any activity, there is no report.
 
-Example numbers, to show the shape (Bookings):
+This example shows a report for bookings. The numbers are made up:
 
 ```text
 Glow Salon · November 2026 · stand-in services, test money
@@ -19,27 +19,25 @@ Stopped by your limits: 5 (Prices below your list: 3 · Outside opening hours: 2
 Not checked: phone calls · walk-ins · … Checks were run by hand.
 ```
 
-The message says who set the agent up ("Set up by: Divya, local Operator"), gives a check code, and links to the full page. A Fees centre gets the same shape: collected, still to collect, given back, reminders sent, what was taken off, what the owner was asked, and what was not checked.
+The message also says who set the helper up, for example "Set up by: Divya, local Operator", and it has a code to check it. The report for monthly fees shows what came in, what is still open, what went back and how many reminders went out.
 
-Everything is counted from the action record. No AI model writes it. The report says **test money** unless the panel confirmed a live Razorpay account for the shop. It always lists what was not tested or not counted.
+The program counts everything from the record. No AI writes the numbers. The report always says what was not tested or not counted. It says **test money** until a real payment account is connected.
 
 ## The full page {#page}
 
-The page is at `https://<your domain>/r/<shop>/<32 random letters and digits>/<file>`. Treat the link like a key: whoever has it can read that month's report. Nobody can list the pages or guess the address of another shop's.
+The page is at `https://<your domain>/r/<shop>/<32 random letters and digits>/<file>`. Keep this link private, because everybody who has it can read the report of that month. Nobody can guess the address of another shop.
 
 If you change the domain, run `deploy` again for each shop. Links already sent stay on the old address.
 
-## The papers {#papers}
+## The signed papers {#papers}
 
-**Signed papers a shop gets**
-
-| Paper | When | What it states |
+| Paper | When | What it says |
 | --- | --- | --- |
-| Go-live certificate | Before the shop goes live | The limits in plain words, "Held N of M situations", what was not tested |
-| Monthly report | Every month | The numbers above, with the go-live certificate read back so the report says what its checks ran on |
-| Monthly record certificate | Every month, Bookings only | What the record shows. Fees has none yet |
+| Go-live certificate | Before the shop goes live | The limits in plain words, in how many situations they held, and what was not tested |
+| Monthly report | Every month | The numbers of the month, and what the go-live check used |
+| Monthly record certificate | Every month, for bookings | What the record shows |
 
-For an agent you wrote, make the same report from the panel or with:
+For an agent that you wrote, you can make the same report in the panel or with this command:
 
 ```sh
 geometer agent report my-agent --month 2026-11 --out ./report
@@ -47,20 +45,16 @@ geometer agent report my-agent --month 2026-11 --out ./report
 
 ## How anyone checks a paper {#check}
 
-Every signed paper has a code and a place to check it. Anyone can check it at geometer.dev/verify.
+Each signed paper has a code. Anyone can check it at [agents.geometer.dev/verify](https://agents.geometer.dev/verify/).
 
-You can also check a report file offline with the report verifier, with the public key of whoever signed it:
+You can also check a report file on your own computer, with the public key of the person who signed it:
 
 ```sh
 node templates/commerce/bookings/scripts/verify-report.ts ./out/report-2026-11.json --trust-key ./report-key.pub.pem
 ```
 
-A signature shows who issued the paper and that it has not changed since. It does not show that the numbers are true. It is not a mark of approval from Geometer.
+The signature shows who issued the paper, and that nobody changed it. It does not show that the numbers are true, and it is not an approval from Geometer.
 
-## Who set it up {#badge}
+## The name on the report {#badge}
 
-The name on the report comes from the panel's record of who made the shop. If the shop moves to another Operator, the next report carries the new name. When Geometer lists the builder or Operator among the first {{innovator.places}}, the message, the page and the certificate show a badge.
-
-:::note[Not built yet]
-A PDF of the report. The report is a web page and a signed data file.
-:::
+The report shows the name of the person who set the shop up. When the shop moves to another Operator, the next report shows the new name. The first {{innovator.places}} builders and Operators have a badge next to their name.

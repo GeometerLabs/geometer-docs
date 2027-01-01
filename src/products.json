@@ -14,9 +14,9 @@
         { "label": "Design a system in Studio", "href": "/agents/studio/" },
         { "label": "Check your agent", "href": "/agents/check-your-agent/" },
         { "label": "Guard, the check before an action", "href": "/agents/guard/" },
-        { "label": "Set up a shop", "href": "/agents/set-up-a-shop/" },
+        { "label": "Set up a helper for a shop", "href": "/agents/set-up-a-shop/" },
         { "label": "Plugins, ready rules for a job", "href": "/agents/plugins/" },
-        { "label": "Ready-made templates", "href": "/agents/templates/" }
+        { "label": "Ready-made helpers", "href": "/agents/templates/" }
       ],
       "groups": [
         { "label": "Start here", "items": ["agents", "agents/introduction", "agents/install", "agents/quickstart", "agents/studio", "agents/concepts"] },
@@ -34,7 +34,7 @@
         },
         { "label": "Records and certificates", "collapsed": true, "items": ["agents/evidence", "agents/issue-a-certificate", "agents/verify-records"] },
         {
-          "label": "Agents for shops",
+          "label": "Helpers for shops and groups",
           "collapsed": true,
           "items": [
             "agents/agent-templates",
@@ -69,7 +69,7 @@
           ]
         },
         {
-          "label": "Ready-made templates",
+          "label": "Ready-made helpers",
           "collapsed": true,
           "autogenerate": "agents/templates",
           "translations": { "hi": "एजेंट टेम्पलेट", "ml": "ഏജന്റ് ടെംപ്ലേറ്റുകൾ", "kn": "ಏಜೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು" }

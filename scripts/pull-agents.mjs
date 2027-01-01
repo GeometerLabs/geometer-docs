@@ -10,6 +10,10 @@
 //         agents/guides/<name>/ask-card/, public/agents/guides/<name>/one-pager.<lang>.html, src/content/docs/agents/templates/<name>/index.md.
 // Titles and first lines come from src/data/pages.json, in words for a reader who is new to this: the headings in that repository name
 // internal folders and plan numbers. The two list pages are written here from the same file.
+// The README of a large template is a working document for engineers (tests, folders, open points). For such a template this site has a short page of its
+// own in src/data/templates/<name>.md, for the person who sets it up, and it links to the README. A template without such a file shows its README.
+// A template that is only a plan (its README opens with "Status: a spec") gets no page: the list names it with a link to GitHub, and scripts/make-stubs.mjs
+// sends its old address to the list.
 // Everything of the Agents product lives under /agents/ (see src/products.json); old un-prefixed addresses are redirected by scripts/make-stubs.mjs.
 // Links inside those files are relative to the source templates repo; they are rewritten to the matching page here, or to GitHub for anything else.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
@@ -71,8 +75,9 @@ for (const d of readdirSync(TEMPLATES_ROOT, { withFileTypes: true }).filter((e) 
   }
 }
 
-/** Where a file of the templates repo is shown here (a URL path), or null when it is not a page of this site. */
-function pageFor(targetPath, lang) {
+/** Where a file of the templates repo is shown here (a URL path), or null when it is not a page of this site. With an `anchor`, a README whose template
+ *  has a page of its own here (src/data/templates) is not shown either: that page has other sections, so the link goes to the README on GitHub. */
+function pageFor(targetPath, lang, anchor = "") {
   const path = relFromTemplates(targetPath);
   if (path.startsWith("..")) return null;
   if (path === "README.md") return `${prefix(lang)}/agents/templates/`;
@@ -80,7 +85,7 @@ function pageFor(targetPath, lang) {
   if (!m) return null;
   const [, domain, name, , sell] = m;
   if (!HAS_NESTED_TEMPLATES && NON_TEMPLATE_DIRS.has(domain)) return null;
-  if (!sell) return `${prefix(lang)}/agents/templates/${name}/`;
+  if (!sell) return anchor && existsSync(join(ROOT, "src/data/templates", `${name}.md`)) ? null : `${prefix(lang)}/agents/templates/${name}/`;
   let s;
   if ((s = sell.match(/^guide\.(\w+)\.md$/))) return `${prefix(s[1])}/agents/guides/${name}/`;
   if ((s = sell.match(/^ask-card\.(\w+)\.md$/))) return `${prefix(s[1])}/agents/guides/${name}/ask-card/`;
@@ -114,7 +119,7 @@ function fixLinks(text, from, lang) {
     if (/^(https?:|mailto:|#|\/)/.test(href)) return whole;
     const [file, anchor = ""] = href.split(/(?=#)/);
     const target = resolve(AGENTS, dirname(from), file);
-    const page = pageFor(target, lang);
+    const page = pageFor(target, lang, anchor);
     if (page) return `](${page}${anchor})`;
     const repoRel = relFromRepo(target);
     if (repoRel.startsWith("..")) return whole;
@@ -147,34 +152,50 @@ const whatItDoes = (folder) => {
   if (!own.length) return "The ready-made helpers are on [Streetlist](https://streetlist.in/helpers).";
   return `What it does for a place is on Streetlist: ${own.map((h) => `[${h.name}](https://streetlist.in/helpers/${h.id})`).join(", ")}.`;
 };
+/** True for a template that is only a plan: its README says so in its first line. */
+const isPlan = (body) => /^\s*> \*\*Status: a spec/.test(body);
+/** Every template page opens the same way: whom it is for, and where its everyday page is. */
+const opening = (folder) => `This page is for the person who sets the helper up. ${whatItDoes(folder)}`;
+/** The short page of a large template (src/data/templates/<name>.md), with the link to the engineers' notes at its end. */
+const shortPage = (text, folder) =>
+  `${opening(folder)}\n\n${text.trim()}\n\n## For engineers {#engineers}\n\nThe code, the tests and the working notes are [on GitHub](${GH_PACKS}/tree/main/templates/${folder}).`;
+/** Words instead of the names of that repository's working files, and instead of its name for the test service. */
+const inWords = (text) => text
+  .replaceAll("[Deferred.md](", "[a list on GitHub](")
+  .replaceAll("[Explanation.md](", "[the notes on GitHub](")
+  .replaceAll("a stand-in WhatsApp", "a test service in place of WhatsApp");
 /** A template's README for a reader of these docs: without the plan numbers of that repository ("item 11d", "decision 65", "B46") and its
- *  internal class ("Market: ..."), and with a first line that says whom the page is for. A template that is only planned says so itself. */
+ *  internal class ("Market: ..."). */
 const forReaders = (body, folder) => {
-  const text = body
+  const text = inWords(body)
     .replace(/^\s*Market: [^\n]*?(?: — \*\*(\w)([^\n]*))?\n/, (_, first, rest) => (first ? `**${first.toUpperCase()}${rest}\n` : ""))
     .replace(/^\s*Decision \d+ \([^)]*\): (\w)/, (_, first) => first.toUpperCase())
     .replace(/^(#+ .*)$/gm, (h) => h.replace(/ \((?:item|decision) \d+\w?\)|(?:, \d+ \w+ \d{4})?, decision \d+(?=\))| \(B\d+\)/g, ""));
-  return /^\s*> \*\*Status: a spec/.test(text) ? text
-    : `This page is for the person who installs the agent and changes its settings. ${whatItDoes(folder)}\n\n${text.trim()}`;
+  return `${opening(folder)}\n\n${text.trim()}`;
 };
 /** A selling guide for a reader of these docs: the words of a chat are shown as text (the "message" blocks in astro.config.mjs). A translated
  *  guide opens with a note that nobody has checked it yet; the first two lines say that, and the details behind them are folded. */
 const STILL_OPEN = { hi: "अभी क्या जाँचना बाकी है", ml: "ഇനി പരിശോധിക്കാനുള്ളത്", kn: "ಇನ್ನೂ ಪರಿಶೀಲಿಸಬೇಕಾದದ್ದು" };
-const forOperators = (body, lang) => body
+const forOperators = (body, lang) => inWords(body)
   .replace(/^(\s*)```text$/gm, "$1```message")
   .replace(/^\s*((?:> [^\n]*\n){2})((?:> [^\n]*\n)+)/, (whole, first, rest) =>
     /Machine-written/.test(first) ? `${first}\n<details><summary>${STILL_OPEN[lang]}</summary>\n\n${rest.replace(/^> /gm, "")}\n</details>\n` : whole);
 const page = (title, body, description, extra = "") => `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${extra}---\n\n${body.trim()}\n`;
 
-let guides = 0, readmes = 0;
+let guides = 0, pages = 0;
 const listing = []; // for the guides and templates index pages
+const plans = []; // the folders of the templates that are only planned
 for (const t of templates) {
   const readme = join(t.dir, "README.md");
   const src = titled(read(readme));
+  if (isPlan(src.body)) { plans.push(t); continue; }
   const own = words[`agents/templates/${t.name}`];
-  write(join(DOCS, "agents/templates", t.name, "index.md"), page(own?.title ?? src.title, fixLinks(forReaders(src.body, relFromTemplates(t.dir)), rel(readme), "en"),
+  const folder = relFromTemplates(t.dir);
+  const short = join(ROOT, "src/data/templates", `${t.name}.md`);
+  const body = existsSync(short) ? shortPage(read(short), folder) : fixLinks(forReaders(src.body, folder), rel(readme), "en");
+  write(join(DOCS, "agents/templates", t.name, "index.md"), page(own?.title ?? src.title, body,
     own?.description ?? `What the ${t.name} agent does and how it is built.`));
-  readmes++;
+  pages++;
   const sell = join(t.dir, "sell");
   if (!isDir(sell)) { listing.push({ ...t, langs: [] }); continue; }
   const langs = [];
@@ -213,11 +234,12 @@ write(join(DOCS, "agents/guides/index.md"), page(words["agents/guides"].title,
   `An **Operator** is the person who sets up a helper and looks after it, for their own place or for other people's. Each guide goes with you to one kind of place. It has the words to use, a short demonstration and the steps to set it up. The helpers themselves are on [Streetlist](https://streetlist.in/helpers).\n\nRead a guide in the language that the owner speaks. To take it with you, print it from your browser. The menus are left out on paper.\n\n## Choose a guide\n\n| Guide | What it is for | Languages |\n| --- | --- | --- |\n${guideRows.join("\n")}\n`,
   words["agents/guides"].description));
 
-const names = new Set(templates.map((t) => t.name));
-const groups = [...new Set(listed("templates").map((t) => t.group))];
-const section = (group) => `## ${group}\n\n| Agent | What it does |\n| --- | --- |\n${listed("templates").filter((t) => t.group === group && names.has(t.name)).map((t) => `| **[${t.title}](/agents/templates/${t.name}/)** | ${t.description} |`).join("\n")}\n`;
+const names = new Set(listing.map((t) => t.name));
+const shown = listed("templates").filter((t) => names.has(t.name));
+const groups = [...new Set(shown.map((t) => t.group))];
+const section = (group) => `## ${group}\n\n| Helper | What it does |\n| --- | --- |\n${shown.filter((t) => t.group === group).map((t) => `| **[${t.title}](/agents/templates/${t.name}/)** | ${t.description} |`).join("\n")}\n`;
 write(join(DOCS, "agents/templates/index.md"), page(words["agents/templates"].title,
-  `A template is an agent that is already built for one job. You change its settings, not its code: the prices, the opening hours, and what needs the owner's approval. It works inside those settings and writes down what it did.\n\nThe pages below are for the person who sets a template up. To see what one does for a place, open [the helpers on Streetlist](https://streetlist.in/helpers).\n\n${groups.map(section).join("\n")}\n## Build one yourself\n\nThe code is on [GitHub](${GH_PACKS}/tree/main/templates) under the Apache-2.0 licence. The [README there](${GH_PACKS}/blob/main/templates/README.md) lists the programs, the tests and the shared parts. To run one on your own computer, start with [What you can build for a shop](/agents/agent-templates/).\n`,
+  `A helper is an agent that is already built for one job. You change its settings, not its code: the prices, the opening hours, and what needs the owner's approval. It works inside those settings and writes down what it did.\n\nThe pages below are for the person who sets a helper up. To see what one does for a place, open [the helpers on Streetlist](https://streetlist.in/helpers). Two more helpers have pages of their own: [the credit book](/agents/credit-book/) and [keep one for me](/agents/keep-one-for-me/).\n\n${groups.map(section).join("\n")}\n## Build one yourself\n\nThe code is on [GitHub](${GH_PACKS}/tree/main/templates) under the Apache-2.0 licence, so you may change it and use it. [Ready-made helpers and your own agents](/agents/agent-templates/) says where to start.\n${plans.length ? `\n## Plans that you can comment on\n\nThese are written plans, not working helpers: ${plans.map((t) => `[${words[`agents/templates/${t.name}`]?.title ?? t.name}](${GH_PACKS}/tree/main/templates/${relFromTemplates(t.dir)})`).join(", ")}. If your group wants one of them, write to [hello@geometer.dev](mailto:hello@geometer.dev).\n` : ""}`,
   words["agents/templates"].description));
 for (const t of templates) if (!words[`agents/templates/${t.name}`]) console.warn(`No plain title for the ${t.name} template in src/data/pages.json: it is missing from the list.`);
-console.log(`Pulled ${guides} guides and ${readmes} template READMEs from ${AGENTS}`);
+console.log(`Pulled ${guides} guides and ${pages} template pages from ${AGENTS}; ${plans.length} plans are only named in the list`);

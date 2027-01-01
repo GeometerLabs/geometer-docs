@@ -1,0 +1,8 @@
+{
+  "about": "Pages that this site no longer has, with the page that answers instead. scripts/make-stubs.mjs writes a redirect page for each one, in every language, and tests/redirects.test.mjs reads the same list. The plans for community templates stay on GitHub; the list of templates links to them.",
+  "pages": {
+    "/agents/templates/community-fund/": "/agents/templates/",
+    "/agents/templates/meeting-follow-through/": "/agents/templates/",
+    "/agents/templates/self-help-group/": "/agents/templates/"
+  }
+}

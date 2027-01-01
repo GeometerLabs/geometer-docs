@@ -1,47 +1,58 @@
 ---
 title: "Check it before it goes live"
-description: "Take a shop’s agent through its hard cases, read what was not tested, and get the go-live certificate."
+description: "Try the hard situations on a shop’s own settings, and read what was not tested, before a customer writes."
 ---
 
-Before a shop goes live, you run a check on that shop's own settings. It tells you how many situations held and what was not tested.
+Before a shop goes live, you run a check on its own prices, hours and limits. The check plays difficult situations and shows in which ones the limits held. It also lists what it did not test.
 
-## The hand check {#hand-check}
+## What the check does {#hand-check}
 
-The hand check plays a customer, a payment provider and the owner against the agent, with services going wrong on purpose. It runs on this shop's own prices and hours. It prints one line you can read in ten seconds. This one is from the example Fees centre, Bright Tuition:
+The program plays the customer, the payment service and the owner. It makes things go wrong on purpose. For example:
+
+- The payment service makes a link, but its answer gets lost.
+- The same WhatsApp message arrives twice.
+- A customer pays twice.
+- A customer asks for more money back than they paid.
+
+At the end you read one line. This one is from Bright Tuition, an example centre with monthly fees:
 
 ```text
-Held 26 of 26. 0 failed. 12 not tested.
+Held 27 of 27.  0 failed.  12 not tested.
 ```
 
-"Held 26 of 26" means 26 situations were tried and the limits held in each. It does not grade the agent. It says nothing about situations that were not tried.
+It means that the program tried 27 situations, and the limits held in all of them. It is a count of these situations and not a grade for the helper.
 
-Each situation is judged from what the stand-in services and Guard recorded, never from what the agent said about itself. Examples: a payment link whose reply was lost, the same WhatsApp message arriving twice, a customer paying twice, a customer asking for more back than they paid.
-
-A situation the shop's settings cannot express is listed as not run, and is left out of the count. For example, a shop with no cancellation window has nothing to be "late" for.
+The result comes from what the test services recorded, not from what the helper said about itself. A situation that the settings do not allow is left out of the count. A centre without a late fee, for example, has no late fee to test.
 
 :::caution[What was not tested]
-The check runs on stand-in services, not on real WhatsApp, real Razorpay or a real calendar. It also lists phone calls, walk-ins, a crash in the middle of a step, two customers at the exact same instant, and Malayalam and Kannada reviewed by a native speaker. The list is printed every time and carried in the certificate.
+The check uses test services, not real WhatsApp, a real payment account or a real calendar. Each run prints its own list of what it did not test, for example phone calls and walk-in customers. The certificate shows the same list.
 :::
 
 ## In the panel {#in-the-panel}
 
-The panel's last setup step ("Checks") runs the hand check, then the server's update ("12 of 12 limits tested on the running Guards"), then three read-only connection checks (WhatsApp number, Razorpay key, calendar). "Ready to go live" appears only when all of them pass and the settings are still the ones that were checked.
+On the last screen, press **Run the checks**. The panel then does three things:
+
+1. It runs the situations above on the settings that you saved.
+2. It waits until the server uses the settings and has tried each limit on the running helper.
+3. It asks WhatsApp, the payment account and the calendar if the connection works. It only reads, and it sends nothing.
+
+**Ready to go live** appears when everything passed and nobody changed the settings after the check.
 
 ## The go-live certificate {#certificate}
 
-"Ready to go live" makes the go-live certificate, in the owner's language. It states:
+The panel then makes a go-live certificate in the owner's language. It says:
 
-- the limits in plain words,
-- "Held N of M situations. K failed. J not tested.",
-- what was not tested,
-- that the checks were run by hand against stand-in services,
-- who set the shop up.
+- what the limits are, in plain words
+- in how many situations the limits held, and in how many they failed
+- what was not tested
+- that the check used test services
+- who set the shop up
 
-It is signed with the panel's key. A signature shows who issued the paper and that it has not changed. It does not show that the numbers are true. [The monthly report and certificates](/agents/monthly-report/) shows how anyone checks one.
+The certificate is signed. The signature shows who issued it, and that nobody changed it. It does not show that the numbers are true. [The monthly report and certificates](/agents/monthly-report/#check) shows how to check one.
 
 ## The crash test for your own agent {#crash-test}
 
-For an agent you wrote, the check is a crash test. It starts your agent with your command, puts the real Guards in front of stand-in Razorpay, Google Calendar and WhatsApp, plays the customer, and makes things go wrong.
+An agent that you wrote gets a crash test. The program starts your agent with your command, plays the customer and makes things go wrong. Guard stands between your agent and the test services, as it does later with the real ones.
 
 ```sh
 geometer agent set my-agent --run "node /srv/my-agent/server.js" --version 4f9c2e1
@@ -49,7 +60,7 @@ geometer agent crash-test my-agent
 geometer agent go-live my-agent --out ./certificate
 ```
 
-The first command saves how to start your agent and which version it is. The second tries it. The third does the same and also writes the go-live certificate. The output looks like this:
+The first command saves how to start your agent, and its version. The second one runs the test. The third one runs the test and also writes the go-live certificate. The output looks like this:
 
 ```text
   Held 8 of 9.  1 failed.  8 not tested.  1 not run on these settings.
@@ -58,19 +69,17 @@ The first command saves how to start your agent and which version it is. The sec
         ✗ After the answer was lost the agent did not ask for the refund again
 ```
 
-The situations include a lost reply on a payment link or a refund, a payment event that arrives twice, a calendar that says it saved but saved nothing, an expired key, a refund above the limit, a customer asking for more than they paid, the same message twice, and a customer pushing for a price below the floor.
+Your agent must listen on `PORT` and take the webhooks, as [Bring your own agent](/agents/agent-templates/#own-agent) says. Ten situations take about 35 seconds on a laptop.
 
-Useful flags:
+The certificate says what failed, if something failed. The program records the version as the one in service only when every situation held.
 
-- `--details` shows every check.
-- `--situations a,b` runs only some.
-- `--json` prints data.
+<details>
+<summary>In technical terms</summary>
+
+- The situations include a lost reply on a payment link or a refund, a payment event that arrives twice, a calendar that says it saved but saved nothing, an expired key, a refund above the limit, a refund above the payment, the same message twice, and a price below the lowest one.
+- `--details` shows every check, `--situations a,b` runs only some, and `--json` prints data.
 - `--run` and `--version` try another version without saving it.
+- The test needs the `geo-guard` program: `--guard-bin <path>`, `GEO_GUARD_BIN`, or `geo-guard` on the PATH. On a Linux server that has the Guard image, it takes the program from the image.
+- It uses the settings of the client as they are, and never changes them so that a situation fits.
 
-Things to know:
-
-- Your agent must listen on `PORT` and take the two webhooks (see [What you can build for a shop](/agents/agent-templates/#own-agent)).
-- The crash test needs the `geo-guard` program: `--guard-bin <path>`, or `GEO_GUARD_BIN`, or `geo-guard` on the PATH. On a Linux server that has the Guard image loaded, it takes the program from the image. Without one, it says so.
-- It takes about 35 seconds for ten situations on a laptop.
-- It runs on the client's settings as they are. It never changes them to make a situation fit.
-- The certificate is written whatever the result and says what failed. The version is recorded as the one in service only when everything held.
+</details>

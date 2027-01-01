@@ -1,34 +1,37 @@
 ---
-title: "Set up with Modal"
-description: "Keep Geometer Guard on a small paired Ubuntu server, run your custom AI agent or open-weight vLLM model on Modal, and connect your place to Streetlist."
+title: "Run your agent or a model on Modal"
+description: "Your agent or your own AI model runs on Modal. Guard and the real keys stay on a small server of your own."
 ---
 
-:::caution[Not yet tried end to end]
-Written from the provider's documentation; not yet tried end to end. If a step differs on your screen, the provider's own page (linked below) is right, and the Geometer steps after it stay the same.
+You can use Modal in two ways: to run an agent that you built, or to run an AI model that you host yourself. Two machines do the work:
+
+- **Your own small server** runs Guard. It holds the real keys for payments, messages and the calendar, and it checks each action.
+- **Modal** runs your agent or your model, and holds no real keys of the business.
+
+You pay Modal and the server yourself. Geometer has one flat price for each business that you serve ([Plans and what Geometer charges](/agents/plans-and-prices/#builders)).
+
+If you only want to host a model, go to [Host your own AI model](#own-model).
+
+:::caution[Not yet tried from start to finish]
+We wrote these steps from the documentation of Modal. We have not tried them from start to finish yet. If a step looks different on your screen, the page of Modal is right (the links are at the end). The Geometer steps stay the same.
 :::
 
-This guide shows two ways to use Modal with Geometer: running a custom AI agent on a Modal web endpoint behind Guard (and connecting its place to Streetlist), and hosting an open-weight GPU model with vLLM on Modal behind Geometer's model Guard. Geometer charges for assurance (one flat builder licence per live client business; see [Plans and what Geometer charges](/agents/plans-and-prices/#builders)), not hosting: your Ubuntu server and your Modal bill are yours.
+<details>
+<summary>Why you need two machines</summary>
 
-## How the two pieces fit {#architecture}
+Modal runs Python functions and containers. It gives you no full Linux server, and no Docker inside a container. Guard and its tools need both, so they run on a small Ubuntu server of your own: [DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/). Your server also tells Geometer that it is alive, so that we can warn you when it stops.
 
-Modal runs serverless Python functions and containers, not root Ubuntu servers with `cloud-init.yaml` or Docker-in-Docker. Keep Geometer Guard and the deploy bundle on a small paired Ubuntu server ([DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/)), paired at [agents.geometer.dev/account](https://agents.geometer.dev/account/) so heartbeats run for the builder licence.
-
-Then use Modal for either or both workloads:
-
-- **Your custom AI agent:** a Modal web endpoint (`@modal.fastapi_endpoint` or `@modal.asgi_app`) that calls your Guard endpoints (`https://<your-domain>/g/<agent>/<service>`) over HTTPS and serves its customer page for Streetlist.
-- **Your own open-weight GPU model:** a vLLM OpenAI-compatible `/v1` server on Modal, wired straight into Geometer's model Guard through `model.selfHosted` in `geometer.json`.
-
-Custom agents do not run on Streetlist's shared Operator server.
+</details>
 
 ## What you need {#need}
 
-- A paired Ubuntu server running Geometer Guard with HTTPS working on your domain ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
-- A Modal account with the `modal` CLI installed and signed in (`modal setup`). See [Modal's pricing](https://modal.com/pricing) for CPU and GPU per-second rates.
-- Your custom agent code (or a vLLM inference app if you are hosting an open-weight model).
+- Your own Ubuntu server with Geometer on it, and a domain that works with HTTPS ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
+- A Modal account, and the `modal` program on your laptop, signed in with `modal setup`. See [the prices of Modal](https://modal.com/pricing).
+- Your agent in Python, or a model that you want to host.
 
-## 1. Add the agent on your Guard server {#add-agent}
+## 1. Add the agent on your server {#add-agent}
 
-Log in to your paired Ubuntu server and register your custom agent:
+Log in to your own server and add the agent. The options set its limits: the deposit that it may ask for, and the refund that it may give alone.
 
 ```sh
 geometer agent add my-agent \
@@ -37,13 +40,13 @@ geometer agent add my-agent \
   --whatsapp-number-id 123456789012345 --calendar-id shop@group.calendar.google.com
 ```
 
-(Leave out `--upstreams` and pass `--upi-id <upi-id> --payee "<name>"` instead if the place takes UPI without a payment gateway.)
+If the business takes UPI without a payment gateway, leave out `--upstreams` and write `--upi-id <upi-id> --payee "<name>"` instead.
 
-Note the Guard endpoints (`https://<your-domain>/g/my-agent/razorpay`, `https://<your-domain>/g/my-agent/whatsapp`, `https://<your-domain>/g/my-agent/calendar`) and copy the per-Guard bearer credentials from `secrets/agents/my-agent/credentials.env` on the server.
+The command prints one Guard address for each service, for example `https://<your-domain>/g/my-agent/razorpay`. Your agent also needs one pass for each address. The passes are in the file `secrets/agents/my-agent/credentials.env` on your server.
 
-## 2. Store Guard URLs and credentials in a Modal Secret {#secrets}
+## 2. Give Modal the addresses and the passes {#secrets}
 
-Create a Modal Secret in the dashboard or with the CLI so the Guard addresses and per-Guard bearer credentials from `secrets/agents/my-agent/credentials.env` are injected at runtime:
+Make a Modal Secret with the Guard addresses from step 1 and the passes from `credentials.env`:
 
 ```sh
 modal secret create my-agent-guard \
@@ -55,11 +58,11 @@ modal secret create my-agent-guard \
   GEOMETER_CALENDAR_CREDENTIAL="<calendar credential from credentials.env>"
 ```
 
-Do not put the client's real Razorpay, WhatsApp or Google Calendar keys in Modal; those stay inside Guard on your paired Ubuntu server.
+Do not put the real Razorpay, WhatsApp or Google Calendar keys in Modal. They stay in Guard, on your own server.
 
-## 3. Deploy the agent as a Modal web endpoint {#deploy}
+## 3. Start the agent on Modal {#deploy}
 
-Expose a single route with `@modal.fastapi_endpoint` or a full FastAPI app (for customer pages, `/owner` routes and webhooks) with `@modal.asgi_app`:
+This example is a small web app with one page:
 
 ```python
 import modal
@@ -83,19 +86,19 @@ def serve():
     return web
 ```
 
-Deploy it from your laptop or CI:
+Start it from your laptop:
 
 ```sh
 modal deploy app.py
 ```
 
-Modal prints an HTTPS address such as `https://<workspace>--my-agent-serve.modal.run`. For a single-route handler, `@modal.fastapi_endpoint()` produces an HTTPS URL in the same form.
+Modal prints the address, for example `https://<workspace>--my-agent-serve.modal.run`. Look at your page there. It must work without scripts, and the pages for the owner must be under `/owner` or `/o/`. See [What your page must do](/agents/deploy/connect-to-streetlist/#page-requirements).
 
-Keep customer pages as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and put owner pages under `/owner` or `/o/*`. If you want to avoid cold-start delay on customer visits, set `min_containers=1` in Modal.
+An unused app stops, and the next visitor waits while it starts. To keep one copy running, set `min_containers=1`.
 
-## 4. Connect the place to Streetlist {#streetlist}
+## 4. Give it an address on Streetlist {#streetlist}
 
-On your paired Ubuntu server, connect the Modal URL to a Streetlist slug:
+Run this on your own server:
 
 ```sh
 geometer agent streetlist my-agent \
@@ -103,31 +106,28 @@ geometer agent streetlist my-agent \
   --page-url https://<workspace>--my-agent-serve.modal.run
 ```
 
-Or open `https://<your-domain>/agents/my-agent` in the builder panel, enter the Streetlist name and your Modal URL, and choose **Connect to Streetlist**.
-
-Check the live address and stable QR link (`https://streetlist.in/p/<id>`):
+Your customers then open `https://streetlist.in/glow-salon`. To see this address and the one for the QR code, run:
 
 ```sh
 geometer agent streetlist my-agent
-geometer agent show my-agent
 ```
 
-Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your Modal endpoint with cookies stripped and redirects rewritten cleanly, and `/owner` or `/o/*` redirects to `https://<workspace>--my-agent-serve.modal.run/owner` (isolated on your Modal origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
+Customers stay on Streetlist. The owner signs in at your agent's own address on Modal. [Put your own agent on Streetlist](/agents/deploy/connect-to-streetlist/) says how this works, how to do it from your panel, and how to take the page off again.
 
-## 5. Run the crash test before launch {#check}
+## 5. Test it before you share it {#check}
 
-Before sharing the link with a client, run the crash test against your agent locally (for example starting the same FastAPI app with `uvicorn`):
+The crash test starts your agent and plays things that can go wrong, such as a lost answer or the same message twice. Run it on your own server, or on a laptop that has `geo-guard`. This example starts the same app with `uvicorn`.
 
 ```sh
 geometer agent set my-agent --run "uvicorn app:web --host 127.0.0.1 --port \$PORT" --version <git-sha>
 geometer agent crash-test my-agent
 ```
 
-See [Check it before it goes live](/agents/check-before-live/#crash-test) for what the crash test checks and what it leaves out.
+[Check it before it goes live](/agents/check-before-live/#crash-test) says what the test checks, and what it leaves out.
 
-## Host an open-weight model for the model Guard {#own-model}
+## Host your own AI model {#own-model}
 
-You can also use Modal strictly for GPU inference, running an open-weight model with vLLM behind an OpenAI-compatible `/v1` web endpoint. Point Geometer's model Guard at that endpoint in `geometer.json` on your paired Ubuntu server:
+You can also run an open model on Modal with vLLM, a program that serves AI models. On your own server, write its address into `geometer.json`:
 
 ```json
 "model": {
@@ -140,15 +140,15 @@ You can also use Modal strictly for GPU inference, running an open-weight model 
 }
 ```
 
-1. Protect your Modal vLLM endpoint with an API key (for example vLLM's `--api-key`, loaded from a Modal Secret) and hand that key to Geometer with `geometer model-key`. It goes to the model Guard only.
-2. Set `model` to the exact model name your vLLM server answers to, and optionally set `rate` to your estimated cost per million tokens in US dollars.
-3. Run `geometer check` and `geometer deploy` so the model Guard loads the new setting.
+1. Protect the model with a key, for example with the option `--api-key` of vLLM. Give this key to Geometer with `geometer model-key`.
+2. In `model`, write the exact name that vLLM answers to. In `rate`, you can write your own cost for a million tokens, in US dollars.
+3. Run `geometer check` and then `geometer deploy`.
 
-Every model call still goes through the model Guard with the same model pin, daily cap and kill switch. You can use this pattern for Geometer's own templates, or combine it with a custom agent on Modal connected to Streetlist. Full details are in [A model you host](/agents/deploy-on-your-server/#own-model).
+The daily limit and the stop switch work as for any other model. [A model you host](/agents/deploy-on-your-server/#own-model) says more.
 
-## The provider's own pages {#provider}
+## The pages of Modal {#provider}
 
-- [Web endpoints (`@modal.fastapi_endpoint` and `@modal.asgi_app`)](https://modal.com/docs/guide/webhooks)
+- [Web endpoints](https://modal.com/docs/guide/webhooks)
 - [Secrets](https://modal.com/docs/guide/secrets)
-- [Run OpenAI-compatible LLM inference with vLLM](https://modal.com/docs/examples/vllm_inference)
-- [Modal pricing](https://modal.com/pricing)
+- [Run a model with vLLM](https://modal.com/docs/examples/vllm_inference)
+- [Prices](https://modal.com/pricing)

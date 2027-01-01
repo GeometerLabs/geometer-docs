@@ -5,7 +5,7 @@ label: practical-guide
 topic: commerce
 author: "Geometer"
 published: 2026-11-04
-updated: 2026-11-09
+updated: 2027-01-02
 image:
   src: "/notes/what-you-depend-on.jpg"
   alt: "A hand turning a brass key in an old door lock."
@@ -13,7 +13,7 @@ image:
   creditUrl: "https://unsplash.com/@shaquzum"
 sources:
   - title: "Pricing"
-    url: "https://geometer.dev/pricing"
+    url: "https://agents.geometer.dev/pricing/"
   - title: "Terms of service"
     url: "https://geometer.dev/terms"
   - title: "Cancellation and refunds"
@@ -21,6 +21,8 @@ sources:
   - title: "The agent templates, in the public geometer-packs repository"
     url: "https://github.com/GeometerLabs/geometer-packs/tree/main/templates"
 corrections:
+  - "Updated 2 January 2027: you can open an account without an invitation"
+  - "Updated 1 January 2027: the paragraph on the export of a shop's records. The export was planned when this note was published, and it is built now"
   - "Updated 9 November 2026: the paragraph on what you pay now points to the pricing page, which has one price list for partners and one for builders, with no discounts"
 ending:
   kind: next
@@ -48,7 +50,7 @@ What you charge a shop is agreed between you and the shop. Geometer does not set
 
 If we change the terms, we email you at least 30 days before the change affects you. If you do not agree with it, you can stop using the service before it applies. A new price is shown on the pricing page before it applies to anyone.
 
-You can stop a shop, or close your account, at any time. There is no fee and no minimum term. Accounts are by invitation, and you must be 18 or older.
+You can stop a shop, or close your account, at any time. There is no fee and no minimum term. You must be 18 or older to open an account.
 
 ## Your shops stay yours
 
@@ -81,7 +83,7 @@ After a stretch with no answer from you, or at once if you tell us you are leavi
 
 Our terms say the data of your shops is yours and theirs, not ours, and that you can export it at any time. A shop that stops keeps free access to export its data for 90 days.
 
-That is the promise. The export tool for a shop's records is planned, not built: no shop runs live on Geometer yet, so there is no hosted shop record to export today.
+The export writes all data of a shop into files that other programs can read, with a list of checksums. A person with that folder can check it without us.
 
 ## What is true today
 

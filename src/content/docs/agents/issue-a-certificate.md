@@ -3,80 +3,113 @@ title: "Issue and share a certificate"
 description: "Turn a finished check into a certificate, show it to a customer, and see whether it still applies."
 ---
 
-A certificate reports what a finished check found and what it did not cover, signed so that others can see whether anyone changed it. This guide takes you from a finished check to a folder you can hand to a reviewer, and to an evidence export for auditors.
+A certificate says what a check found, and what the check did not cover. It is signed, so anyone can see whether somebody changed it later. This guide goes from a finished check to a folder that you can give to a customer or a reviewer.
 
 ## Before you start {#before}
 
-A certificate is made from a finished check that tried your agent's tasks. If you have not run one, start with [Check your agent](/agents/check-your-agent/). The certificate is about the code and settings as they were when the check ran.
+You need a finished check that ran your agent’s tasks. If you have none, start with [Check your agent](/agents/check-your-agent/). The certificate is about the code and the settings at the time of that check.
 
-A certificate you issue is signed with a key made on your own computer. That shows nobody changed it. It does not show who issued it, and it is not an independent assessment. See [Records and certificates](/agents/evidence/#gauges).
+Your own computer makes the key that signs the certificate. So the signature shows that nobody changed the certificate. It does not show who issued it, and it is not the opinion of somebody else. See [Records and certificates](/agents/evidence/#gauges).
 
 ## Create and read it {#draft}
 
-Run `geo assessment create`. Geometer builds the report from the newest finished check of the project and signs it with your computer's key. Nothing is signed until you run it. Creating it again for the same check returns the same report.
+Create the certificate from the newest finished check of the project:
 
-`geo assessment show <id>` reads the report in plain words: **What the check found**, then "Is it unchanged since it was signed?" and "Does it still apply to the current code and settings?", then **Rule by rule** and what was not reached. `geo assessment show <id> --html` shows the page a recipient would open, before anything leaves your computer.
-
-To also sign with the newer post-quantum method, add `--profile hybrid`. It is off by default, makes a larger file, and the person checking needs both of your computer's public keys.
-
-```text
+```bash
 geo assessment create
-geo assessment list
+```
+
+The command prints an id. Read the certificate before you give it to anyone:
+
+```bash
 geo assessment show <id>
 ```
 
+It shows what the check found, whether the certificate is unchanged, whether it still applies to your code, and then each rule. Add `--html` to see the page that the other person will open. `geo assessment list` shows all your certificates.
+
+<details>
+<summary>In technical terms</summary>
+
+- If you run `create` again for the same check, you get the same certificate.
+- `--profile hybrid` also signs with a newer, post-quantum method. It is off by default and makes a larger file, and the person who checks it needs both of your public keys.
+
+</details>
+
 ## Share it {#share}
 
-Run `geo assessment export`. Geometer writes a folder in its own records folder, never in your project. It holds a page you can read without Geometer or a network (`index.html`, with the three gauges as separate sections and no script), the evidence that may leave your computer, and a file for checking the report. Private evidence stays on your computer. Anything that looks like a password or key is withheld.
+This command writes a folder with the page `index.html`. The page opens in a browser without Geometer and without a network.
 
-To share publicly, add `--public`. It makes a separate copy, with its own name, with all private evidence left out. The original report is not changed.
-
-```text
+```bash
 geo assessment export <id> --out ./share
+```
+
+Private evidence stays on your computer, and anything that looks like a password or a key is left out. Add `--include-private` only when the other person may see the private evidence.
+
+For a copy that anyone may see, add `--public`. That copy has its own name and holds no private evidence at all.
+
+```bash
 geo assessment export <id> --out ./share-public --public
 ```
 
-Add `--include-private` to the first command only if the recipient may see private evidence.
-
-Give the recipient the folder and your public key by a route they trust, for example `geo assessment key --out <where to save the key>`. They check the report with the open verifier or with `geo assessment verify`. See [Check a signed record yourself](/agents/verify-records/).
+Give the other person your public key in a different way, for example by phone or on your website. `geo assessment key --out <file>` writes it to a file. With the key they can check the certificate themselves. See [Check a signed record yourself](/agents/verify-records/).
 
 ## Share a link {#link}
 
-A link lets someone open your certificate in a browser without installing anything. It is opt in, one certificate at a time. Nothing is uploaded unless you run `geo certificate publish` for that certificate. Certificate links are built but not switched on yet: until Geometer sets up the service, publishing shows you the preview and then says there is nowhere to publish to. If you run your own service you can publish to it with `--to`.
+Geometer does not run a public page for certificates at the moment. If your company has its own address for them, you can publish there:
 
-```text
-geo certificate publish <id>
-geo certificate publish <id> --preview
-geo certificate unpublish <id>
-geo certificate published
+```bash
+geo certificate publish <id> --to <address> --preview
 ```
 
-**Before anything is sent, you see exactly what will be uploaded:** every file and its size, the report's title, the rules it names and the code version (these can reveal what your project is), the issuer key's four-word fingerprint, and three sentences: anyone with the link can read it; it stays until you remove it; Geometer stores it and did not check it. Then you confirm. In a script, `--yes` confirms and the preview is still printed. The upload is the same bytes the preview was built from; if the certificate changed in between, it is refused.
+With `--preview` you see every file and its size, and nothing is sent. Without it, the command shows the same list and asks you to confirm.
 
-**What is public.** The separate public copy of the certificate (private evidence left out, anything that looks like a password or key withheld), the evidence allowed to leave your computer, the signed status, your public key and key log, and a random id of this computer inside the signed status entries. **What is not.** Private evidence, your project folder, file paths on your computer, the Prove record, call details and your secret key. There is no name, email or account.
+`geo certificate published` lists what you published, and `geo certificate unpublish <id>` removes it. Copies that somebody saved stay with them.
 
-**Who it is published by.** You, the builder. The page says "Stored by Geometer. Geometer did not check this certificate." It never claims that Geometer checked or vouched for it. The link ends in `#k=` and your key's id: the part after `#` is never sent to the server, and it lets the reader's browser confirm the key is the one you meant. Give the reader the issuer's key by another route, as for a shared pack.
+<details>
+<summary>In technical terms</summary>
 
-**What the page checks.** In the reader's browser it checks that the stored bytes match the link, that the key you published with sent them, and that the key is the one in the link. It does not yet check the certificate's own signature or its rules; for that, download the file and run `geo-verify assessment` with your key (see [Check a signed record yourself](/agents/verify-records/)).
+- **What is sent.** The public copy of the certificate, the evidence that may leave your computer, the signed status, your public key with its log, and a random id of this computer. Private evidence, your project folder, file paths and your secret key are never sent.
+- **What the link holds.** It ends in `#k=` and the id of your key. A browser does not send the part after `#` to the server. The reader’s browser uses it to confirm that the key is the one that you meant.
+- **What the page checks.** That the stored files match the link, and that your key sent them. It does not check the certificate’s own signature. For that, the reader downloads the file and runs `geo-verify assessment` with your key.
+- **In a script.** `--yes` confirms, and the list is still printed. If the certificate changed after the list was made, the upload is refused.
+- **Removal.** The request to remove a certificate is signed with the key of the certificate. No other key can remove it.
 
-**Remove it.** `geo certificate unpublish <id>` sends a delete signed with the certificate's key. No account or password is involved; only that key can remove it. The page then says the publisher removed it, and only the id and the time of removal are kept. Copies someone already saved cannot be recalled, and a cached copy can show for a few minutes. If you have lost the key, write to hello@geometer.dev.
+</details>
 
-## Track whether it still applies {#track}
+## See whether it still applies {#track}
 
-When your code changes after you issue a certificate, the answer to "Does it still apply to the current code and settings?" changes. Run `geo check` again, then create a new report from the new check with `geo assessment create`. The old certificate's results are never rewritten.
+When your code changes, the certificate no longer applies to it. Run `geo check` again and create a new certificate. The results in the old one stay as they were.
 
-A few commands keep a report's status honest:
+| You want to | Command |
+| --- | --- |
+| See the state of a certificate | `geo assessment status <id>` |
+| Say that you no longer stand behind it | `geo assessment withdraw <id> --reason "..."` |
+| Say that it no longer applies, because something changed | `geo assessment invalidate <id> --because subject_changed --reason "..."` |
+| Sign its state again with today’s date | `geo assessment renew <id>` |
 
-- `geo assessment status <id>` shows the signed status: issued, replaced, marked as no longer applying or withdrawn.
-- `geo assessment withdraw <id> --reason "..."` records that you no longer stand behind the report. Its results are kept as they were.
-- `geo assessment invalidate <id> --because subject_changed --reason "..."` marks it as no longer applying because something changed. The reasons are `subject_changed`, `rule_changed`, `config_changed`, `environment_changed`, `dependency_changed`, `model_changed`, `policy_changed` and `exception_changed`.
-- `geo assessment renew <id>` keeps today's check of the report with a fresh signed status and an anchor of the record.
+To run the check after every change, use `geo ci`. See [Run your checks on every change](/agents/run-in-ci/).
 
-To have the recheck run on every change, use `geo ci` in your pipeline. See [Run your checks on every change](/agents/run-in-ci/).
+<details>
+<summary>In technical terms</summary>
+
+The reasons for `--because` are `subject_changed`, `rule_changed`, `config_changed`, `environment_changed`, `dependency_changed`, `model_changed`, `policy_changed` and `exception_changed`. `renew` makes a new signed status and a new anchor of the record.
+
+</details>
 
 ## Evidence for auditors {#audit}
 
-`geo prove export --out <folder>` collects the evidence record and an anchor in one folder on your computer. Nothing is sent anywhere. The folder holds the evidence as JSON, CSV and an OpenTelemetry trace file. Add the exported certificate folder from `geo assessment export` for the report itself. The export cannot answer anything outside Guard, or whether the agent behaved correctly in production.
+`geo prove export --out <folder>` collects the evidence record in one folder on your computer. Nothing is sent anywhere. Add the folder from `geo assessment export` for the certificate itself.
 
-- [Run your checks on every change](/agents/run-in-ci/) (Make the check run on every change.)
-- [Check a signed record yourself](/agents/verify-records/) (What a recipient can check.)
+The record covers what went through Guard. It does not say what happened outside it, or whether the agent always did the right thing.
+
+<details>
+<summary>In technical terms</summary>
+
+The folder holds the evidence as JSON, CSV and an OpenTelemetry trace file, and an anchor of the record.
+
+</details>
+
+## Next {#next}
+
+- [Run your checks on every change](/agents/run-in-ci/)
+- [Check a signed record yourself](/agents/verify-records/)

@@ -79,7 +79,7 @@ The image is `ghcr.io/geometerlabs/geo-guard`, for **`linux/amd64`** and **`linu
 You need the [GitHub command line](https://cli.github.com) for the check:
 
 ```sh
-gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.4 --repo GeometerLabs/geometer-core
+gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.5 --repo GeometerLabs/geometer-core
 ```
 
 ## Kubernetes, with Helm {#helm}
@@ -135,25 +135,33 @@ We start the Compose set-up and the Helm chart for real and send calls through t
 
 </details>
 
-### Enterprise governance controls in `geo-workspace` {#governance-controls}
+### More controls for many agents {#governance-controls}
 
-Beyond single-workflow approvals, `geo-workspace` brings multi-agent and multi-environment governance into the same self-hosted console:
+When several agents work for you, the same page helps you to keep them under control.
 
-- **Central Agent Registry.** Keeps one authoritative inventory of governed agents, each with plain-English **6-boundary profiles** (Spatial, Temporal, Material, Informational, Economic, and Cognitive), version history, and fail-closed pause or retire controls.
-- **Environments, promotion, drift and rollback.** Tracks snapshots across five ordered environments (`development` → `testing` → `staging` → `shadow` → `production`) with deterministic `ConfigSHA256` digests. Promotions require **maker-checker** sign-off (the proposer cannot self-approve, and paused, retired, or expired agents are blocked), runtime configuration drift is flagged whenever the observed digest differs from the approved digest, and prior approved snapshots support atomic rollback.
-- **4-state Runtime Enforcement.** Connects governance decisions in `geo-workspace` to `geo-guard` with explicit confirmation states instead of assuming a console click took effect: **Requested** → **Accepted by governance** → **Applied by runtime** → **Independently confirmed**. When Guard or the target runtime cannot be reached, the change stays visibly marked **Enforcement pending**.
-- **Multi-Agent Delegations.** Issues bounded parent-to-child authority grants with **monotonic attenuation** — a child agent can never widen allowed actions, per-action spend limits, delegation depth, data restrictions, or expiry beyond its parent — and recursive **cascading revocation** that revokes every descendant grant whenever a parent grant is revoked.
-- **6-Boundary Multi-Resource Budgets.** Tracks shared authority and spend limits across four separated buckets — reserved, consumed, unreconciled, and remaining. Timed-out or uncertain operations stay held in unreconciled until explicitly settled rather than quietly returning capacity to remaining.
-- **Policy-Aware Routing.** Routes requests across models, human review, or a paused state by operational condition and **fails closed on fallback widening**: a fallback route can never widen data scope (`private_only` → `vpc_only` → `hosted_allowed`) or authority tier (`read_only` → `draft_only` → `bounded_action`).
-- **Continuous Assurance CLI imports.** Imports JSON reports directly from [`geo assurance`](/agents/continuous-assurance/) so offline drift checks and incident-loop denominators appear alongside workspace schedules and weekly reports.
-- **Verified fresh-machine DR export and restore.** Exports full workspace state alongside daily signed Guard evidence packs and restores cleanly onto a fresh machine, keeping quorum records, governance platform state, and deletion tombstones intact across cold restarts.
+| What you want | What the workspace does |
+| --- | --- |
+| One list of all agents | Each agent has an owner, its rules in plain words and its earlier versions. You can pause an agent or retire it. A paused agent gets no new permissions. |
+| Careful steps to production | A change goes from development to testing, staging, shadow and production. A second person approves the step to shadow and the step to production. You can go back to the last approved version. |
+| To see changed settings | The workspace compares the settings that run now with the approved ones, and marks a difference. |
+| To know that a change works | A change stays "pending" until Guard confirms it. |
+| Agents that give work to other agents | The second agent gets the same limits or smaller ones. When you take a permission back, every permission that came from it ends too. |
+| One budget for several agents | Money that is not confirmed yet stays reserved until a person settles it. |
+| To choose who handles a request | You write which AI model or which person handles each kind of work. A second choice never sees more data and never gets more rights. |
+| The weekly page after launch | The workspace reads the files of [`geo assurance`](/agents/continuous-assurance/). |
+| To move to a new machine | One file holds the rules, the decisions and the records. A new workspace checks this file before it reads it. |
 
 <details>
 <summary>In technical terms</summary>
 
-- **Continuous Assurance import endpoints:** `POST /api/v1/assurance/import-drift` accepts `geo assurance drift --json` output and `POST /api/v1/assurance/import-incident-loop` accepts `geo assurance incident-loop --json` output (requiring `approver` role or higher).
-- **MCP read-only surface:** `geo-workspace` serves 13 read-only tools over `/mcp`, including `workspace_agents`, `workspace_assurance`, `workspace_memory`, and `workspace_integrations` in addition to workflow, approval, benchmark, and evidence reads.
-- **Delegation and budget accounting:** Parent-child grants share a single `SharedBudgetID` so delegating work never duplicates spending authority, and cascading revocation traverses the full descendant tree atomically.
+- **Agents.** Each record has a profile with six boundaries (spatial, temporal, material, informational, economic, cognitive) and a state: `active`, `evaluating`, `paused` or `retired`. A paused, retired or expired agent cannot be promoted and cannot get a delegation. A pause also calls Guard's stop for that agent.
+- **Environments.** Each one has a snapshot with a `ConfigSHA256` digest. The person who proposes a promotion to `shadow` or `production` cannot approve it. When the observed digest differs from the approved one, the workspace shows drift. The approved snapshots before it stay, for a rollback.
+- **States of a change.** `requested`, `accepted_by_governance`, `applied_by_runtime` and `independently_confirmed`. When Guard does not answer, the state is `enforcement_pending`.
+- **Delegations.** A child grant can never widen the actions, the limit for one action, the depth, the data rules or the end time of its parent (monotonic attenuation). A revocation goes down the whole tree. Parent and child share one `SharedBudgetID`, so a delegation never doubles the money.
+- **Budgets.** Four parts: reserved, consumed, unreconciled and remaining. An operation with an unknown result stays in unreconciled.
+- **Routing.** A fallback never widens the data scope (`private_only`, `vpc_only`, `hosted_allowed`) or the authority tier (`read_only`, `draft_only`, `bounded_action`). When it would, the request goes to a person.
+- **Imports.** `POST /api/v1/assurance/import-drift` takes the output of `geo assurance drift --json`. `POST /api/v1/assurance/import-incident-loop` takes the output of `geo assurance incident-loop --json`. Both need the role `approver` or higher.
+- **Restore.** `POST /api/v1/project/restore` checks the digest and the hash chains of the file first. Deleted entries stay deleted.
 
 </details>
 
@@ -162,7 +170,7 @@ AI assistants can also read the workspace over MCP, the way many AI tools connec
 <details>
 <summary>In technical terms</summary>
 
-`geo-workspace` serves an authenticated, read-only **Streamable HTTP MCP endpoint at `/mcp`** (same role-based Bearer token, `viewer` role at least, no extra container). It offers `setup_charter`, `charter_template`, `charter_validate`, `charter_explain`, and the read-only tools `workspace_workflows`, `workspace_approvals`, `workspace_benchmarks`, and `workspace_evidence`.
+`geo-workspace` serves an authenticated, read-only **Streamable HTTP MCP endpoint at `/mcp`**. It takes the same Bearer token as the page, from the role `viewer` up, and needs no extra container. It has the prompt `setup_charter` and these read-only tools: `charter_template`, `charter_validate`, `charter_explain`, `workspace_workflows`, `workspace_approvals`, `workspace_benchmarks`, `workspace_evidence`, `workspace_changes`, `workspace_blindspots`, `workspace_memory`, `workspace_integrations`, `workspace_agents` and `workspace_assurance`.
 
 </details>
 
@@ -172,7 +180,6 @@ For access for your company, licences or help with set-up in your network, write
 
 ## Next {#next}
 
-- [Keep your agent checked after launch](/agents/continuous-assurance/) (`geo assurance drift`, `incident-loop`, `report`, and `schedule`.)
-- [Connect Guard to the tools you have](/agents/integrations/) (Connect Temporal, LangGraph, Google ADK, or MCP servers to `geo-guard`.)
-- [Compare AI models on your own work](/agents/bench-and-improve/) (`geo bench`, `geo review export`, and `geo improve`.)
-- [Put Geometer on your own server](/agents/deploy-on-your-server/) (A shop server that Builders and Operators run themselves.)
+- [Keep your agent checked after launch](/agents/continuous-assurance/)
+- [Connect Guard to the tools you have](/agents/integrations/)
+- [Compare AI models on your own work](/agents/bench-and-improve/)

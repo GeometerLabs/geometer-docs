@@ -24,7 +24,7 @@ ending:
   kind: next
   title: "Inspect an example assessment"
   text: "Follow the scope, problems and exclusions in the illustrative certificate."
-  href: "https://geometer.dev/assessments/illustrative-refund"
+  href: "https://agents.geometer.dev/assessments/illustrative-refund/"
   linkText: "Read the illustrative certificate"
 formerPath: "/research/reading-an-assessment"
 ---

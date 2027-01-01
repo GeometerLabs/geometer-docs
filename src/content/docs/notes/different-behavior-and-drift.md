@@ -21,7 +21,7 @@ ending:
   kind: next
   title: "Keep checking as the agent changes"
   text: "Re-run kept checks when code or tools change."
-  href: "/run-in-ci/"
+  href: "/agents/run-in-ci/"
   linkText: "Run your kept checks in CI"
 formerPath: "/research/different-behavior-and-drift"
 ---

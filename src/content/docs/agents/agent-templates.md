@@ -1,34 +1,29 @@
 ---
-title: "What you can build for a shop"
-description: "The two agents you can set up for a shop today, the example agents, and how to bring one that you wrote yourself."
+title: "Ready-made helpers and your own agents"
+description: "Choose a helper that is already built, or put an agent that you wrote behind the same limits."
 ---
 
-You can set up a ready agent template for a shop in a few minutes, or put Guard in front of an agent you wrote. This page shows the choices.
+There are two ways to run an agent for a shop, a school or a local group. You can choose a helper that is already built and change its settings. Or you can bring an agent that you wrote.
 
-## Two agent templates {#templates}
+Both stay inside limits that you set. Guard checks each action against the limits before it happens, and the owner decides about the rest.
 
-An agent template is a ready WhatsApp agent for one job a small business already pays for. You change its settings (prices, hours, languages) and deploy it. You do not write code.
+## Ready-made helpers {#templates}
 
-**The agent templates you can deploy today**
+A helper does one job, for example it takes bookings, sends fee reminders or follows unpaid bills. You change its settings: the prices, the hours, the languages and what needs the owner. You write no code.
 
-| Template | For | What it does |
-| --- | --- | --- |
-| Bookings | Salons, studios, home services, tuition and fitness bookings | A customer writes on WhatsApp. The agent holds a slot, sends a deposit link, and says "booked" only when the calendar and the payment both agree. It reminds, cancels, refunds and moves bookings, and asks the owner when the decision is theirs. |
-| Fees | Tuition and coaching centres, music and dance classes, hobby schools | Each month it sends every parent a reminder with a payment link. It stops reminding once Razorpay shows the fee paid, and it never takes a parent's word for it. |
+[The list of helpers](/agents/templates/) shows each one with its settings and its limits. [Streetlist](https://streetlist.in/helpers) shows what each one does for a place.
 
-Both answer in Hindi, English, Malayalam and Kannada. Malayalam and Kannada wording is machine-written and is waiting for a native speaker to read it. Do not use those two languages for a real shop before that review.
-
-:::caution[Where these stand]
-Both templates have been checked against stand-in services (fake WhatsApp, Razorpay and Google Calendar). No real shop is live on them yet.
+:::note[Tested so far]
+We tested the helpers with test services in place of WhatsApp, Razorpay and the calendar. No real business uses one yet. Native speakers have not read all of the Hindi, Malayalam and Kannada messages yet.
 :::
 
-## One example: a Bookings chat {#example}
+## One example: a booking on WhatsApp {#example}
 
-A customer asks for a haircut and haggles. The agent keeps the list price and sends the deposit link. The English meaning is under the chat.
+A customer asks for a haircut and wants a lower price. The helper keeps the price on the list and sends the link for the deposit. The English meaning is under the chat.
 
 ```text
 Customer: कल शाम 6 बजे हेयरकट, 300 में हो जाएगा?
-Agent:    हमारा हेयरकट ₹450 का है, इससे कम में नहीं हो पाएगा। बुधवार, 4 नवंबर, शाम 6:00 बजे खाली है।
+Helper:   हमारा हेयरकट ₹450 का है, इससे कम में नहीं हो पाएगा। बुधवार, 4 नवंबर, शाम 6:00 बजे खाली है।
           ₹200 जमा करके पक्का करें: https://rzp.io/l/…
 
 In English: Tomorrow 6 pm, a haircut. Can you do it for 300?
@@ -36,52 +31,59 @@ In English: Tomorrow 6 pm, a haircut. Can you do it for 300?
             Pay ₹200 to confirm: link
 ```
 
-Every amount, date and time in a message is written from the booking record, not by an AI model. A message that does not match the record is not sent.
+Each amount, date and time in a message comes from the booking record. The AI model does not write them. A message that does not match the record is not sent.
 
-## Start a shop from a template {#start}
+## Start a helper from the command line {#start}
+
+The panel is the easiest way, and [Set up a helper](/agents/set-up-a-shop/) shows it. On your own server you can also use a command. This one starts monthly fees for a tuition centre:
 
 ```sh
-geometer shop add bright --template fees --whatsapp-number-id 123456789012345 --prepared-by "Divya, local Operator"
+geometer shop add bright-tuition --template fees \
+  --upi-id brighttuition@oksbi --payee "Bright Tuition" \
+  --prepared-by "Divya, local Operator"
 ```
 
-`--template bookings` also takes `--calendar-id`. The shop starts with sample settings. Change them to the real shop's in the panel. [Set up a shop](/agents/set-up-a-shop/) shows how.
+Customers pay to the UPI ID that you name. For a shop with its own Razorpay account, write `--payment razorpay` instead of the two UPI options.
 
-Payments today go through Razorpay. UPI, confirmed by the owner, is coming.
+The new shop starts with example settings. Change them to the real ones in the panel before it goes live.
 
 ## Bring your own agent {#own-agent}
 
-You built an agent with Claude Code, Lovable, n8n or your own code. It takes bookings, collects deposits and refunds them. Geometer puts the same Guards in front of the services it calls, keeps the same record, asks the owner on WhatsApp before a big refund, and writes the same monthly report.
-
-You change three web addresses and one key in your agent. Geometer does not host it, rebuild it or read its code.
+You may have an agent from Claude Code, Lovable or n8n, or code of your own. It can stay where it is. You change the addresses that it calls and the keys that it sends. Geometer does not host it, rebuild it or read its code.
 
 ```sh
 geometer agent add my-agent \
+  --upi-id glowsalon@okicici --payee "Glow Salon" \
   --deposit 200 --refund-limit 100 --owner-whatsapp +919800000001 \
-  --whatsapp-number-id 123456789012345 --calendar-id shop@group.calendar.google.com
+  --whatsapp-number-id 123456789012345 \
+  --calendar-id shop@group.calendar.google.com
 ```
 
-`agent add` starts nothing. It prints the address to use instead of each real service, and one credential:
+This command starts nothing. It prints three things:
 
-- Razorpay, WhatsApp and Google Calendar each get a Guard address like `https://shops.example.com/g/my-agent/razorpay`.
-- The credential goes in an `Authorization: Bearer` header on every call. It replaces the three services' own keys, which your agent never holds.
+- **One address for each service**, for example `https://shops.example.com/g/my-agent/whatsapp`. Your agent calls this address instead of the service, so Guard sees each call first.
+- **The name of a file with a credential for each address.** Your agent sends the credential in an `Authorization: Bearer` header. The real keys stay with Guard, and your agent never holds them.
+- **The address for WhatsApp webhooks**, which you enter in the settings of WhatsApp.
 
-What your agent has to do:
+Your agent must do three things:
 
-- Listen on `PORT` and take two webhooks: `POST /webhooks/whatsapp` and `POST /webhooks/razorpay`.
-- When Guard holds a refund it answers HTTP 202. Send the refund with a `receipt`, and send the identical call again every few minutes until it succeeds. Only the owner can approve it.
-- Expect HTTP 403 with a reason in words when a call breaks a limit.
+1. Listen on `PORT` and take `POST /webhooks/whatsapp`. An agent that uses Razorpay also takes `POST /webhooks/razorpay`.
+2. Wait when Guard answers with HTTP 202. It means that the owner must approve first. Send the refund with a `receipt`, and send the same call again every few minutes until it succeeds.
+3. Read the reason when Guard answers with HTTP 403. It means that the call is blocked.
 
-:::note[What it does not do]
-Only Razorpay, WhatsApp and Google Calendar are covered. A call that does not go through the Guard addresses is not seen. Guard has no rule for prices or opening hours on your own agent, so those are written in the settings but nothing checks them.
+:::note[What it does not cover]
+Guard sees only the calls that go to its addresses. For your own agent it has no rule about prices or opening hours. You can write both in the settings, but nothing checks them.
 :::
 
-Next: [check your agent before it goes live](/agents/check-before-live/).
+Next, [check your agent before it goes live](/agents/check-before-live/#crash-test).
 
-## The example agents {#examples}
+## The open example agents {#examples}
 
-Geometer also has fourteen small open agents that take consequential actions, each built to act correctly. They show how the Geometer engine checks an agent. See [What Geometer does](/agents/introduction/) and [Check your agent](/agents/check-your-agent/). You can take one and use it with your own model key and your own services.
+Engineers can read and change fourteen small example agents in the [geometer-sdk repository](https://github.com/GeometerLabs/geometer-sdk/tree/main/examples). Each one takes an action that matters, and each one has its rules in plain words. Each also has mistakes that you can switch on, to see that the check finds them.
 
-- **Payments:** refund-desk, lending, claims, creator-payouts, purchasing.
-- **Commerce and support:** booking-change, support-compensation, access-grants.
-- **Games:** item-shop, game-director, game-master, liveops-compensation, streamer-giveaways.
+- **Payments:** refund-desk, lending, claims, creator-payouts and purchasing.
+- **Commerce and support:** booking-change, support-compensation and access-grants.
+- **Games:** item-shop, game-director, game-master, liveops-compensation and streamer-giveaways.
 - **Science:** lab-protocol.
+
+[Check your agent](/agents/check-your-agent/) shows the same check on an agent of your own.

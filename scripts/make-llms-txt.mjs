@@ -175,17 +175,17 @@ function buildLlmsTxt() {
   lines.push("# Geometer Documentation");
   lines.push("");
   lines.push(
-    "> Set limits for AI that acts in your business. Write rules in an open Charter (`geometer.charter/1`), test consequential actions under injected faults, enforce policy outside the model with Guard, and verify signed records offline.",
+    "> Geometer gives a business control over what its AI can do. Write the rules in an open file (a Charter, `geometer.charter/1`), test an agent while things go wrong, let Guard check each action before it happens, and check signed records without a network.",
   );
   lines.push("");
-  lines.push("## Coding Assistant Quickstart");
+  lines.push("## For coding assistants");
   lines.push("");
-  lines.push(`- [Geometer Coding Assistant Skill](https://agents.geometer.dev/skills.md): Versioned playbook for coding assistants working with Geometer.`);
-  lines.push(`- [Full Core Docs for LLMs](${SITE}/llms-full.txt): Clean concatenated Markdown of the Geometer Open Standard and Agents core user guides.`);
-  lines.push("- Zero-Docker 2-minute challenge: `npx -y @geometer/cli challenge double-refund` (add `--json` for machine-readable output).");
-  lines.push("- Print the canonical coding-assistant skill: `npx -y @geometer/cli skill`");
-  lines.push("- Stateless hosted Charter MCP (browser chat, read-only): `https://mcp.geometer.dev/mcp`");
-  lines.push("- Local MCP server for Claude Code / Cursor: `npx -y @geometer/cli mcp serve`");
+  lines.push(`- [Skill for coding assistants](https://agents.geometer.dev/skills.md): How a coding assistant works with Geometer.`);
+  lines.push(`- [The main guides in one file](${SITE}/llms-full.txt): The Open Standard and the guides for Geometer Agents, as plain Markdown.`);
+  lines.push("- A first example in two minutes, without Docker: `npx -y @geometer/cli challenge double-refund` (add `--json` for a program to read).");
+  lines.push("- Print the skill for a coding assistant: `npx -y @geometer/cli skill`");
+  lines.push("- MCP server that Geometer runs, for a chat in the browser (it only reads and checks rules): `https://mcp.geometer.dev/mcp`");
+  lines.push("- MCP server on your own computer, for Claude Code and Cursor: `npx -y @geometer/cli mcp serve`");
   lines.push("");
 
   // 1. Open Standard
@@ -203,11 +203,11 @@ function buildLlmsTxt() {
     lines.push("");
     for (const group of product.groups) {
       if (group.autogenerate === "agents/templates") {
-        lines.push(`- [Ready-made templates](${SITE}/agents/templates/): Open-source Apache-2.0 agent templates for common workflows.`);
+        lines.push(`- [Ready-made helpers](${SITE}/agents/templates/): Helpers for bookings, orders, fees and more. Their code is open source.`);
         continue;
       }
       if (group.autogenerate === "agents/guides") {
-        lines.push(`- [Selling guides](${SITE}/agents/guides/): Operator setup and selling guides (English, Hindi, Malayalam, Kannada).`);
+        lines.push(`- [Selling guides](${SITE}/agents/guides/): For Operators who set up helpers for others (English, Hindi, Malayalam, Kannada).`);
         continue;
       }
       for (const slug of group.items ?? []) {
@@ -241,11 +241,11 @@ function buildLlmsFullTxt() {
   out.push("# Geometer Open Standard & Agents Core Documentation");
   out.push("");
   out.push(
-    `> Full core Markdown reference for LLMs and coding assistants. Compact site index: ${SITE}/llms.txt | Coding-assistant skill: https://agents.geometer.dev/skills.md | Contact: hello@geometer.dev`,
+    `> The main guides of Geometer in one file, for coding assistants. A short list of all pages: ${SITE}/llms.txt. The skill for coding assistants: https://agents.geometer.dev/skills.md. Questions: hello@geometer.dev.`,
   );
   out.push("");
   out.push(
-    "Scope: includes the Geometer Open Standard (`/standard/`) and Geometer Agents core guides (`/agents/`). Excludes generated localized shop selling guides, generated template READMEs, and hosting-specific server recipes so context stays compact.",
+    "This file has the Open Standard (`/standard/`) and the main guides of Geometer Agents (`/agents/`). The selling guides, the pages of the ready-made helpers and the guides for single hosts are not in it, to keep it short.",
   );
   out.push("");
 

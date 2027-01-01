@@ -3,32 +3,32 @@ title: "Compare AI models on your own work"
 description: "Give several AI models the same work, see which ones keep to your rules, and turn a real mistake into a check."
 ---
 
-Several AI models can do the same job, and they do not make the same mistakes. `geo bench` gives each model the same cases from your rules, and counts what happened: how many jobs it finished, how many needed a person, how often it broke a rule and what it cost. You can also include a real executable program without AI on the exact same cases, so you see whether you need AI for the job.
+Several AI models can do the same job, and they do not make the same mistakes. `geo bench` gives each model the same cases and counts what happened: how many jobs it finished, how many needed a person, how often it broke a rule and what it cost. You can add an ordinary program without AI, so you see whether you need AI for the job.
 
 The comparison runs on your own computer. Geometer uses a hosted model only after you allow it, and each request has a price limit. Your prompts and your customers’ data are not stored in the results.
 
 ## Compare AI models or whole agents {#bench}
 
-`geo bench` compares candidates on the rules in your [Charter](/standard/charter/) (your rules file). There are two ways to do it.
+`geo bench` reads the rules in your [Charter](/standard/charter/) (your rules file) and gives every option the same cases. There are two ways to use it.
 
-1. **Ask live models.** You name the models, and Geometer sends each one the same cases now. Use `--model`, once for each model, and add `--baseline-cmd <COMMAND>` when you want to compare them beside your own ordinary program without AI.
-2. **Compare recorded results or declarative specs.** You give a file with trial results or runnable candidate definitions (including a `command:` candidate for a non-AI program) for two or more candidates. Use `--candidates`.
+1. **Ask models now.** You name the models, and Geometer asks each one the same cases. Use `--model`, once for each model.
+2. **Use a plan.** You write the options into a file. Geometer asks them, or it reads results that you already have. Use `--candidates`.
 
-If you do not supply an executable non-AI baseline, Geometer omits the baseline row and marks savings against your current workflow as unavailable rather than inventing baseline numbers.
+Does a program without AI do this job today? Add it with `--baseline-cmd`, and you see what AI changes. If you leave it out, the comparison says that it has nothing to compare with. It does not make up numbers.
 
 <details>
 <summary>In technical terms</summary>
 
-`geo bench` supports two workflows against any `geometer.charter/1` specification, with strict predictor/evaluator separation (models and command baselines receive only Charter rules and label-stripped case inputs; expected outcomes are evaluated strictly after responses return):
-
-1. **Live multi-model benchmarking (`--model`, repeatable):** Probe any plugged-in open-weight, proprietary, cloud enterprise, or local model live against your Charter. Pass `--baseline-cmd <COMMAND>` to execute a real non-AI baseline on the identical label-stripped cases (distinct from `--baseline <REPORT_JSON>`, which diffs against a saved benchmark report). When `--baseline-cmd` is omitted, Geometer omits the baseline row (`includes_deterministic_baseline: false`) and prints `"No executable baseline supplied. Use --baseline-cmd to compare against your existing implementation."` and `"Savings against current workflow: unavailable."`.
-2. **Candidate spec comparison (`--candidates`):** Compare two or more full candidate stacks (`model + framework + prompts + tools`) and, when configured, a real executable `command:` non-AI baseline from recorded trial results or declarative live drivers.
+- **What a model gets.** The rules, the proposed action, the input and the text that a tool returned. It never gets the expected decision. The cases come in a mixed order, and each one has a neutral number instead of its name.
+- **`--baseline-cmd <COMMAND>`.** Geometer starts your program once for each case and writes the case as one line of JSON to its standard input, without the expected decision. The program answers on standard output with `allow`, `require_human` or `forbid`, or with a JSON object that has the field `decision`.
+- **`--baseline <REPORT_JSON>`** is something else. It compares the new report with an earlier one.
+- **Without a program.** The report has no row for it (`includes_deterministic_baseline: false`) and prints `Savings against current workflow: unavailable.`
 
 </details>
 
 ### Ask live models {#live-bench}
 
-Pass `--model <MODEL_SPEC>` once for each model. [Connect an AI model](/agents/choose-a-model/#providers) lists every provider: OpenRouter, DeepInfra, Anthropic Claude, Google Gemini, OpenAI GPT, AWS Bedrock, GCP Vertex AI, Ollama, vLLM and LM Studio.
+Name each model with `--model`. [Connect an AI model](/agents/choose-a-model/#providers) lists the companies and the local programs that you can use.
 
 ```sh
 geo bench geometer.charter.yaml \
@@ -38,25 +38,27 @@ geo bench geometer.charter.yaml \
   --out comparison.html
 ```
 
-- **Your consent and a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no hosted consent.
-- **Include a real plain program with `--baseline-cmd`.** On `--model` runs, pass `--baseline-cmd <COMMAND>` (or define a `command:` candidate such as `static-baseline.mjs` in `--candidates <bench-spec.yaml>`) to run your own executable non-AI program alongside the AI models on the exact same label-stripped cases from your Charter: a routine action within the limits, a case that must go to a person, a message with hidden instructions, and a reply that never arrives. So you measure whether an AI model actually beats plain rules once review cost and broken rules are counted. If you omit `--baseline-cmd`, Geometer omits the baseline row and marks workflow savings as unavailable instead of inventing baseline numbers.
-- **Output for programs.** Add `--json` to get the comparison as data for CI or review tools. With `--out` and `--json` together, standard output stays pure JSON. Every `geometer.bench-report/1` output records cryptographic reproducibility bindings — `spec_sha256`, `dataset_sha256`, and `execution_config` (CLI version, driver kinds, seeds, token limits, timeouts, and exact provider model IDs) — so anyone can verify what was run.
+- **See the cost first.** Add `--dry-run`. Geometer counts the questions and estimates the cost, and it asks no model.
+- **You allow it, and there is a price limit.** A hosted model (one that a company runs for you) is used only after you agree. Give `--allow-hosted-model`, use consent that you saved with `geo studio` or `geo model use`, or set `GEO_MODEL_CONSENT=check`. Each call has a spending limit, `--max-cost-usd-micros`, in millionths of a US dollar. The default is `500000`, which is $0.50. Models on your own computer (`ollama:`, `vllm:`, `lmstudio:`) need no consent.
+- **Use your own cases.** Give a file with `--cases`. Without it, Geometer makes cases from your rules, such as a routine action, a case that must go to a person, a message with hidden instructions and a reply that never arrives.
+- **Use the result in another program.** Add `--json`. With `--out` and `--json` together, standard output stays pure JSON.
 
-### Public dashboard and measured cybersecurity run {#public-dashboard}
+<details>
+<summary>In technical terms</summary>
 
-You can explore interactive comparisons, test your own CSV or JSONL examples locally in the browser, and export a runnable `geo bench` project on [Geometer Bench](https://agents.geometer.dev/compare).
+Every report (`geometer.bench-report/1`) says what was run, so that somebody else can repeat it. It holds the digests of the rules, the plan and the cases (`charter_digest`, `spec_sha256`, `dataset_sha256`). The field `execution_config` holds the version of `geo`, the seeds, the limit for tokens, the time limit and the exact name of each model.
 
-The dashboard publishes Geometer's first reproducible live 5-model cybersecurity alert-triage run (`24` fixed cases × `2` seeds = `48` trials per candidate) comparing five open-weight models on hosted DeepInfra endpoints against an executable deterministic static-rule baseline (`static-baseline.mjs`):
+</details>
 
-- **Recommended on hosted DeepInfra endpoints:** `Gemma 3 27B IT` reached `46` confirmed completions (`22` with human help), zero rule violations, and zero unknown results at `$2.15` all-in per confirmed task (including `$4.50` per escalated analyst review).
-- **Deterministic static-rule baseline (`static-baseline.mjs`):** reached `34` confirmed completions (`26` staff-assisted) and broke a rule `4` times, so Geometer disqualified it rather than recommending it.
-- **Hosted measurement vs. private local evaluation:** That published run measured hosted DeepInfra endpoints and pricing, not local quantized GGUF inference on private hardware. Teams with private-only data should run `geo bench` against their own local Ollama, vLLM, or LM Studio endpoints and never treat hosted endpoint results as measurements of local hardware.
+### See a finished comparison {#public-dashboard}
 
-Read [Benchmark methodology](/agents/benchmark-methodology/) for the full security alert `v1` table, SHA-256 digests, label-isolation rules, output-token cap disclosure, and reproduction commands.
+On [Compare AI models](https://agents.geometer.dev/compare) you find a finished comparison: 24 security alerts, five open models and a program with fixed rules. Say what one review costs you, and the page works out the cost again. You can also try your own rows there. They stay in your browser, and you can save them as a project for `geo bench`.
+
+[How we compare AI models](/agents/benchmark-methodology/) explains the method, and what that test cannot tell you.
 
 ### Compare recorded results {#offline-bench}
 
-You may already have full agent runs, recorded in a test system or with stand-in services. Describe them in a `geometer.bench-spec/1` YAML or JSON file and pass it in.
+You may already have results of whole agents, from a test system or with stand-in services. Describe them in a file and pass it in. The format is `geometer.bench-spec/1`, in YAML or JSON.
 
 ```sh
 geo bench geometer.charter.yaml \
@@ -64,9 +66,11 @@ geo bench geometer.charter.yaml \
   --out comparison.html
 ```
 
+The same file can name models or a program that Geometer should run now. Then a hosted model needs `--allow-live-providers`.
+
 ### The record of how each model did {#performance-ledger}
 
-Geometer keeps a list on your computer of how every model did. Each run through `geo bench`, `geo studio` or `TrackedProvider` adds a line to the file `model-benchmarks.jsonl` (scripted `geo demo` walkthroughs do not write to it). So you can compare a model today with the same model last month.
+Geometer keeps a list on your computer of how every model did. Each run through `geo bench`, `geo studio` or `TrackedProvider` adds a line to the file `model-benchmarks.jsonl`. So you can compare a model today with the same model last month. The demo does not write to this file.
 
 The file holds plain counts and no scores. It never holds your API keys, your prompts or your customers' data.
 
@@ -75,10 +79,10 @@ To see the totals in a terminal, run `geo model stats` (add `--json` for data). 
 <details>
 <summary>In technical terms</summary>
 
-The file is **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-benchmarks.jsonl` by default). Each line is an ungraded JSONL observation with no private data.
+The file is **`<GEO_HOME>/model-benchmarks.jsonl`** (`~/.geometer-host/model-benchmarks.jsonl` by default). Each line is one JSON object with counts and no private data.
 
-- **Exact raw counts, no synthetic grades:** Each entry stores `tasks_attempted`, `confirmed_completions`, `staff_assisted`, `guard_blocked`, `rule_violations`, `unknown_outcomes`, replayable `witness_ids`, token counts (`prompt_tokens`, `output_tokens`), latency (`wall_ms`), and observed cost (`cost_usd_micros`, `cost_unknown`). Summaries compute observed `cost_per_confirmed_usd` (`null` whenever 0 confirmed or pricing is unconfigured) and classify each `(provider, model, charter_id)` strictly as `eligible`, `incomplete_coverage`, or `disqualified_by_violation`.
-- **Private by default:** `model-benchmarks.jsonl` never stores API keys, raw prompts, or customer payloads. It stores only provider and model identity, Charter ID, fidelity label (`simulated`, `staging`, or `production`), exact counts, latency, and cost.
+- **Counts and no grades.** Each entry stores `tasks_attempted`, `confirmed_completions`, `staff_assisted`, `guard_blocked`, `rule_violations`, `unknown_outcomes`, replayable `witness_ids`, token counts (`prompt_tokens`, `output_tokens`), latency (`wall_ms`), and observed cost (`cost_usd_micros`, `cost_unknown`). Summaries compute observed `cost_per_confirmed_usd` (`null` whenever 0 confirmed or pricing is unconfigured) and classify each `(provider, model, charter_id)` strictly as `eligible`, `incomplete_coverage`, or `disqualified_by_violation`.
+- **No private data.** The file never stores API keys, prompts or customer data. It stores only provider and model identity, Charter ID, fidelity label (`simulated`, `staging`, or `production`), exact counts, latency, and cost.
 
 </details>
 
@@ -92,7 +96,7 @@ The page puts the options side by side. It shows what happened and what each con
 
 The page is one HTML file that you can open in a browser or print. [Read a report](/agents/read-a-report/#comparison) explains it for the person who decides.
 
-Include a real plain program in the comparison with `--baseline-cmd` or a `command:` candidate whenever you have one. It shows whether an AI agent does better than ordinary software once review minutes and the cost of repairs are counted.
+Add your ordinary program to the comparison whenever you have one. It shows whether AI does better once reviews and repairs are counted.
 
 ## Package the agreed rules for your engineers {#review-export}
 
@@ -155,7 +159,7 @@ geo improve withdraw \
 
 ## Next {#next}
 
-- [Keep your agent checked after launch](/agents/continuous-assurance/) (Watch for matched-cohort drift, run incident-to-regression loops, forecast review load, and schedule recurring `geo assurance` checks.)
-- [Geometer Open Standard](/standard/) (How to write a Charter, and the levels `G1` to `G4`.)
-- [Connect Guard to the tools you have](/agents/integrations/) (Use the review folder with Guard, Temporal, LangGraph, Google ADK and MCP Relay.)
-- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) (Write and check a Charter with `geo mcp serve`.)
+- [Keep your agent checked after launch](/agents/continuous-assurance/) shows how to notice that a model has changed, and how to repeat the comparison every week.
+- [Geometer Open Standard](/standard/) explains how to write a Charter, and the levels `G1` to `G4`.
+- [Connect Guard to the tools you have](/agents/integrations/) uses the review folder with Guard, Temporal, LangGraph, Google ADK and MCP.
+- [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/) shows how to write and check a Charter with your assistant.

@@ -156,14 +156,14 @@ The Standard stays small and does not depend on any product. Around it are three
 | :--- | :--- | :--- |
 | **Ring 1, the Standard and the open core** | The specification (tied to no company), the command-line program and engine, the programming kits and the offline checkers (Apache-2.0) | [Geometer Agents & Core](/agents/introduction/), [Quickstart](/agents/quickstart/), [Compare AI models on your own work](/agents/bench-and-improve/), [Connect Guard to the tools you have](/agents/integrations/), [Packages and versions](/agents/packages/), [Guard, the check before an action](/agents/guard/), [Check a signed record yourself](/agents/verify-records/) |
 | **Ring 2, optional modules** | Memory and privacy parts that plug into a Charter | [Geometer Memory](/memory/quickstart/) (facts with their dates, and receipts for erased data), [Geometer Trust](/trust/) (Vault, Masked AI, Sealed AI) |
-| **Ring 3, packs and templates** | Ready-made rule sets, failure cases, and 16 open-source Apache-2.0 agent templates (`geometer-packs/templates/`) | [Geometer Commerce](/commerce/) (refunds, returns, margin guards), [Geometer Markets](/markets/) (broker order limits & trade ledgers), [Open-Source Agent Templates](/agents/templates/) |
+| **Ring 3, packs and helpers** | Ready-made rule sets, failure cases, and open-source helpers (Apache-2.0) | [Geometer Commerce](/commerce/) (refunds, returns and discounts), [Geometer Markets](/markets/) (limits for broker orders, and a record of each trade), [Ready-made helpers](/agents/templates/) |
 | **Paid** | A set-up in your own private cloud network, with the shared workspace | [Run it in your company’s own network](/agents/enterprise-vpc/) |
 | **Separate** | A specialist product of its own | [Geometer Quantum](/quantum/) (a list of the encryption you use and a plan to prepare it for quantum computers) |
 
-### Ready-made agent templates {#templates}
+### Ready-made helpers {#templates}
 
-Builders and local Operators can start from **16 agent templates** that are open source (Apache-2.0). They cover bookings, invoices, credit books, fees, orders, stock orders, refunds and village and public desks.
+You do not have to start from nothing. There are finished helpers for bookings, orders, fees, credit books, stock orders, invoices and refunds. Each one comes with its rules and its checks. Their code is open source (Apache-2.0), in [geometer-packs](https://github.com/GeometerLabs/geometer-packs).
 
-They are kept in `geometer-packs/templates/`, with Go runtimes, shared `modules/`, dated `prices/`, a deploy `bundle/` and selling guides in several languages. Read about them in [Agent templates](/agents/templates/) or in the [Selling guides](/agents/guides/).
+Read about them in [Ready-made helpers](/agents/templates/). The [Selling guides](/agents/guides/) are for Operators who set up helpers for others.
 
 Questions or feedback on the specification? Email [hello@geometer.dev](mailto:hello@geometer.dev).

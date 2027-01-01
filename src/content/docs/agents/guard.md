@@ -52,21 +52,45 @@ An approver can let specific calls skip one rule for a while, for example one or
 
 Two controls stop calls quickly. `geo guard kill` makes Guard refuse every new call until you run `geo guard kill --off`. `geo guard agent-stop` stops the new calls of one agent without stopping the others. Anything already sent is not undone. It is listed as still in progress until the tool answers.
 
-You can also map operations to named categories in `[primitives.categories]` (for example `money_movement = ["refund"]`) and turn off just one category through `POST /admin/categories/revoke` (inspect active switches with `GET /admin/categories`). Calls in a revoked category are blocked (or routed to a configured fallback) while read-only or unrelated operations keep working.
+You can also stop one kind of action only, for example everything that moves money. Reading and all other work goes on.
 
-## Leases, freshness, provenance and Simplex fallbacks {#primitives}
+<details>
+<summary>In technical terms</summary>
 
-When your workflow delegates work to sub-agents or acts on changing data, you can add an optional `[primitives]` block to `guard.toml`. Guard evaluates these rules inside the same deterministic Layer-0 kernel (`AuthorityKernel`) that `geo kernel eval` runs offline, and writes a three-stage `stage_receipt` into the evidence ledger for each evaluated call.
+Name the kinds of action in `[primitives.categories]` of `guard.toml`, for example `money_movement = ["refund"]`. `POST /admin/categories/revoke` switches one off, and `GET /admin/categories` shows the state of each. A call of a stopped kind is blocked, or it goes to the fallback that you set.
 
-- **Authority leases and vector budgets.** Register short-lived leases via `POST /admin/leases`, list them with `GET /admin/leases`, and revoke them with `POST /admin/leases/{id}/revoke`. Each lease bounds an agent across tools, operations, categories, expiry time, optional input freshness (`max_staleness_ms`), and simultaneous saturating budgets (`currency_minor_units`, `effect_count`, `llm_tokens`, `compute_ms`, `records_read`). Child leases must strictly narrow their parent (`child ⊑ parent`). Agents attach their lease with the `X-Geometer-Lease` header (and optional `X-Geometer-Charges` and `X-Geometer-Snapshot` headers). You can check leases and parent-child attenuation offline with `geo lease validate <file.json>` and `geo lease attenuate <parent.json> <child.json>`.
-- **Input-freshness watchdogs.** Declare authoritative reads under `[[primitives.read_operations]]` and freshness ceilings under `[[primitives.freshness_rules]]`. Guard caches verified `2xx` read responses and decays missing, clock-skewed, snapshot-mismatched, or expired reads to `unknown` (failing closed with HTTP `409` unless a fallback is configured) instead of letting an agent write against stale data.
-- **Wire-level argument provenance.** Under `[[primitives.provenance_rules]]`, pin a write argument (such as a refund amount or recipient ID) to a field observed in a fresh authoritative read. Setting `allow_numeric_le = true` permits exact fixed-point subsets (for example a partial refund less than or equal to the verified order total).
-- **Bounded call-sequence rules.** Under `[[primitives.sequence_rules]]`, enforce `required_prior` (for example requiring a recent read or plan before a write) or `forbidden_after` inside a fixed-capacity ring (`ring_capacity`). If the ring evicts entries inside a rule's lookback window, Guard reports `unknown` rather than guessing pass.
-- **Simplex fallback routing.** Under `[[primitives.simplex_fallbacks]]`, attach a pinned deterministic fallback (`deterministic_handler`, `reduce_only`, `read_only_fallback`, or `reconcile_lookup`) to triggers such as `stale_context`, `budget_exhausted`, `boundary_breach`, `unknown_outcome`, `model_timeout`, or `category_revoked`. When triggered, Guard answers HTTP `409` with `Guard-Fallback: true`, `Guard-Fallback-Mode`, `Guard-Fallback-Target`, and the `stage_receipt` so the caller can execute the deterministic path instead of blindly retrying.
-- **Call-bound hardware approvals.** When `[primitives.hardware_approval]` sets `required = true`, approvers fetch a call-bound challenge from `GET /admin/approvals/{id}/challenge` (`geo-hw-approval/1`) and include a signed `hardware_assertion` (`webauthn_es256`, `webauthn_ed25519`, or `ed25519_key`) when calling `POST /admin/approvals/{id}/approve`. Guard verifies the signature and WebAuthn challenge/RP-ID/UV binding before accepting the approval.
-- **Offline trace evaluation.** Run `geo kernel eval <trace.json>` (or `--json` for canonical output) to evaluate a policy and call trace offline through the exact same `AuthorityKernel`. Exit code `0` means every call was allowed, `1` means at least one call was denied or fell back, and `2` means at least one call ended in `unknown` or `hold`.
+</details>
 
-> **Durability across restarts:** Leases, spent vector budgets, paused categories, and verified hardware approvals are stored durably in Guard's SQLite or PostgreSQL database (charged atomically in the same transaction as admission so concurrent replicas cannot double-spend a lease) and survive restarts. Cached reads and recent call sequences are held in memory and expire on restart, failing closed to `unknown` (or routing to a configured fallback) until refreshed.
+## More rules for larger set-ups {#primitives}
+
+These rules are optional. They help when one agent gives work to other agents, or when your data changes often.
+
+| Rule | What Guard does |
+| --- | --- |
+| A permission with an end | An agent gets a permission with its tools, an end time and a budget. When it gives work to a second agent, that agent gets the same limits or smaller ones. You can take the permission back at any time. |
+| Fresh data only | Guard refuses a call that rests on old data. The agent must read the data again first. |
+| Values from your own system | Guard compares a value in the call, such as an amount or a receiver, with the value that your own system gave. |
+| The right order of steps | Guard asks for one step before another, such as a look at the order before a refund. It can also forbid a step after another one. |
+| A second way | When a rule stops a call, Guard names the simpler way that you chose. The agent does not have to try again and again. |
+| Approval with a hardware key | An approval counts only when the person confirms it with a passkey or a hardware key. |
+
+Permissions, budgets and approvals survive a restart of Guard. Data that an agent read before the restart counts as old.
+
+<details>
+<summary>In technical terms</summary>
+
+The settings are in the optional block `[primitives]` of `guard.toml`. Guard checks them in the same program code that `geo kernel eval` runs on a file (the `AuthorityKernel`), and writes a `stage_receipt` into the record for each call.
+
+- **Permissions (authority leases).** `POST /admin/leases` registers one, `GET /admin/leases` lists them, and `POST /admin/leases/{id}/revoke` ends one. A lease limits the tools, operations, categories, end time, age of the input (`max_staleness_ms`) and several budgets at once: `currency_minor_units`, `effect_count`, `llm_tokens`, `compute_ms` and `records_read`. A child lease must be narrower than its parent (`child ⊑ parent`). The agent sends its lease in the header `X-Geometer-Lease`, and can add `X-Geometer-Charges` and `X-Geometer-Snapshot`. `geo lease validate` and `geo lease attenuate` check leases without Guard.
+- **Fresh data.** Name the reads in `[[primitives.read_operations]]` and their highest age in `[[primitives.freshness_rules]]`. Guard keeps the answers of reads that ended with `2xx`. A read that is missing, too old or for another snapshot counts as `unknown`, and Guard answers `409` unless you set a fallback.
+- **Values from your system (provenance).** A rule in `[[primitives.provenance_rules]]` ties an argument of a write to a field of a fresh read. With `allow_numeric_le = true`, a smaller number is fine too, for example a part of a refund.
+- **Order of steps.** Rules in `[[primitives.sequence_rules]]` use `required_prior` or `forbidden_after`. Guard keeps the last calls in a ring of a fixed size (`ring_capacity`). When a call that a rule needs is no longer in the ring, the result is `unknown`.
+- **A second way (Simplex fallback).** `[[primitives.simplex_fallbacks]]` ties a fixed handler (`deterministic_handler`, `reduce_only`, `read_only_fallback` or `reconcile_lookup`) to an event such as `stale_context`, `budget_exhausted`, `boundary_breach`, `unknown_outcome`, `model_timeout` or `category_revoked`. Guard then answers `409` with `Guard-Fallback: true`, `Guard-Fallback-Mode`, `Guard-Fallback-Target` and the `stage_receipt`.
+- **Hardware keys.** With `required = true` in `[primitives.hardware_approval]`, the person who approves gets a challenge from `GET /admin/approvals/{id}/challenge` (`geo-hw-approval/1`). Their signed answer (`webauthn_es256`, `webauthn_ed25519` or `ed25519_key`) goes with `POST /admin/approvals/{id}/approve`.
+- **A test without Guard.** `geo kernel eval <trace.json>` runs rules and calls from a file. Exit code `0` means that every call was allowed, `1` that at least one was refused or sent to a fallback, and `2` that at least one ended in `unknown` or `hold`.
+- **Restarts and copies.** Leases, used budgets, stopped categories and hardware approvals are in Guard's database (SQLite or PostgreSQL). Guard charges a budget in the same transaction that admits the call, so two copies of Guard cannot spend it twice. Kept reads and the ring of calls are in memory only.
+
+</details>
 
 ## When a tool says OK {#outcome}
 
@@ -97,30 +121,51 @@ docker run -d --name guard --read-only \
 
 Point your agents at port 8080. Guard's admin port (approvals, the kill switch, status) is separate; publish it only to places you trust.
 
-## Guard in front of a stdio MCP server {#mcp-stdio}
-
-Some agents start their tool server as a program and talk to it over standard input and output. Guard can sit in front of such a server on one computer. This is for development only.
-
-Start the bridge in place of the server: `geo-guard mcp-stdio --config guard.toml -- <the server's command>`, with the agent's Guard credential in `GEO_GUARD_AGENT_TOKEN`. Each message the agent writes is decided by the same rules, approvals and tool checks as a call over HTTP, and only an allowed call reaches the server. A refused or held call comes back to the agent as a tool error. The server's own secrets go in a `[child_env]` table of `guard.toml` (use `${env:NAME}` or `${file:/path}`); only the server sees them, never the agent that started the bridge. Messages are handled one at a time in the order they arrive, so a slow call holds up the ones behind it.
-
 **Is it healthy?** Guard answers `/healthz` (is it running) and `/readyz` (should it be sent calls) on a third port, 8081, with no password. They say only "ok", "starting" or "draining". The image checks itself with `geo-guard health`, so you do not need curl inside it. `docker ps` shows the result.
 
 **Stopping.** `docker stop` tells Guard to finish. It reports "draining" for a second, stops taking new calls, lets the calls already running reach the tool and be recorded, and then exits. If a tool can take a long time to answer, start the container with `--stop-timeout` set longer than that, so Docker waits for it. Use `--restart unless-stopped` to bring it back after a crash.
 
 You can also change a few settings with environment variables: `GEO_GUARD_LISTEN`, `GEO_GUARD_ADMIN_LISTEN`, `GEO_GUARD_HEALTH_LISTEN`, `GEO_GUARD_UPSTREAM` and `GEO_GUARD_STATE`. The mode (watching or stopping) is only ever set in the file.
 
-## Evidence for MCP calls {#mcp-evidence}
+## Guard in front of a tool program on your computer {#mcp-stdio}
 
-Every MCP `tools/call` that Guard decides, over HTTP or through the stdio bridge (including a server wrapped with `geo mcp wrap` and set to guard mode), adds one entry to the evidence, next to the decision it belongs to. It holds the server's name (`[mcp] server`, or the name of the wrapped server, or the tool name of the deployment), the tool, the outcome of the decision (allowed, held, refused, or in watching mode would-hold and would-refuse), a digest of the request, a digest of the reply (or none, lost, or error), and the time. The chain of records is checked as before, by the open verifier.
+Some agents start their tools as a program on the same computer. Guard can stand in front of such a program too. Use this only while you build.
 
-The entry holds digests, not values. To keep the arguments and the reply as well, set `record_values = true` under `[mcp]` in `guard.toml`. They are then stored as a locked payload apart from the chain, which you can delete or redact with `geo prove retention` without breaking the chain. The decision's own arguments are, as always, stored with sensitive-looking values already removed.
+<details>
+<summary>In technical terms</summary>
+
+This is for an MCP server that talks over standard input and output. Start the bridge in place of the server: `geo-guard mcp-stdio --config guard.toml -- <the server's command>`, with the agent's Guard credential in `GEO_GUARD_AGENT_TOKEN`.
+
+- The same rules, approvals and tool checks decide about each message as for a call over HTTP. Only an allowed call reaches the server. A refused or held call comes back to the agent as a tool error.
+- The server's own secrets go into the table `[child_env]` of `guard.toml` (use `${env:NAME}` or `${file:/path}`). Only the server sees them, never the agent that started the bridge.
+- Guard handles the messages one at a time, in the order they arrive. A slow call holds up the ones behind it.
+
+</details>
+
+## What the record keeps about MCP calls {#mcp-evidence}
+
+MCP is the way many AI tools connect to other programs. For each tool call over MCP, the record says which tool was called, what Guard decided and when. It keeps a fingerprint of the call and of the answer, not the content.
+
+<details>
+<summary>In technical terms</summary>
+
+Every MCP `tools/call` that Guard decides adds one entry next to the decision it belongs to. This is true over HTTP, through the stdio bridge, and for a server wrapped with `geo mcp wrap` in guard mode. The entry holds:
+
+- the name of the server (`[mcp] server`, or the name of the wrapped server, or the tool name of the deployment) and the tool
+- the outcome: allowed, held or refused, or in watching mode would-hold and would-refuse
+- a digest of the request, and a digest of the reply (or none, lost, or error)
+- the time
+
+To keep the arguments and the reply as well, set `record_values = true` under `[mcp]` in `guard.toml`. Guard then stores them as a locked payload apart from the chain. You can delete or redact them with `geo prove retention`, and the chain stays whole. Guard removes values that look sensitive from the decision's own arguments before it stores them.
+
+</details>
 
 ## Your decisions are recorded {#record}
 
-Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and blocking calls in production. Guard's decisions also go into the Prove record. See [Records and certificates](/agents/evidence/). The names you type are stored as typed. This computer has no accounts, so Geometer cannot check who you are.
+Each step is kept as a separate decision with who made it and when: a rule being proposed, someone accepting what it means, turning it on as a check, and blocking calls in production. Guard's decisions also go into the Prove record. See [Records and certificates](/agents/evidence/). Geometer stores the names as you type them. This computer has no accounts, so Geometer cannot check who you are.
 
 ## Next {#next}
 
-- [Let Guard watch first](/agents/watch-with-guard/) (Set Guard up step by step.)
-- [Approve or decline a waiting action](/agents/approve-held-calls/) (Use the three choices.)
-- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)
+- [Let Guard watch first](/agents/watch-with-guard/)
+- [Approve or decline a waiting action](/agents/approve-held-calls/)
+- [What each tool may do now](/agents/autonomy/)

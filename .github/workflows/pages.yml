@@ -38,8 +38,10 @@ jobs:
       - run: npm run build
         env:
           AGENTS_DIR: ${{ github.workspace }}/packs-src
-      # Fail the deploy on a broken internal link, an old docs path with no page here, a lost /agents/ redirect or a leak on a Trust page.
+      # Fail the deploy on a broken internal link, an old docs path with no page here, a lost /agents/ redirect, or wording that does not belong in the docs.
       - run: npm run check
+      # Fail it too when a page names a geo command that is newer than the release on the install page.
+      - run: node scripts/check-release.mjs
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist

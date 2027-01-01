@@ -3,28 +3,25 @@ title: "Use Geometer from your coding assistant"
 description: "Add Geometer to Claude Code or Cursor, write your rules with its help, check your agent and fix what broke."
 ---
 
-If you build your agent with Claude Code or Cursor, you can stay in the assistant. It inspects your project read-only, asks you four questions and writes your rules into a file, the [Charter](/standard/charter/). Then you say “check my agent with Geometer”, get a short answer, fix the code together, and check the fix.
+If you build your agent with Claude Code or Cursor, you can stay in the assistant. It reads your project, asks you four questions and writes your rules into a file, the [Charter](/standard/charter/). Then you say “check my agent with Geometer”, get a short answer, fix the code together, and check the fix.
 
-## Start in two minutes without Docker {#challenge-and-skill}
+## Try it in two minutes {#challenge-and-skill}
 
-Before connecting a sandbox or Docker, you and your coding assistant can try a real failure and load Geometer's full playbook directly:
-
-- **Two-minute double-refund challenge (zero Docker, zero keys):** Run this in any terminal to see a lost reply trigger a double refund and inspect the ledger-reconciled fix. Add `--json` when running from an assistant.
+Let your assistant show you a real mistake first. An agent pays a refund twice, and you correct it together. This needs Node.js, and no Docker or keys. [Fix a double refund](/agents/quickstart/#double-refund-challenge) explains each step.
 
 ```sh
 npx -y @geometer/cli challenge double-refund
 ```
 
-- **Geometer coding-assistant skill & docs index:** Print the versioned skill right from the CLI, or point your assistant to the hosted Markdown skill and LLM documentation index.
+Then give your assistant Geometer's guide. It lists the commands, tells the assistant how to read the answers, and names the steps that need your yes.
 
 ```sh
 npx -y @geometer/cli skill
 ```
 
-  - Skill file: `https://agents.geometer.dev/skills.md`
-  - Docs index for LLMs: `https://docs.geometer.dev/llms.txt` (full Open Standard and Agents core Markdown at `https://docs.geometer.dev/llms-full.txt`)
+The same guide is online at `https://agents.geometer.dev/skills.md`. For assistants that read web pages, `https://docs.geometer.dev/llms.txt` lists the pages of these docs, and `https://docs.geometer.dev/llms-full.txt` holds the full text of the Standard and the Agents pages.
 
-- **Map your project before editing anything:** Run `geo map` to see your project's agents, tools, and boundaries in one read-only view, and run `geo effects` to list the consequential actions (refunds, messages, deletes, ledger writes) that need a Charter first.
+Before your assistant changes anything, let it look at your project. `geo map` lists the agents and the tools. `geo effects` lists the actions that change something, such as refunds, messages and deletes. Both only read.
 
 ## Write your rules in Claude.ai or ChatGPT {#streamable-http}
 
@@ -125,6 +122,6 @@ The Claude Code line follows the current Claude Code documentation for adding a 
 
 ## Next {#next}
 
-- [Quickstart](/agents/quickstart/) (Try the double-refund challenge, the demo, or Studio in two minutes.)
-- [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (The same steps in the terminal.)
-- [Check your agent](/agents/check-your-agent/) (What a check does.)
+- [Quickstart](/agents/quickstart/) has the double refund, the demo and Studio.
+- [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) shows the same steps in the terminal.
+- [Check your agent](/agents/check-your-agent/) explains what a check does.

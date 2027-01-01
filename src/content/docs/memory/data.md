@@ -32,7 +32,7 @@ A list that only grows. It holds the actions an agent tried, which ones worked, 
 
 ### User preferences and working notes {#user-preferences-and-working-notes}
 
-A language choice, a delivery instruction, or a short note that an agent writes for itself. These have limits on size and age and pass safety checks. They are never mixed into company rules.
+A language choice, a delivery instruction, or a short note that an agent writes for itself. Memory limits their size and age, and checks each one. They are never mixed into company rules.
 
 ## 2. Eight kinds of data that belong somewhere else {#2-eight-kinds-of-data-and-workloads-geometer-memory-does-not-handle--and-why}
 

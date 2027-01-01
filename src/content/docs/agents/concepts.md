@@ -3,46 +3,59 @@ title: "Checks, rules and problems"
 description: "The words that Geometer uses, each explained once."
 ---
 
-This page explains the words Geometer uses when it checks an agent, and how they fit together. Guard, what Guard does for each tool and certificates have their own pages.
+Geometer uses a few words again and again. This page explains each one with an example.
 
 ## How the pieces fit {#overview}
 
-A **project** holds one or more **agents**. Each agent has **tasks** and calls **tools**. Some operations of those tools change something in the world; those are **actions**. **Rules** say what must always be true about the actions. A **check** runs the tasks while injecting **faults** into the tool calls and tests the rules. When a rule breaks, you get a **problem**. You **replay** the problem, change your code, **check the fix** and **keep the check** so your CI re-runs it.
+Your **agent** calls **tools**, such as a payment service. Some calls change something. Those are **actions**. A **rule** says what must always be true about the actions. A **check** runs your agent, makes things fail on purpose, and tests the rules. When a rule breaks, you get a **problem**. You change your code and keep the check, so that the same mistake does not come back.
+
+| Word | Example |
+| --- | --- |
+| Agent | A program that answers customers and can give refunds |
+| Task | “Refund order 1042” |
+| Tool | The payment service |
+| Action | To pay the money back |
+| Rule | One refund for each request |
+| Fault | The payment service does its work, but its answer gets lost |
+| Problem | The customer got the money twice |
 
 ## Project {#project}
 
-A project is a folder on your computer, such as the root of a repository, that holds your agent and the things around it. Geometer opens it read-only, works out what it contains and keeps everything it learns in its own records folder, not in your project. Opening a project does not run, install or change anything. See [Where your records live](/agents/install/#records).
+A project is the folder on your computer that holds your agent. Geometer reads it. When you open a project, Geometer does not run, install or change anything in it. It keeps its own records in [another folder](/agents/install/#records).
 
-`geo onboard` shows what Geometer found: agents and their tasks, outside services, the project's own tests and the rules that apply. Geometer reads files such as `package.json`, `pyproject.toml`, `go.mod`, `compose.yaml` and Dockerfiles. If it cannot work something out, it asks at most one grouped question with a suggested answer. Your answers are remembered for the project.
+`geo onboard` shows what Geometer found: the agents and their tasks, the outside services, your own tests and the rules. If something is not clear, it asks one question with a suggested answer, and it remembers your answer.
 
-If you want Geometer to use hand-written declarations instead of inferring them, you can declare tools, tasks, rules, workloads and conversations in a `.geometer/` folder, or keep them in a folder outside the project and pass it with `--declarations`. Declared files win over inferred ones.
+<details>
+<summary>In technical terms</summary>
+
+Geometer reads files such as `package.json`, `pyproject.toml`, `go.mod`, `compose.yaml` and Dockerfiles. You can also write the tools, tasks, rules, workloads and conversations yourself, in a `.geometer/` folder. You can keep those files outside the project and name their folder with `--declarations`. What you wrote wins over what Geometer worked out.
+
+</details>
 
 ## Agent and task {#agent-task}
 
-An **agent** is a program that uses an AI model to decide what to do and then calls tools: for example, a support agent that issues refunds. A **task** is one thing Geometer asks the agent to do, such as answering a customer who wants a refund. Geometer takes tasks from your declarations or, when you have none, from what it can read in the project, such as examples in your README and your evaluation cases. It also runs the same request twice to see what a repeated request does.
+An **agent** is a program that uses an AI model to decide what to do, and then calls tools. A **task** is one thing that Geometer asks the agent to do, such as to answer a customer who wants a refund. You can write the tasks yourself. If you have none, Geometer takes examples from your project, and it sends the same request twice to see what the agent does then.
 
-During a check, Geometer answers your agent's model calls with a stand-in, so a check does not need a model and repeats the same answers. The stand-in shows how your application and the check behave, not how a real model behaves. To try a real model, see [Connect an AI model](/agents/choose-a-model/).
+During a check, a stand-in answers in the place of the AI model. So a check needs no model and gets the same answers every time. It shows how your program behaves, not how a real model behaves. To try a real one, see [Connect an AI model](/agents/choose-a-model/).
 
 ## Tool and action {#tool-action}
 
-A **tool** is something your agent calls to do work: a payment service, an email service, a database or a tool server. Each tool has **operations**, such as `payments.refund`. An operation that changes something is an **action**, and actions are what authority is described for.
+A **tool** is something that your agent calls to do work, such as a payment service, an email service or a database. Each tool has **operations**, such as `payments.refund`. An operation that changes something is an **action**.
 
-During a check, outside services are simulated. Nothing real is charged, sent or changed. Geometer records what the agent asked for and what each simulated tool did, and it keeps the tool's own record of effects apart from the agent's account of what happened.
+During a check, Geometer simulates the outside services. Nothing real is charged, sent or changed. Geometer writes down what the agent asked for, and separately what each simulated tool did.
 
 ## Rules {#rules}
 
-A **rule** is something that must always be true, for example "a refund is paid at most once per request". Geometer tests rules during every run.
+A **rule** is something that must always be true, for example “a refund is paid at most once for each request”. Geometer tests the rules in every run.
 
-Rules come from two places. Rules you declare are yours. **Suggested rules** are read from your code: your database schema, your API description, the way your agent calls outside services and your tests. A model can suggest more, if you choose one; see [Connect an AI model](/agents/choose-a-model/).
+You can write rules yourself. Geometer also **suggests** rules that it reads in your code, such as in the database schema, the API description and your tests. `geo rules propose` lists the suggestions. You decide about each one with `geo rules review <ID>`:
 
-`geo rules propose` lists the suggestions. With `geo rules review <ID>`, you decide what to do with each one:
-
-- **`--accept`.** The rule is checked from now on, and a run that breaks it is shown as a confirmed problem. It fails your CI only if you also add `--enable-ci`. Until then its problems stay suggestions in CI.
-- **`--reject`.** The rule is set aside and not suggested again.
+- **`--accept`** means that the rule counts from now on. A run that breaks it is a confirmed problem. Add `--enable-ci` if it should also stop your CI.
+- **`--reject`** means that Geometer puts the rule aside and does not suggest it again.
 
 ## Keep a number inside a range {#number-bounds}
 
-A rule can keep a number that your agent sends to a tool inside a range, for example "a shop price is between 1.00 and 1000.00" or "a spawn is at most 500 units". Declare it in `.geometer/rules.toml`:
+A rule can keep a number inside a range, for example “a shop price is between 1.00 and 1000.00”. Write it in `.geometer/rules.toml`:
 
 ```toml
 [[rule]]
@@ -55,74 +68,122 @@ min = "1.00"
 max = "1000.00"
 ```
 
-`field` is the name of the call's argument; for a number inside another object, join the names with a dot, such as `amount.value`. Give `min`, `max` or both. Both are allowed values themselves, so a price of exactly 1000.00 passes. Write money as text such as `"80.00"` or as a whole number: Geometer compares them exactly, with no rounding. In a check, the agent may send the number as text or as a number. Guard, in front of the real service, is stricter: it lets the number through only as a JSON number (`80.00`, not `"80.00"`), and where both ends of the range are whole numbers, only a whole number, because the service may read text or a fraction another way.
+Both ends are allowed, so a price of exactly 1000.00 passes. In a check, a call outside the range is a problem. Guard refuses such a call before it is sent, and says which limit it broke.
 
-Geometer checks every call the agent makes to that operation. A call outside the range is a problem, and Guard refuses it before it is sent, saying which side of the range it broke. A call with no such argument, or with a value that is not a number, is never counted as fine: the result is "cannot tell", and Guard refuses the call unless you chose otherwise. If your tool's own description already gives a `minimum` or `maximum`, Geometer suggests this rule from it, and it is checked only after you choose **Use this rule**.
+<details>
+<summary>In technical terms</summary>
+
+- `field` is the name of the call’s argument. For a number inside another object, join the names with a dot, such as `amount.value`. Give `min`, `max` or both.
+- Write money as text, such as `"80.00"`, or as a whole number. Geometer compares it exactly, without rounding.
+- In a check, the agent may send the number as text or as a number. Guard is stricter. It lets the number through only as a JSON number (`80.00`, not `"80.00"`). When both ends of the range are whole numbers, it lets only a whole number through, because the service may read text or a fraction in another way.
+- A call without the argument, or with a value that is not a number, does not count as fine. The result is “cannot tell”, and Guard refuses the call unless you chose otherwise.
+- If your tool’s own description has a `minimum` or a `maximum`, Geometer suggests the rule. It counts after you accept it.
+
+</details>
 
 ## Checks {#checks}
 
-A **check** is one run of the whole routine against a project. `geo check` starts one. There are three ways Geometer can check a project, and the output says for each whether it will run here and why not when it will not:
+A **check** is one run of Geometer on your project. `geo check` starts it. There are three ways to check a project. The output says which of them work for yours, and why the others do not.
 
-- **Test the AI agent with things going wrong.** Geometer runs your agent's tasks and makes things fail on purpose. This finds mistakes like a customer charged twice or an email sent five times.
-- **Send requests to the app's API.** Geometer starts your app and sends it sequences of requests, such as create, read back, change and delete, each time from a clean database. This finds requests that crash the app or leave data in a wrong state.
-- **Run the project's own tests.** Geometer runs the tests you already have inside a container. This shows whether they pass in a clean environment, and it only finds what your tests already cover.
+- **Test the AI agent while things go wrong.** Geometer runs your agent’s tasks and makes things fail on purpose. This finds mistakes such as a customer who is charged twice.
+- **Send requests to your app’s API.** Geometer starts your app and sends requests that create, read, change and delete, each time with an empty database. This finds requests that stop the app or leave wrong data.
+- **Run your own tests.** Geometer runs them in a container. This shows whether they pass in a clean place.
 
-Two further checks use a model: `geo model-upgrade` (a model change) and `geo stability` (constraint stability). See [Connect an AI model](/agents/choose-a-model/) and [Check your agent](/agents/check-your-agent/).
+Geometer keeps the record of every check, also of one that you stopped.
 
-Every check you start keeps its record, including ones you stopped or that were cut short.
+Two more checks use a real model. `geo model-upgrade` compares a new model with the old one, and `geo stability` looks at whether an agent keeps its rules in a long conversation. See [Connect an AI model](/agents/choose-a-model/) and [Check your agent](/agents/check-your-agent/).
 
-## Situations and fault kinds {#situations}
+## What goes wrong on purpose {#situations}
 
-A **fault** is a kind of failure at one tool action. `geo status` lists, for each action, which kinds of fault Geometer can create and which were tried:
-
-**The kinds of fault Geometer can create**
+A **fault** is one kind of failure at one action. `geo status` lists, for each action, which kinds of fault are possible and which were tried.
 
 | Kind | What happens |
 | --- | --- |
-| Normal run | Nothing goes wrong. This is the comparison for every other run. |
-| Reply lost | The service did what was asked, but its answer never arrives. Agents often try again, which can repeat a charge or an email. |
-| Request lost | The request never reaches the service, so nothing happens there. The agent sees a closed connection. |
-| Partial effect | A call that creates several parts has only some of them applied before the reply is lost. |
-| Acknowledgement lost | For a queue, the message that says "I handled this" never arrives, so the queue delivers the message again. |
-| Crash and restart | The agent's process is killed while it waits at a call and started again. The simulated tools and the container's disk survive; the agent's memory does not. |
+| Normal run | Nothing goes wrong. Every other run is compared with this one. |
+| Reply lost | The service did its work, but its answer does not arrive. Agents often try again, and that can repeat a payment or an email. |
+| Request lost | The request does not reach the service, so nothing happens there. |
+| Partial effect | A call makes several things, and only some of them are made. |
+| Acknowledgement lost | For a queue, the message “I did this” does not arrive, so the queue delivers the work again. |
+| Crash and restart | The agent stops while it waits for an answer, and starts again without its memory. |
 
-Each combination of tool and fault is tried and the rule held, tried and a rule broke, or not tried yet. It counts as tried when it was tried within the check's budget. What was not tried stays listed as not tried, so what was not checked reads as territory to explore. It is a coarse summary of what was stored and never a percentage. The report also names what Geometer does not model, and the summary says nothing about those. Duplicate delivery of a request, for example, is not a kind of fault.
+The report says which combinations were tried, and which were not. It gives no percentage, because a percentage would hide what nobody tried.
 
-To try one combination, run `geo check --fault <kind> --at <tool>`: Geometer explores that kind of fault at that tool and says that is what it did. A crash is offered at most once per run and only where the agent is waiting at a call. A partial effect applies only to a call that declares its parts.
+<details>
+<summary>In technical terms</summary>
+
+- A combination counts as tried when a run reached it within the budget of the check.
+- To try one combination, run `geo check --fault <kind> --at <tool>`.
+- A crash happens at most once in a run, and only while the agent waits at a call. A partial effect is possible only for a call that names its parts.
+- In a crash, the simulated tools and the container’s disk stay. The agent’s memory does not.
+- Some things are not modelled, such as a request that the network delivers twice. The report names them.
+
+</details>
 
 ## Problems {#problems}
 
-A **problem** is a run in which a rule broke, written as what happened to a customer or record. Problems come in two kinds:
+A **problem** is a run in which a rule broke. Geometer describes it by what happened to a customer or a record. There are two kinds.
 
-- **Confirmed**: a rule you rely on broke. Fix these first.
-- **Possible**: a suggested rule broke. Decide with `geo rules review` whether the rule is right.
+- **Confirmed** means that a rule of yours broke. Fix these first.
+- **Possible** means that a suggested rule broke. Decide first whether the rule is right, with `geo rules review`.
 
-A problem is described by its consequence first. The full record of a problem (`geo ci --json`, or `explain_problem` in your coding assistant) holds the rule with what was expected and observed, each step your agent or app took, the effects recorded by the simulated tools and which of them the tool itself confirmed. It also lists what the run did not cover, so you know the limits of what it shows. Geometer compares the runs where the rule broke with the runs where it held, for example that every broken run had a lost reply on the refund. With fewer than three runs on either side it says it cannot tell which differences matter. It lists what it did not compare, such as the values inside calls and the timing.
+<details>
+<summary>What the full record of a problem holds</summary>
+
+You see it with `geo ci --json`, or with `explain_problem` in your coding assistant. It holds:
+
+- the rule, with what was expected and what happened
+- each step that your agent or app took
+- the effects that the simulated tools recorded, and which of them the tool itself confirmed
+- what the run did not cover
+
+Geometer also compares the runs in which the rule broke with the runs in which it held. It may find, for example, that the reply to the refund was lost in every broken run. With fewer than three runs on one side it says that it cannot tell.
+
+</details>
 
 ## Replay {#replay}
 
-**Replay** repeats a problem from a clean start, with the same answers as the first time. Because the model's answers come from a recorded tape, a replay checks your application, not the model. A problem you can repeat exactly is a problem you can fix and check again.
+**Replay** repeats a problem from a clean start, with the same answers as the first time. A problem that you can repeat is a problem that you can fix and check again. Run `geo replay <finding>`.
 
-Replay comes in forms, and Geometer says which one it used:
+The model’s answers come from a recording. So a replay checks your program, not the model.
 
-- **Exact.** The recorded run, including the faults, is repeated from a clean reset. This is what `geo replay <finding>` does. With `--clean-worker`, the replay runs on a second clean worker, with a fresh records folder and fresh containers from a copy of the project at the recorded revision. It reports exact, property reproduced, diverged or incompatible.
-- **Bounded.** A search limited to one kind of fault at one tool, under the usual budgets. It is an ordinary exploration, so it can find new problems.
-- **Checking a fix.** The recorded run on your code as it is now, plus a bounded set of nearby cases. See the next section.
+<details>
+<summary>In technical terms</summary>
 
-A problem whose run cannot be repeated is detected before anything starts, and the command says why in words.
+- **Exact.** Geometer repeats the recorded run with its faults, from a clean reset. With `--clean-worker` it does so on a second clean worker, with a new records folder, new containers and a copy of the project at the recorded version. The result is exact, property reproduced, diverged or incompatible.
+- **Bounded.** A search for one kind of fault at one tool, within the usual budget. It can find new problems.
+- **Checking a fix.** The recorded run on your code as it is now, and some cases that are close to it. See the next part.
+
+If a run cannot be repeated, the command says so before anything starts.
+
+</details>
 
 ## Checking a fix {#verify}
 
-`geo verify <finding>` (checking your fix) replays the problem on your changed code, confirms that the run really reached the point where the rule broke, and tries a few nearby cases. It answers `reproduced`, `no_longer_reproduced`, `inconclusive` or `incompatible`. The counts say what was checked: the recorded run and a number of nearby cases, not every situation. Geometer never calls a problem fixed without that qualification.
+`geo verify <finding>` runs the same problem on your changed code, and tries a few cases that are close to it. The answer is one of four: the problem came back, it did not come back, Geometer could not tell, or the recording does not fit your code any more.
+
+The answer also says how many cases were tried. It is not a statement about every situation.
+
+<details>
+<summary>In technical terms</summary>
+
+The four answers are `reproduced`, `no_longer_reproduced`, `inconclusive` and `incompatible`. Geometer first confirms that the run really reached the place where the rule broke.
+
+</details>
 
 ## Kept checks {#kept-checks}
 
-`geo regression keep <finding>` records a problem as a check that can be re-run on every future version of your code. Geometer stores it in its records and writes a reviewable file under `.geometer/regressions/` in your project. Commit the file with your fix. `geo ci` and `geo regression run` re-execute your kept checks on the current checkout. A kept check that reproduces the problem is a confirmed failure, one that cannot be decided is missing evidence, and one that cannot run is an infrastructure failure.
+`geo regression keep <finding>` keeps a problem as a check. Geometer writes a file into `.geometer/regressions/` in your project. Commit that file together with your fix. From then on, `geo ci` tries the same situation again on every version of your code.
 
-When a kept check expects a different outcome than the original run, for example a fix that refuses a duplicate request with a 409, you allow that outcome explicitly with `geo regression keep --allow node=outcome`. That is a decision you make, and Geometer records it.
+<details>
+<summary>In technical terms</summary>
+
+- A kept check that finds the problem again is a confirmed failure. One that cannot decide is missing evidence, and one that cannot run is an infrastructure failure.
+- Sometimes a fix gives another result than the first run, for example when it refuses a repeated request with a 409. Then allow that result with `geo regression keep --allow node=outcome`. Geometer records your decision.
+
+</details>
 
 ## Next {#next}
 
-- [Guard, the check before an action](/agents/guard/) (How Geometer watches and blocks calls as they happen.)
-- [What each tool may do now](/agents/autonomy/) (How to read what Guard does with each action.)
-- [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) (The step-by-step guide.)
+- [Guard](/agents/guard/) checks each action before it happens.
+- [What each tool may do now](/agents/autonomy/) shows what Guard does with each action.
+- [Fix a problem and keep the check](/agents/fix-and-keep-a-check/) has the steps.

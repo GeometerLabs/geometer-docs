@@ -20,7 +20,7 @@ ending:
   kind: next
   title: "Check an agent’s actions"
   text: "See how to run a check against your own agent."
-  href: "/check-your-agent/"
+  href: "/agents/check-your-agent/"
   linkText: "Read the checking guide"
 formerPath: "/research/code-scanning-evals-and-action-assurance"
 ---

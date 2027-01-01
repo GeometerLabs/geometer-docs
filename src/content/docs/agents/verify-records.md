@@ -12,7 +12,7 @@ Geometer's verifier and record formats are open source under Apache-2.0, so anyo
 - **`geo-verify`**, a command-line program and Rust library that checks an exported **evidence pack** and an **assessment certificate** using only files you give it. It uses no network, no database and no Geometer installation.
 - **The contract schemas** that the records follow, with generated Rust, TypeScript and Python code and shared test vectors.
 
-It is licensed under Apache-2.0 and is in alpha, so the formats may still change. Geometer itself is closed source. A copy of `geo-verify` also ships with Geometer and is linked next to `geo`, but the point of the open repository is that a reviewer can build it from source, read the code that decides what "verified" means, and run it without installing Geometer.
+The `geo` command and Guard are in the same repository, also under Apache-2.0. The formats may still change. A copy of `geo-verify` comes with Geometer, next to `geo`. A reviewer does not need that copy. They can read the code that decides what "verified" means, build it from source, and run it without Geometer.
 
 ## What a result means {#answers}
 
@@ -64,7 +64,7 @@ echo $?
 
 The repository includes a small signed pack and two anchors to try, in `crates/geo-verify/tests/fixtures/profile`. All keys and seeds in the fixtures are public synthetic constants and must never be trusted for real data.
 
-The same check from Geometer is `geo prove verify PACK --anchor FILE`. The [verify page](https://geometer.dev/verify) on this site runs the same core in your browser. Selected files stay on your device. It is the same implementation in a different interface, not an independent verifier.
+The same check from Geometer is `geo prove verify PACK --anchor FILE`. The [verify page](https://agents.geometer.dev/verify/) runs the same checker in your browser. The files that you choose stay on your device. It is the same program behind another screen, and not an independent checker.
 
 ## Check an assessment certificate {#certificate}
 
@@ -92,5 +92,5 @@ Run `geo-verify assessment --help` for the full list. Get the key file from the 
 
 The evidence pack is `geometer.evidence-pack` version 1 and the assessment bundle is `geometer.assessment-bundle` version 1. Inside a version, schema changes are additive only. The repository's documents describe the formats: the [verification profiles and evidence pack](https://github.com/GeometerLabs/geometer-core/blob/main/docs/VERIFY_PROFILES.md) and the [contracts](https://github.com/GeometerLabs/geometer-core/blob/main/contracts/README.md). To report a vulnerability in the verifier, see its security policy in the repository.
 
-- [Verify in your browser](https://geometer.dev/verify) (Check a supported evidence pack against anchors, locally.)
+- [Verify in your browser](https://agents.geometer.dev/verify/): check a record against its anchors, on your own device.
 - [Records and certificates](/agents/evidence/) (How the records are made.)

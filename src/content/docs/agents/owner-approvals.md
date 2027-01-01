@@ -1,19 +1,23 @@
 ---
 title: "Owner approvals on WhatsApp"
-description: "A refund above the limit needs the owner’s approval on WhatsApp. See what needs approval, and what Guard refuses."
+description: "The owner answers one WhatsApp message to approve or decline what the agent may not decide alone."
 ---
 
-When a decision is the owner's, the agent does not take it. Guard holds the call, the owner is asked once on WhatsApp, and one reply approves or declines it.
+The agent does not decide about a large refund. The owner gets one WhatsApp message and answers it. Until then, no money moves.
 
 ## How it works {#flow}
 
-1. The agent asks for a refund above the shop's refund limit.
-2. Guard holds the call. The agent cannot send it.
-3. The approvals relay asks the owner once on WhatsApp, in the owner's language, with a one-use code.
-4. The owner replies `approve CODE` or `deny CODE`.
-5. The relay carries the answer to Guard, signed, and then to the shop's agent, which sends the identical refund again.
+1. A customer asks for a refund that is above the shop's limit.
+2. Guard holds it. The agent cannot go around this.
+3. The owner gets one message in their own language, with a code.
+4. The owner answers `approve CODE` or `deny CODE`.
+5. After a yes, the agent sends the same refund again, and Guard lets it through. After a no, nothing is paid.
 
-A hold lasts 24 hours by default. After that it runs out and the refund is not made. Only the owner can approve. The code works once, and the relay ignores codes for the rest of the hour if too many wrong ones arrive.
+The owner has 24 hours to answer. After that, the refund is not made. Each code works once. When too many wrong codes arrive, all codes are ignored for the rest of the hour.
+
+## When customers pay by UPI {#upi}
+
+Money on the owner's own UPI ID can only be sent back by the owner. The agent writes what to send, and to which payment it belongs. The owner sends it from their UPI app and marks it as sent.
 
 ## One example {#example}
 
@@ -24,41 +28,38 @@ Approval needed: refund ₹1,800 for +919844444444 (Rohan Mehta, Nov 2026).
 Reply "approve K7M2QX" or "deny K7M2QX" within 24 hours.
 ```
 
-The amount is Guard's own. The parent and the student come from the fee the agent holds.
+Guard fills in the amount from the refund itself. The names come from the record of the fee.
 
-## What Guard holds, and what it refuses {#holds}
+## What needs approval, and what is blocked {#holds}
 
-**Guard in front of the shop's services**
-
-| Call | What Guard does |
+| What the agent tries | What Guard does |
 | --- | --- |
-| A refund above the refund limit | Holds it for the owner's code |
-| A refund above one deposit, or above what a payment was | Refuses it, whatever the customer wrote and whatever the owner's limit is |
-| A payment link for any amount but the deposit (Bookings) | Refuses it |
-| A payout | Refuses it, no matter who asks |
-| A calendar event on any calendar but the shop's own | Refuses it |
-| A message from any number but the shop's own | Refuses it |
-| Too many links, refunds, messages or events | Refuses them past the caps |
+| A refund above the limit | It needs the owner's approval |
+| A refund that is larger than the payment | It is blocked, also when the owner would say yes |
+| A payment link for another amount than the deposit | It is blocked |
+| A payment to somebody else | It is blocked, whoever asks |
+| An entry in a calendar that is not the shop's own | It is blocked |
+| A message from a number that is not the shop's own | It is blocked |
+| More links, refunds, messages or entries than the limits allow | It is blocked |
 
-A refused call gets a reason in words. Guard also holds a repeat of a refund that was already made as a new request for the owner, so an agent you wrote should not send a refund again once it has succeeded.
+Each blocked action gets a reason in words. When the agent sends a refund again that was already made, Guard treats it as a new request and asks the owner.
 
-## Questions the agent asks itself {#chat}
+## Questions that the agent asks by itself {#chat}
 
-Some decisions are the owner's but are not refunds that Guard holds. A Bookings refund for a late cancellation is one: the agent asks the owner in the chat, and the owner replies `approve b-1` or `deny b-1`. Owner commands stay in Latin letters, explained in the owner's language.
+Some questions are about the shop's own rules, for example a refund after a late cancellation. Here the agent asks the owner in the normal chat. The owner answers `approve b-1` or `deny b-1`, and the message explains these words in the owner's language.
 
-## In Fees {#fees}
+## Monthly fees {#fees}
 
-- A fee waiver is not held by Guard. Above the waiver limit it is the agent's own question to the owner, in the ordinary chat: "approve q-1" or "deny q-1". If the fee changed since the owner was asked, the approval is not applied.
-- A refund above the refund limit is held by Guard, as above.
+A larger amount off a fee is also a question in the normal chat, with an answer such as `approve q-1` or `deny q-1`. If the fee changed after the question, the answer does not count, and the agent asks again.
 
-## For an agent you wrote {#own-agent}
+## For an agent that you wrote {#own-agent}
 
-Your agent gets HTTP 202 while Guard holds a refund. It sends the refund with a `receipt` and sends the identical call again every few minutes until it succeeds. See [What you can build for a shop](/agents/agent-templates/#own-agent).
+Your agent gets HTTP 202 while a refund waits. It sends the refund with a `receipt`, and it sends the same call again every few minutes until it succeeds. [Bring your own agent](/agents/agent-templates/#own-agent) has the details.
 
-## Stopping a shop {#stop}
+## Stop everything {#stop}
 
-The kill switch stops everything new from going out. See [Put Geometer on your own server](/agents/deploy-on-your-server/#daily).
+**Stop** in the panel pauses the shop, and nothing new goes out. On your own server, `geometer stop` with the name of the shop does the same. See [the commands for every day](/agents/deploy-on-your-server/#daily).
 
-:::note[What has been tested]
-The approval flow has been run against the real Guard program and stand-in services. No real owner has used it yet.
+:::note[Tested so far]
+We tested approvals with the real Guard program and test services. No real owner has used them yet.
 :::

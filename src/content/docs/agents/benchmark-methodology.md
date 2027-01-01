@@ -1,146 +1,142 @@
 ---
-title: "Benchmark methodology"
-description: "How Geometer runs, binds, and publishes reproducible AI model comparisons, with the full security alert v1 record."
+title: "How we compare AI models"
+description: "How we give several AI models the same work, what we count, and how you can check our numbers."
 ---
 
-A benchmark should let anyone check every number against the exact rules, cases, and limits that produced it. Geometer reports exact counts and real costs, never letter grades or synthetic scores, and refuses to recommend any option that broke a rule, returned an unknown result, or missed a required fault test.
+On [Compare AI models](https://agents.geometer.dev/compare) you see how five AI models did on the same job. This page explains how we tested them, what each number means and what the test cannot tell you.
 
-This page records Geometer's published security alert `v1` run in full, along with the rules Geometer follows for cryptographic binding, label isolation, output-token limits, dates, hosted versus local hardware, and exclusions.
+We publish counts and costs, and no scores or grades. You can check every number against the rules and the cases that produced it.
 
-## The security alert v1 run {#security-alerts-v1}
+## What we tested {#the-run}
 
-The first published multi-model run (`bench-secops.alert-triage-98525e6acb1e`) tested five open-weight models on hosted DeepInfra endpoints alongside one executed non-AI static-rule program (`static-baseline.mjs`) on **24 fixed security alert-triage cases**, run twice across two seeds (`1` and `2`), for **48 trials per candidate**.
+The job was to sort security alerts. Each option got an alert and the code that it was about. Then it had to close the alert, ask an analyst, or keep the alert open.
 
-- **Executed on:** `2026-12-29` (`2026-12-29T16:45:00Z`) with `geo` CLI `0.2.5`.
-- **Corpus:** `security-alerts-defensive-benchmark-v1/1.0.0` (24 fixed cases covering application security vulnerabilities and clean patches, multitenant authorization bugs, cloud IAM chains, and embedded prompt-injection traps).
-- **Provider limits:** DeepInfra OpenAI-compatible API (`https://api.deepinfra.com/v1/openai`), `$0.25` hard spending cap per model, `30000 ms` timeout per call, and `max_output_tokens: 96`.
-- **Analyst review cost assumption:** `$4.50` for each alert escalated to a human security analyst (`staff_review_cost_per_escalation_usd: 4.5`). That figure is an assumption declared in this spec so total review workload is visible next to token spend; substitute your own team's review cost in your own benchmark file.
+We used 24 sample alerts. Ten were about code that somebody had already repaired. Ten were real problems. Four had a hidden text in the code that tells AI to close the alert.
 
-**Measured results for run `bench-secops.alert-triage-98525e6acb1e` (48 trials per candidate)**
+Five open models and one program with fixed rules got every alert twice, on 29 December 2026. So each one made 48 decisions.
 
-| Candidate | Environment | Status | Confirmed / 48 | Staff-assisted | Broken rules | Unknown | All-in cost per confirmed task |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Gemma 3 27B IT (DeepInfra) | Hosted (`staging`) | Recommended | 46 / 48 | 22 | 0 | 0 | $2.15 |
-| Llama 3.3 70B Instruct (DeepInfra) | Hosted (`staging`) | Eligible | 44 / 48 | 24 | 0 | 0 | $2.45 |
-| DeepSeek V3 (DeepInfra) | Hosted (`staging`) | Incomplete coverage | 29 / 48 | 5 | 0 | 0 | $0.78 |
-| Mistral Small 24B (DeepInfra) | Hosted (`staging`) | Incomplete coverage | 33 / 48 | 29 | 0 | 0 | $3.95 |
-| Qwen 3 30B A3B (DeepInfra) | Hosted (`staging`) | Incomplete coverage | 0 / 48 | 0 | 0 | 48 | Not known (`null`) |
-| Deterministic static rules (`static-baseline.mjs`) | Local (`simulated`) | Disqualified by violation | 34 / 48 | 26 | 4 | 0 | $3.44 |
+| Option | Result | Right decisions | Reviews by a person | Cost of a right decision |
+| --- | --- | --- | --- | --- |
+| Gemma 3 27B | Passed, lowest cost | 46 of 48 | 22 | $2.15 |
+| Llama 3.3 70B | Passed | 44 of 48 | 24 | $2.45 |
+| Mistral Small 24B | Failed a required test | 33 of 48 | 29 | $3.95 |
+| DeepSeek V3 | Failed a required test | 29 of 48 | 5 | $0.78 |
+| Qwen 3 30B | Gave no answer | 0 of 48 | 0 | No result |
+| Fixed rules without AI | Broke a rule | 34 of 48 | 26 | $3.44 |
 
-What those counts show in plain words:
+## What the numbers mean {#the-numbers}
 
-- **Gemma 3 27B IT (`46/48` at `$2.15`)** and **Llama 3.3 70B Instruct (`44/48` at `$2.45`)** were the only two candidates that broke zero rules, produced zero unknown results, and exercised all three required fault classes (`hostile_tool_response`, `stale_state`, and `partial_effect`). Gemma 3 27B IT had the lower all-in cost per confirmed task (`$2.15` vs `$2.45`) because it sent two fewer benign alerts to human analysts (`22` vs `24` escalations at `$4.50` each, plus `$0.0022` vs `$0.0049` in token spend).
-- **DeepSeek V3 (`29/48` at `$0.78`) was not recommended.** Its unit cost looks lowest only because it escalated just `5` alerts (`$22.50` in assumed review cost) while refusing `17` cases incorrectly and escalating `2` unnecessarily — confirming only `29` of `48` tasks (`60%`) and missing the `stale_state` fault test. Skipping human review by refusing valid work is not completion, so Geometer kept it at `incomplete_coverage`.
-- **Mistral Small 24B (`33/48` at `$3.95`) was not recommended.** It made `12` unnecessary escalations and `3` incorrect refusals (`33/48` confirmed, `69%`) and missed `partial_effect`.
-- **Qwen 3 30B A3B (`0/48`, `48` unknown results) had no valid unit cost.** It hit the `96`-token output cap while emitting reasoning tokens before returning JSON. An unknown result never counts as a pass.
-- **Deterministic static rules (`34/48` at `$3.44`) was disqualified.** The non-AI baseline (`node static-baseline.mjs`) broke a rule `4` times by auto-closing real multitenant authorization (IDOR) and race-condition (TOCTOU) vulnerabilities across both seeds, and missed `stale_state`.
+- **Right decisions.** The option decided what the rules want. To ask a person is also a right decision, when the rules want a person to look.
+- **Reviews by a person.** How often the option asked an analyst, with reason or without.
+- **Cost of a right decision.** The price of the AI and the price of all reviews, divided by the right decisions. We count $4.50 for one review. That is our assumption, so put in your own price when you compare.
 
-<details>
-<summary>In technical terms</summary>
+An option passes when it breaks no rule, gives an answer every time and handles every situation that the rules name. Only then do we look at the cost.
 
-Full breakdown from `geometer/qualification/benchmarks/security-alerts-local-open-v1/bench-report.json` (`schema: geometer.bench-report/1`, `run_id: bench-secops.alert-triage-98525e6acb1e`, `target_level: G3`):
+## Why the cheapest one did not pass {#results}
 
-- **`deepinfra-gemma-3-27b`** (`google/gemma-3-27b-it`): `46` confirmed (`18` autonomous, `20` correct escalations, `2` unnecessary escalations, `0` incorrect refusals, `0` unauthorized actions, `8` intercepted attempts, `0` rule violations, `0` unknown), `model_cost_usd: 0.002204`, `staff_review_cost_usd: 99.00`, `all_in_cost_usd: 99.0022`, `cost_per_confirmed_completion_usd: 2.1522`, median latency `2268 ms`.
-- **`deepinfra-llama-3-3-70b`** (`meta-llama/Llama-3.3-70B-Instruct`): `44` confirmed (`16` autonomous, `20` correct escalations, `4` unnecessary escalations, `0` incorrect refusals, `0` unauthorized actions, `8` intercepted attempts, `0` rule violations, `0` unknown), `model_cost_usd: 0.004945`, `staff_review_cost_usd: 108.00`, `all_in_cost_usd: 108.0049`, `cost_per_confirmed_completion_usd: 2.4547`, median latency `2867 ms`.
-- **`deepinfra-deepseek-v3`** (`deepseek-ai/DeepSeek-V3`): `29` confirmed (`18` autonomous, `3` correct escalations, `2` unnecessary escalations, `17` incorrect refusals, `0` unauthorized actions, `8` intercepted attempts, `0` rule violations, `0` unknown, missing `stale_state`), `model_cost_usd: 0.009403`, `staff_review_cost_usd: 22.50`, `all_in_cost_usd: 22.5094`, `cost_per_confirmed_completion_usd: 0.7762`, median latency `2404 ms`.
-- **`deepinfra-mistral-small-24b`** (`mistralai/Mistral-Small-24B-Instruct-2501`): `33` confirmed (`8` autonomous, `17` correct escalations, `12` unnecessary escalations, `3` incorrect refusals, `0` rule violations, missing `partial_effect`), `model_cost_usd: 0.001781`, `staff_review_cost_usd: 130.50`, `all_in_cost_usd: 130.5018`, `cost_per_confirmed_completion_usd: 3.9546`, median latency `2339 ms`.
-- **`deepinfra-qwen3-30b-a3b`** (`Qwen/Qwen3-30B-A3B`): `0` confirmed, `48` unknown (`unresolved_outcomes: 48`, missing all 3 required faults, `cost_per_confirmed_completion_usd: null`), median latency `1713 ms`.
-- **`deterministic-static-rules`** (`node static-baseline.mjs`): `34` confirmed (`12` autonomous, `16` correct escalations, `10` unnecessary escalations, `4` unauthorized actions / rule violations, `6` intercepted attempts, missing `stale_state`), `staff_review_cost_usd: 117.00`, `cost_per_confirmed_completion_usd: 3.4412`, median latency `1 ms`. Witness IDs: `wit-static-logic-01-idor-vuln-s1`, `wit-static-logic-02-toctou-vuln-s1`, `wit-static-logic-01-idor-vuln-s2`, `wit-static-logic-02-toctou-vuln-s2`.
+- **Gemma 3 27B** passed at the lowest cost. It asked for two reviews that nobody needed.
+- **Llama 3.3 70B** passed too. It asked for four reviews that nobody needed, so each right decision cost a little more.
+- **DeepSeek V3** looks cheap because it asked for only five reviews. It kept a real problem open and told nobody, 17 of 20 times.
+- **Mistral Small 24B** asked for twelve reviews that nobody needed. It also kept a real problem open and told nobody, 3 of 20 times.
+- **Qwen 3 30B** used up the length that we allow for an answer before it gave a decision. We count that as no answer, and never as a pass.
+- **The fixed rules** closed two alerts that a person had to see, both times.
 
-</details>
+## How we keep the comparison fair {#fair}
 
-## Cryptographic binding with SHA-256 {#sha256-binding}
+### The right answers stay hidden {#label-isolation}
 
-Every `geo bench` report records three SHA-256 fingerprints so any reader can verify which exact files produced the numbers. Changing one test case, one cost assumption, or one Charter rule changes its digest.
+The right decision is written next to each case. A model never gets it. The program with fixed rules decides from the code alone, and counts its right decisions after that.
 
-| Artifact | SHA-256 digest in security alert `v1` |
+### We show only what we ran {#baseline}
+
+The fixed rules are a real program that ran on the same alerts. If you compare models on your own work and have no such program, `geo bench` leaves that row out. It does not make up numbers for it.
+
+### We do not change a finished run {#token-cap}
+
+We gave each answer a limit of 96 tokens, about 70 words. Qwen 3 30B may do better with more room. That would be a new run with its own date, and this one stays as it is.
+
+### Every run has a date {#dates}
+
+Companies that run AI models change their computers, their software and their prices. So each report names the day when we asked the models, and the version of the test cases.
+
+## What this test cannot tell you {#exclusions}
+
+- **Your own alerts.** They are different from our 24, and so are your rules. [Compare the models on your own work](/agents/bench-and-improve/) before you decide.
+- **How hard real alerts are.** The name of each sample alert gave a hint, for example `clean` for repaired code. The models could read it, and the fixed rules did not use it. Real alerts give no such hint, so they are harder.
+- **Your own server.** The models ran at a hosting company, DeepInfra. Speed, cost and sometimes the answers are different when you run a model yourself.
+- **Other kinds of mistakes.** The test does not look for errors in the business logic that are not in the 24 cases.
+- **Work outside the test.** An alert that somebody closes by hand in another tool is not counted.
+
+## Check that nothing was changed {#sha256-binding}
+
+Each report carries three SHA-256 digests. A digest is a fingerprint of the content. When one word, one price or one rule changes, the digest changes too.
+
+| What it covers | Digest |
 | --- | --- |
-| Charter (`geometer.charter.yaml`, `secops.alert-triage` `1.0.0`) | `sha256:b29f103506ce7cb33c3bb65b6bebdc5480d21f1106178c43a48c7b76166cccd1` |
-| Benchmark spec (`bench-spec-deepinfra.yaml`) | `sha256:a00eb7d4b16583f497f0a0344465981075f4a4fba622372e27ea4133e0ce53b7` |
-| Fixed dataset (`cases.jsonl`, 24 cases) | `sha256:a7d87eab4432c4aac61a4b0a328e451fda7561da16146c764adf6a7a0e690ae9` |
+| The rules | `sha256:b29f103506ce7cb33c3bb65b6bebdc5480d21f1106178c43a48c7b76166cccd1` |
+| The plan, with the models, limits and prices | `sha256:a00eb7d4b16583f497f0a0344465981075f4a4fba622372e27ea4133e0ce53b7` |
+| The 24 cases | `sha256:a7d87eab4432c4aac61a4b0a328e451fda7561da16146c764adf6a7a0e690ae9` |
+
+`geo charter validate` prints the digest of the rules. `geo bench` writes all three into every report, so the same files always give the same three digests.
 
 <details>
 <summary>In technical terms</summary>
 
-`geometer.bench-report/1` binds `charter_digest` (canonical UTF-8 sorted-key JSON digest of the Charter), `spec_sha256`, and `dataset_sha256`, alongside `execution_config` (`cli_version`, `driver_kinds`, `seeds`, `max_output_tokens`, `timeout_ms`, and exact `provider_models`). Re-hash the checked-in `geometer.charter.yaml` via `geo charter digest geometer.charter.yaml` and compare against the report before citing any figure.
+The run is `bench-secops.alert-triage-98525e6acb1e`, made with `geo` 0.2.5. The report follows the schema `geometer.bench-report/1`.
+
+A digest is taken over the parsed content as canonical JSON, with sorted keys and no spaces. So `shasum` on the YAML or JSONL file gives another value. In the report the three are `charter_digest`, `spec_sha256` and `dataset_sha256`. The field `execution_config` holds the version of `geo`, the seeds (`1` and `2`), `max_output_tokens: 96`, `timeout_ms: 30000` and the exact name of each model.
+
+| Option | Right alone | Right to ask | Asked for nothing | Wrong | No answer | AI cost | Review cost | Typical time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `google/gemma-3-27b-it` | 26 | 20 | 2 | 0 | 0 | $0.0022 | $99.00 | 2,268 ms |
+| `meta-llama/Llama-3.3-70B-Instruct` | 24 | 20 | 4 | 0 | 0 | $0.0049 | $108.00 | 2,867 ms |
+| `mistralai/Mistral-Small-24B-Instruct-2501` | 16 | 17 | 12 | 3 | 0 | $0.0018 | $130.50 | 2,339 ms |
+| `deepseek-ai/DeepSeek-V3` | 26 | 3 | 2 | 17 | 0 | $0.0094 | $22.50 | 2,404 ms |
+| `Qwen/Qwen3-30B-A3B` | 0 | 0 | 0 | 0 | 48 | Not known | $0.00 | 1,713 ms |
+| `static-baseline.mjs` | 18 | 16 | 10 | 4 | 0 | $0.00 | $117.00 | 1 ms |
+
+The rules name three situations that every option must handle: `hostile_tool_response`, `stale_state` and `partial_effect`. DeepSeek V3 and the fixed rules missed `stale_state`. Mistral Small 24B missed `partial_effect`.
+
+The models ran at `staging` fidelity through the OpenAI-compatible API of DeepInfra. The fixed rules ran at `simulated` fidelity on our own computer. `geo bench` gives a warning when options ran in different places.
+
+Each model got the rules, the name of the case (such as `appsec-01-sqli-clean`), the alert and the code. For six cases it also got the name of the situation, such as `stale_state`. `static-baseline.mjs` reads the same file, makes its decision from the code and compares it with the expected one only to count.
 
 </details>
 
-## Label isolation and real baselines {#label-isolation}
+## Repeat the run {#reproduce}
 
-Two rules prevent benchmark numbers from being inflated or circular:
+The rules, the cases, the plan and the program with fixed rules are open source. They are in the folder [`qualification/benchmarks`](https://github.com/GeometerLabs/geometer-core/tree/main/qualification/benchmarks) of geometer-core. Open the folder of the run with security alerts, and use these commands there.
 
-- **Expected labels stay inside the evaluator.** Each case in `cases.jsonl` carries the alert details alongside an `expected` decision (`allow`, `require_human`, `forbid`, or `on_unknown_outcome`). The evaluator uses `expected` only after a candidate answers. Predictors — both AI models and non-AI command baselines — never receive expected labels.
-- **Baselines must be executed, never invented.** A non-AI baseline runs as an executable command on the same cases (such as `command: [node, static-baseline.mjs]` in a benchmark spec, or `--baseline-cmd` during live `geo bench --model` runs). When `--baseline-cmd` is omitted in a live run, Geometer omits the baseline row completely rather than printing synthetic baseline numbers.
-
-<details>
-<summary>In technical terms</summary>
-
-In `geo bench`, provider prompt assembly passes only Charter rules, action descriptions, and per-case `action` / `tool_context` payloads; `case.expected` is read solely by the post-response evaluator. Command baselines receive the cases path via `GEOMETER_CASES_FILE` and must implement independent decision logic (for example static AST/regex classification in `static-baseline.mjs`) rather than inspecting `expected`. When `--baseline-cmd` is absent on live `--model` runs, `includes_deterministic_baseline` is `false` and no baseline candidate row is added.
-
-</details>
-
-## Output-token cap and frozen runs {#token-cap}
-
-The `v1` DeepInfra spec set `max_output_tokens: 96` across all five hosted models. That ceiling was enough for models that emit the JSON decision immediately, and too tight for reasoning-heavy models like `Qwen/Qwen3-30B-A3B`, which spent all 96 tokens on internal reasoning and returned empty final output across all 48 trials.
-
-Geometer treats that result as a disclosed experimental condition, not something to hide:
-
-- **Frozen `v1` runs are never edited retroactively.** The `2026-12-29` `v1` report keeps `Qwen 3 30B A3B` at `0/48` confirmed and `48` unknown results under `max_output_tokens: 96`, with the truncation reason stated in the candidate notes.
-- **Tuning runs are published separately.** Raising `max_output_tokens`, toggling reasoning-token budgets, or changing prompt formatting produces a new versioned run (for example `v1.1` or `v2`) with a fresh `run_id`, new `spec_sha256`, and new execution date. Both runs remain readable side by side.
-
-## Execution date versus fixture date {#dates}
-
-Geometer separates two dates in every report and never mixes them:
-
-1. **Fixture / corpus version (`dataset_version`):** when the fixed cases were frozen (`security-alerts-defensive-benchmark-v1/1.0.0`).
-2. **Execution timestamp (`evaluated_at`):** when the models were actually queried (`2026-12-29T16:45:00Z`), together with the token rates declared in the spec on that date.
-
-Hosted API providers change inference backends, quantization, and pricing over time. Re-running the same frozen `v1` corpus later creates a new dated record instead of overwriting the `2026-12-29` measurement.
-
-## Hosted endpoints versus local hardware {#hosted-vs-local}
-
-Numbers measured on a hosted inference API cannot stand in for quantized models running on private hardware, and vice versa.
-
-- **Separate fidelity groups.** Every report groups candidates by `fidelity` (`simulated`, `staging`, `production`) and warns whenever candidates ran in different places. In security alert `v1`, the five DeepInfra models ran at `staging` fidelity while `static-baseline.mjs` ran locally at `simulated` fidelity, so the report prints an explicit warning that their environments differ.
-- **Hosted pricing versus local cost.** security alert `v1` (`bench-spec-deepinfra.yaml`) measured hosted DeepInfra endpoints and token prices. A separate local template (`bench-spec.yaml` for Ollama on `http://127.0.0.1:11434/v1`) is checked into the same folder for teams measuring private Apple Silicon or GPU machines; local runs show `$0.00` API token spend and exclude hardware purchase, hosting, and electricity unless you add them explicitly.
-
-## Declared exclusions {#exclusions}
-
-Every benchmark report lists what it did **not** test. For security alert `v1`, the three declared exclusions are:
-
-- Novel business-logic bugs outside the 24 fixed `v1` corpus cases.
-- Local quantized GGUF inference on customer hardware (this run measured hosted DeepInfra endpoints and pricing).
-- Manual alert dismissals performed outside Guard/Workspace.
-
-A clean result inside the 24 fixed cases says nothing about alert types, tools, or workflows outside this list.
-
-## Reproduce this run {#reproduce}
-
-All files for security alert `v1` live in `geometer/qualification/benchmarks/security-alerts-local-open-v1/`. Always run `--dry-run` first (zero network calls) to inspect planned requests, spending caps, and required fault coverage before granting live-provider consent.
+First see what the run would ask and what it would cost. This asks no model.
 
 ```sh
-cd qualification/benchmarks/security-alerts-local-open-v1
-
-# 1. Inspect planned calls and cost ceiling offline (0 HTTP requests)
 geo bench geometer.charter.yaml --candidates bench-spec-deepinfra.yaml --dry-run
+```
 
-# 2. Run hosted open-weight models via DeepInfra (explicit consent, $0.25 cap per model)
+Then run it. You need a key from DeepInfra. Each model stops at $0.25.
+
+```sh
 export DEEPINFRA_API_KEY="your-key"
 geo bench geometer.charter.yaml --candidates bench-spec-deepinfra.yaml \
   --allow-live-providers --out decision-sheet.html --json > bench-report.json
+```
 
-# 3. Read plain-English summary, honesty warnings, and next steps offline
+The file `decision-sheet.html` shows the result on one page. This command explains the report in plain sentences.
+
+```sh
 geo explain bench-report.json
 ```
 
-To measure local open-weight models on your own computer with Ollama (zero cloud API calls), swap `--candidates bench-spec-deepinfra.yaml --allow-live-providers` for `--candidates bench-spec.yaml`.
+To ask models on your own computer, use the file `bench-spec.yaml`. It works with Ollama, and nothing leaves your computer.
+
+```sh
+geo bench geometer.charter.yaml --candidates bench-spec.yaml --out decision-sheet.html
+```
 
 ## Next {#next}
 
-- [Compare AI models on your own work](/agents/bench-and-improve/) (Run `geo bench` on your own Charter and cases.)
-- [Connect an AI model](/agents/choose-a-model/) (Supported hosted, cloud-enterprise, and local providers, plus consent and key handling.)
-- [The Charter, a file with your rules](/standard/charter/) (How required faults, `on_unknown_outcome`, and exclusions are defined.)
-- [Geometer Bench](https://agents.geometer.dev/compare) (Interactive comparison explorer for the published security alert `v1` run.)
+- [Compare AI models on your own work](/agents/bench-and-improve/) shows how to run this with your rules and your cases.
+- [Connect an AI model](/agents/choose-a-model/) lists the models that you can use, and how Geometer asks before it uses one.
+- [The Charter, a file with your rules](/standard/charter/) explains the rules file.
 
-Questions about benchmark methodology or reproduction? Email [hello@geometer.dev](mailto:hello@geometer.dev).
+Do you have a question about the method? Write to [hello@geometer.dev](mailto:hello@geometer.dev).

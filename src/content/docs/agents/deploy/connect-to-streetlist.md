@@ -1,53 +1,68 @@
 ---
-title: "Connect your custom place to Streetlist"
-description: "Give a custom agent behind Guard a streetlist.in address and QR link, while your code and owner sign-in stay on your own server or AI cloud."
+title: "Put your own agent on Streetlist"
+description: "Give an agent that you built an address on streetlist.in. It keeps running on your own server or host."
 ---
 
-:::caution[Not yet tried end to end]
-Connecting a custom place to Streetlist is checked by Geometer's own tests, not yet with a real public shop. If a step differs on your server, run `geometer agent streetlist --help` to see the options on your installed version.
-:::
+You built an agent yourself, and it runs on your own server or at a host such as Render, Modal or RunPod. This page shows how to give it an address on Streetlist.
 
-Custom agents do not run on Streetlist's shared Operator server. You run your agent on your own paired Ubuntu server or on an AI cloud platform such as [Render](/agents/deploy/render/), [Modal](/agents/deploy/modal/) or [RunPod](/agents/deploy/runpod/), with Geometer Guard in front of its actions. Once the agent is registered on your paired server, you can give its customer page a Streetlist address (`https://streetlist.in/<slug>`) and a stable QR address (`https://streetlist.in/p/<id>`).
+Your customers open `https://streetlist.in/<slug>`, or they scan a QR code that stays the same. The agent keeps running where it runs now. Its owner signs in on your own address, not on Streetlist.
+
+:::caution[Not yet tried with a real business]
+Geometer's own tests check this link. No real business has used it yet. If a step differs on your server, `geometer agent streetlist --help` shows the options of your version.
+:::
 
 ## What you need {#need}
 
-- A paired Ubuntu server running Geometer Guard and the deploy bundle ([Put Geometer on your own server](/agents/deploy-on-your-server/)). Pair it at [agents.geometer.dev/account](https://agents.geometer.dev/account/) so heartbeats run for the builder licence ([Plans and what Geometer charges](/agents/plans-and-prices/#builders)).
-- A custom agent added on that server with `geometer agent add` ([Bring your own agent](/agents/agent-templates/#own-agent)). Your agent calls its Guard endpoints (`https://<your-domain>/g/<agent>/<service>`) using its per-Guard bearer credentials from `secrets/agents/<agent>/credentials.env`.
-- A root page URL (`--page-url`, with no path suffix) where your custom agent serves its customer page, either over HTTPS on a host such as Render, Modal or RunPod (for example `https://my-agent.onrender.com`), or at a private address on your server's network (`http://10.x.x.x:port`).
+- Your own Ubuntu server with Geometer on it, paired with your account ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
+- An agent that you added there with `geometer agent add` ([Bring your own agent](/agents/agent-templates/#own-agent)). It sends its payments, messages and calendar entries through Guard.
+- The address where your agent shows its page to customers, for example `https://my-agent.onrender.com`. Use the address alone, with no path after it. An address in the private network of your server works too (`http://10.x.x.x:port`).
 
-## How traffic flows {#traffic}
+## What happens when a customer opens the page {#traffic}
+
+| What happens | Where |
+| --- | --- |
+| A customer opens `https://streetlist.in/<slug>` or scans the QR code. | Streetlist |
+| Streetlist asks your server for the page. | Your server, at `https://<your-domain>/s/<name>/` |
+| Your server asks your agent for the page. | Your agent, at its own address |
+| The agent wants to take a payment or send a message. Guard checks it first. | Guard, on your server |
+| The owner signs in. | Your agent, at its own address |
+
+Three things follow from this:
+
+- **Customers stay on Streetlist.** The address and the QR code stay the same when you move your agent to another host.
+- **Your page is kept apart.** It cannot read the pages of other businesses, and it cannot touch your own panel.
+- **The real keys stay in Guard.** Your agent only has a pass for Guard.
+
+<details>
+<summary>In technical terms</summary>
 
 ```text
-Visitor opens https://streetlist.in/<slug>/  (or QR: https://streetlist.in/p/<id>)
-        │
-        ▼
-  Streetlist front door
-        │  • looks up <slug> in Geometer's fleet directory
-        │  • applies a strict no-script CSP and per-visitor rate limits
-        │  • proxies customer requests to https://<your-domain>/s/<name>/
-        │  • redirects owner pages (/owner, /o/*) to https://<your-domain>/s/<name>/owner
-        ▼
-  Caddy on your paired Ubuntu server  (https://<your-domain>/s/<name>/*)
-        │  • strips Cookie/Authorization upstream and Set-Cookie downstream
-        │  • enforces a sandboxed no-script CSP so custom pages cannot touch your panel
-        │  • redirects /owner and /o/* straight to <page-url>/owner (for https:// upstreams)
-        │  • rewrites /path and same-origin redirects back to /s/<name>/path
-        │  • proxies customer requests to your --page-url
-        ▼
-  Your custom agent
-        │  • calls https://<your-domain>/g/<name>/<service> with its Guard bearer credential
-        ▼
-  Geometer Guard on your paired Ubuntu server ──► Razorpay / WhatsApp / Google Calendar
+Customer
+   │  https://streetlist.in/<slug>/   or   https://streetlist.in/p/<id> (QR)
+   ▼
+Streetlist front door
+   │  finds <slug> in Geometer's directory, limits the visits of each visitor,
+   │  sends /owner and /o/* to https://<your-domain>/s/<name>/owner
+   ▼
+Caddy on your server   https://<your-domain>/s/<name>/*
+   │  sends /owner and /o/* on to <page-url>/owner (for an https:// address)
+   ▼
+Your agent   <page-url>
+   │  calls https://<your-domain>/g/<name>/<service> with its Guard credential
+   ▼
+Guard on your server ──► Razorpay, WhatsApp, Google Calendar
 ```
 
-- **Customer visits stay on `streetlist.in`.** A visitor opens `https://streetlist.in/<slug>/` or scans the stable QR address `https://streetlist.in/p/<id>`. Streetlist's front door looks up the slug in the fleet directory and proxies customer requests to `https://<your-domain>/s/<name>/`.
-- **Custom pages are isolated from both `streetlist.in` and your builder panel.** Streetlist serves proxied customer responses with a strict no-script Content Security Policy (CSP) and per-visitor rate limits. On your own server, Caddy strips `Cookie` and `Authorization` going upstream, strips `Set-Cookie` coming back, blocks service workers (`*/sw.js`), and overwrites the response CSP with a sandboxed no-script policy so a custom page can never read your builder panel's cookies or submit actions to your panel.
-- **Owner sign-in stays on your custom app's own domain.** Requests to `/owner` and `/o/*` redirect through `https://<your-domain>/s/<name>/owner` straight to `<page-url>/owner` (when `--page-url` is an `https://` origin), so owner sign-in cookies and scripts run on your app's own origin without touching `streetlist.in` or your builder panel.
-- **Real keys stay inside Guard.** Your custom agent never holds provider keys; it calls `https://<your-domain>/g/<agent>/<service>` using the per-Guard bearer credentials from `secrets/agents/<agent>/credentials.env`.
+- Streetlist serves the page with a Content Security Policy that allows no scripts.
+- Caddy removes `Cookie` and `Authorization` from the request and `Set-Cookie` from the answer. It answers `404` to `*/sw.js`, and it replaces the policy of the page with a sandbox that allows no scripts.
+- Caddy and Streetlist change the addresses in redirects, so a visitor stays on `https://streetlist.in/<slug>/`.
+- The Guard credentials are in `secrets/agents/<agent>/credentials.env` on your server.
 
-## Connect from the command line {#cli}
+</details>
 
-On your paired Ubuntu server (with `GEOMETER_SERVER` set, or `--server <folder>`), connect the agent to a Streetlist slug and its page URL:
+## Connect it from the command line {#cli}
+
+Run this on your server. `--slug` is the name in the Streetlist address. `--page-url` is the address of your agent.
 
 ```sh
 geometer agent streetlist my-agent \
@@ -55,47 +70,64 @@ geometer agent streetlist my-agent \
   --page-url https://my-agent.onrender.com
 ```
 
-- `--slug` is the public name in `https://streetlist.in/<slug>`.
-- `--page-url` is the root origin where your custom agent serves its page, with no path suffix (for example `https://my-agent.onrender.com`, not `https://my-agent.onrender.com/app`).
-
-Inspect the live Streetlist link and stable QR address (`https://streetlist.in/p/<id>`):
+The same command without options shows the Streetlist address and the address for the QR code:
 
 ```sh
 geometer agent streetlist my-agent
-geometer agent show my-agent
 ```
 
-Disconnect the custom place from Streetlist at any time:
+To take the page off Streetlist, run:
 
 ```sh
 geometer agent streetlist my-agent --disconnect
 ```
 
-## Connect from the builder panel {#panel}
+If `geometer` does not find your server folder, add `--server <folder>` or set `GEOMETER_SERVER`.
 
-1. Open your server's builder panel and go to `https://<your-domain>/agents/<name>`.
-2. Enter the Streetlist name (`<slug>`) and where your custom agent serves its page (`--page-url`).
+## Connect it from your panel {#panel}
+
+1. Open `https://<your-domain>/agents/<name>`.
+2. Enter the Streetlist name and the address of your agent.
 3. Choose **Connect to Streetlist**.
 
-To unlink the Streetlist address later, open the same page and choose **Disconnect from Streetlist**.
+On the same page, **Disconnect from Streetlist** takes it off again.
 
-## What your custom page must handle {#page-requirements}
+## What your page must do {#page-requirements}
 
-Customer pages on `https://streetlist.in/<slug>/` are served through Streetlist's front door with a strict policy (`default-src 'none'; script-src 'none'; worker-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action https://streetlist.in/<slug>/; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'`). Design your custom customer pages to match those rules:
+Scripts, cookies and files from other addresses do not work on a Streetlist page. Build your customer page like this:
 
-- **Use a root origin for `--page-url` (no path).** Give the host root such as `https://my-agent.onrender.com` or `https://me--salon.modal.run`, not a subfolder like `/app`.
-- **Use relative links and form actions.** Write `href="menu"` and `action="book"` (or `action="./book"`), not root-absolute `/menu` or `/book`. On `https://streetlist.in/<slug>/`, a leading `/` jumps outside `/<slug>/`, and Streetlist's `form-action` policy blocks form submissions outside `https://streetlist.in/<slug>/`.
-- **Use relative or same-origin redirects after forms.** After a form `POST`, return a normal `303` redirect to a relative path (`Location: booked?id=42`), a root-relative path (`Location: /booked?id=42`), or your own `--page-url` origin (`Location: https://my-agent.onrender.com/booked?id=42`). Caddy rewrites those under `/s/<name>/` and Streetlist rewrites them to `https://streetlist.in/<slug>/booked?id=42`. Redirects to external domains (or protocol-relative `//...` URLs) are refused with `502`.
-- **Keep styles inline.** `<style>...</style>` blocks and `style="..."` attributes are allowed (`style-src 'unsafe-inline'`). External `<link rel="stylesheet">` files are blocked by `default-src 'none'`.
-- **Inline pictures as `data:` URIs.** `img-src data:` allows inline data-URI images (such as small SVGs or PNGs). External image URLs and separate image files like `/logo.png` are blocked.
-- **Render HTML without browser scripts or service workers.** JavaScript (`script-src 'none'`) and workers (`worker-src 'none'`, `*/sw.js` returns `404`) are blocked on proxied customer pages.
-- **Do not rely on cookies on customer pages.** Both Streetlist and Caddy strip `Cookie` going upstream and strip `Set-Cookie` on responses for customer pages. Keep authenticated owner views under `/owner` or `/o/*` on a public `https://` `--page-url`: requests to `/owner` and `/o/*` redirect straight to `<page-url>/owner`, where cookies, sessions and scripts work normally on your app's own domain (isolated from both `streetlist.in` and your builder panel). (A private `http://10.x` `--page-url` cannot be redirected to from public browsers, so its `/owner` pages stay cookie-free and script-free.)
-- **Send every provider action through Guard.** Call `https://<your-domain>/g/<agent>/<service>` with the per-Guard bearer credentials from `secrets/agents/<agent>/credentials.env`.
-- **Keep your server paired and run the crash test.** Heartbeats to [agents.geometer.dev/account](https://agents.geometer.dev/account/) keep your server linked for the builder licence, and `geometer agent crash-test <name>` checks your agent before launch ([Check it before it goes live](/agents/check-before-live/#crash-test)).
+| Do this | Why |
+| --- | --- |
+| Build the whole page on your server. | Scripts do not run on a Streetlist page. |
+| Put your styles in the page, in `<style>` or `style="..."`. | Separate style files are blocked. |
+| Put small pictures in the page, as `data:` addresses. | Separate picture files are blocked. |
+| Write links and forms without a slash at the start: `href="menu"`, `action="book"`. | A slash at the start leaves `/<slug>/`, and the form is blocked. |
+| After a form, send the visitor to a page of your own, with status `303`. | Streetlist corrects the address for you. It refuses an address of another site with `502`. |
+| Do not use cookies on customer pages. | Streetlist removes them. |
+| Put pages for the owner under `/owner` or `/o/`. | They open at your agent's own address, where sign-in, cookies and scripts work. |
+| Send every payment, message and calendar entry through Guard. | Guard holds the keys and your limits. |
 
-## Guides for custom agent hosts {#hosts}
+An address in a private network (`http://10.x.x.x`) cannot be opened from outside. With such an address, the owner's pages also have no cookies and no scripts.
 
-- [Set up with Render](/agents/deploy/render/)
-- [Set up with Modal](/agents/deploy/modal/)
-- [Set up with RunPod](/agents/deploy/runpod/)
-- [Put Geometer on your own server](/agents/deploy-on-your-server/)
+<details>
+<summary>In technical terms</summary>
+
+The policy of a customer page is:
+
+```text
+default-src 'none'; script-src 'none'; worker-src 'none'; style-src 'unsafe-inline';
+img-src data:; form-action https://streetlist.in/<slug>/; connect-src 'none';
+frame-ancestors 'none'; base-uri 'none'
+```
+
+After a form `POST`, answer `303` with a relative `Location` (`booked?id=42`), one that starts at the root (`/booked?id=42`) or one at your own `--page-url`. Caddy changes it to `/s/<name>/…`, and Streetlist changes that to `https://streetlist.in/<slug>/…`. An address that starts with `//` counts as another site.
+
+</details>
+
+Before you share the address, run the crash test: `geometer agent crash-test <name>`. [Check it before it goes live](/agents/check-before-live/#crash-test) says what it checks.
+
+## Guides for each host {#hosts}
+
+- [Run your agent on Render](/agents/deploy/render/)
+- [Run your agent or a model on Modal](/agents/deploy/modal/)
+- [Run your agent or a model on RunPod](/agents/deploy/runpod/)

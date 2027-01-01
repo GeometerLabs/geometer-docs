@@ -24,7 +24,7 @@ ending:
   kind: next
   title: "Turn questions into checks"
   text: "Use the agent checklist to review actions, limits and evidence."
-  href: "/agent-checklist/"
+  href: "/agents/agent-checklist/"
   linkText: "Read the agent checklist"
 formerPath: "/research/questions-before-agents-act"
 ---

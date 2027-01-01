@@ -25,6 +25,16 @@ Memory keeps facts in four groups, because they are not equally reliable:
 
 An action that matters can be limited to **world** facts. Each fact also keeps two dates: when it was true and when it was recorded.
 
+| Group | Example | Who writes it |
+| --- | --- | --- |
+| **World** | The price of a product, a contract | Your own systems, or a person who approves a fact |
+| **Experience** | The AI asked for a refund, and a rule refused it | The program itself |
+| **Observation** | A summary of last month’s complaints | The program, from the two groups above |
+| **Opinion** | “This customer prefers mornings” | The AI, or a customer’s message |
+
+<details>
+<summary>In technical terms</summary>
+
 Every stored fact belongs to one plane (group) on a ledger with two time ranges: `[valid_from, valid_to)` for business validity and `[recorded_at, superseded_at)` for transaction history.
 
 | Plane | What is in it | Usual authority | How it can change, and its use |
@@ -34,9 +44,22 @@ Every stored fact belongs to one plane (group) on a ledger with two time ranges:
 | **`observation`** | Provenance-bound entity and episode rollups derived from `world` and `experience` records. | Derived (`1`–`3`, inherits minimum source tier) | Linked to underlying fact IDs; invalidated automatically when source facts expire, supersede, or erase. |
 | **`opinion`** | Confidence-scored hypotheses, user preferences, and bounded agent working notes. | `extracted_proposed (1)` or `user_claim (0)` | Isolated from consequential action queries (`planes = ["world"]`); carries expiry TTL and payload screening. |
 
+</details>
+
 ## Who may replace what {#5-tier-authority-lattice}
 
 Every write has a rank from 0 to 4. A lower rank cannot replace a higher one without a person. So a customer’s claim in a chat cannot replace the price that came from your own system.
+
+| Rank | Who writes | What they may write |
+| --- | --- | --- |
+| 4 | Your own system, such as your shop software or your customer list | Official facts |
+| 3 | A person who approves a waiting fact | Official facts |
+| 2 | The fixed rules of the program | The record of what an AI did, and summaries |
+| 1 | The program that reads your documents | Suggestions, each with its source |
+| 0 | A customer in a chat, or the AI’s own notes | Notes only |
+
+<details>
+<summary>In technical terms</summary>
 
 A lower tier can never silently overwrite or supersede a higher one:
 
@@ -47,6 +70,8 @@ A lower tier can never silently overwrite or supersede a higher one:
 | `2` | `deterministic_rule` | Server rules and verified agent runtime | Appends immutable `experience` records and deterministic `observation` rollups. |
 | `1` | `extracted_proposed` | Single-pass episode extractor (`gm_mem_extract_*`) | Writes to `opinion` / associative links with mandatory `episode_sha256`, byte `span`, and `extractor_id`; contradictions quarantine. |
 | `0` | `user_claim` / `agent_note` | End-user chat claims or agent working notes (`gm_mem_agent_*`) | Restricted to `opinion` and designated `agent_opinion_only` blocks after poison and secret screening. |
+
+</details>
 
 ## Eight checks before anything is saved {#deterministic-write-guard-pipeline}
 

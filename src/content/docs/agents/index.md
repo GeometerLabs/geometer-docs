@@ -22,6 +22,6 @@ It works in three parts, and you can use one without the others.
 | Draw a system and see its rules | [Design a system in Studio](/agents/studio/) |
 | Test an agent that you already have | [Check your agent](/agents/check-your-agent/) |
 | Block an agent from doing something | [Guard, the check before an action](/agents/guard/) |
-| Run an agent for a shop | [Set up a shop](/agents/set-up-a-shop/) |
-| Explain it to a shop owner | [Selling guides](/agents/guides/) |
+| Set up a helper for a shop or a group | [Set up a helper](/agents/set-up-a-shop/) |
+| Explain it to an owner | [Selling guides](/agents/guides/) |
 | Read a certificate that you received | [Records and certificates](/agents/evidence/) |

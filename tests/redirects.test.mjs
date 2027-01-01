@@ -14,6 +14,13 @@ const built = existsSync(join(DIST, "agents/index.html"));
 const fileOf = (url) => join(DIST, url.endsWith("/") ? url + "index.html" : url);
 const isStub = (html) => html.includes('http-equiv="refresh"') && html.includes("location.replace(");
 // Addresses that stay where they are: the home pages (the product chooser, in every language) and the Notes.
+const RETIRED = JSON.parse(readFileSync(join(ROOT, "src/data/retired-pages.json"), "utf8")).pages;
+/** The page that answers for an address of this site: itself, or the one that src/data/retired-pages.json names. */
+const answers = (url) => {
+  const lang = url.match(/^\/(hi|ml|kn)(?=\/)/)?.[0] ?? "";
+  const to = RETIRED[url.slice(lang.length)];
+  return to ? lang + to : url;
+};
 const stays = (url) => /^\/((hi|ml|kn)\/)?$/.test(url) || /^\/((hi|ml|kn)\/)?notes\//.test(url);
 
 test("the frozen list is complete enough to mean something", () => {
@@ -34,7 +41,7 @@ test("every old address still works: a real page, or a redirect to a real page",
     if (!isStub(html)) { bad.push(`${url}: not redirected`); continue; }
     const to = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
     // the new address: the same path with /agents after the optional language
-    const want = url.replace(/^\/((hi|ml|kn)\/)?/, (m) => m + "agents/");
+    const want = answers(url.replace(/^\/((hi|ml|kn)\/)?/, (m) => m + "agents/"));
     if (to !== want) { bad.push(`${url}: points at ${to}, expected ${want}`); continue; }
     if (!existsSync(fileOf(to)) || isStub(readFileSync(fileOf(to), "utf8"))) bad.push(`${url}: target ${to} is not a real page`);
     if (!html.includes("location.hash")) bad.push(`${url}: does not keep the #anchor`);
@@ -43,6 +50,15 @@ test("every old address still works: a real page, or a redirect to a real page",
   }
   assert.deepEqual(bad, []);
   assert.ok(redirected > 250, `only ${redirected} redirects`);
+});
+
+test("a page that is gone sends its readers to a page that is there, in every language", { skip: !built && "needs `npm run build`" }, () => {
+  for (const lang of ["", "/hi", "/ml", "/kn"]) for (const from of Object.keys(RETIRED)) {
+    const html = readFileSync(fileOf(lang + from), "utf8");
+    const to = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+    assert.equal(to, answers(lang + from), `${lang}${from}`);
+    assert.ok(existsSync(fileOf(to)) && !isStub(readFileSync(fileOf(to), "utf8")), `${lang}${from}: ${to} is not a real page`);
+  }
 });
 
 test("redirects.json (geometer.dev's old paths) aims at /agents/ or the Notes, and the targets exist", { skip: !built && "needs `npm run build`" }, () => {

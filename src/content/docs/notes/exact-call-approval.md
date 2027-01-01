@@ -18,7 +18,7 @@ ending:
   kind: next
   title: "Put approval into practice"
   text: "See how to review and approve held tool calls in Guard."
-  href: "/approve-held-calls/"
+  href: "/agents/approve-held-calls/"
   linkText: "Read the approval guide"
 formerPath: "/research/exact-call-approval"
 ---

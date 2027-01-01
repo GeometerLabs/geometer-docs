@@ -1,32 +1,35 @@
 ---
-title: "Set up with Render"
-description: "Keep Geometer Guard on a small paired Ubuntu server, run your custom AI agent on Render, and connect its place to Streetlist."
+title: "Run your agent on Render"
+description: "Your agent runs on Render. Guard and the real keys stay on a small server of your own."
 ---
 
-:::caution[Not yet tried end to end]
-Written from the provider's documentation; not yet tried end to end. If a step differs on your screen, the provider's own page (linked below) is right, and the Geometer steps after it stay the same.
+You built an agent yourself, and you want to run it on Render. Two machines do the work:
+
+- **Your own small server** runs Guard. It holds the real keys for payments, messages and the calendar, and it checks each action.
+- **Render** runs your agent. The agent shows its page to your customers and holds no real keys.
+
+You pay Render, the server and the AI provider yourself. Geometer has one flat price for each business that you serve ([Plans and what Geometer charges](/agents/plans-and-prices/#builders)).
+
+:::caution[Not yet tried from start to finish]
+We wrote these steps from the documentation of Render. We have not tried them from start to finish yet. If a step looks different on your screen, the page of Render is right (the links are at the end). The Geometer steps stay the same.
 :::
 
-This guide shows how to run a custom AI agent on Render behind Geometer Guard and connect its customer page to Streetlist. Geometer charges for assurance (one flat builder licence per live client business; see [Plans and what Geometer charges](/agents/plans-and-prices/#builders)), not hosting: your Ubuntu server, your Render service, your AI key and your WhatsApp account are yours.
+<details>
+<summary>Why you need two machines</summary>
 
-## How the two pieces fit {#architecture}
+Render runs web services and containers. It gives you no full Linux server, and no Docker inside a container. Guard and its tools need both, so they run on a small Ubuntu server of your own: [DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/). Your server also tells Geometer that it is alive, so that we can warn you when it stops.
 
-Render runs managed web services and containers, not root Ubuntu servers with `cloud-init.yaml` or Docker-in-Docker. Keep the two parts separate:
-
-- **A small paired Ubuntu server runs Geometer Guard and the deploy bundle.** Set it up on [DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/), and pair it at [agents.geometer.dev/account](https://agents.geometer.dev/account/) so heartbeats run for the builder licence. It holds the real Razorpay, WhatsApp and Google Calendar keys inside Guard and serves HTTPS on `https://<your-domain>`.
-- **Render runs your custom AI agent.** Your Render Web Service renders the customer page, takes webhooks, holds no real provider keys and sends every payment, WhatsApp and calendar action through your Guard endpoints (`https://<your-domain>/g/<agent>/<service>`).
-
-Custom agents do not run on Streetlist's shared Operator server.
+</details>
 
 ## What you need {#need}
 
-- A paired Ubuntu server running Geometer Guard with HTTPS working on your domain ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
-- A Render account and a Git repository or Docker image for your custom agent. For a live client, use a paid always-on Web Service tier; Render's free web service tier spins down after inactivity, which delays incoming webhooks and customer visits. See [Render's pricing](https://render.com/pricing).
-- Your custom agent wired to call Guard base URLs with `Authorization: Bearer` headers ([Bring your own agent](/agents/agent-templates/#own-agent)).
+- Your own Ubuntu server with Geometer on it, and a domain that works with HTTPS ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
+- A Render account, and your agent in a Git repository or a Docker image. For real customers, take a paid service that is always on. A free one goes to sleep, and then messages and visits wait. See [the prices of Render](https://render.com/pricing).
+- An agent that sends its payments, messages and calendar entries to Guard ([Bring your own agent](/agents/agent-templates/#own-agent)).
 
-## 1. Add the agent on your Guard server {#add-agent}
+## 1. Add the agent on your server {#add-agent}
 
-Log in to your paired Ubuntu server and register the custom agent:
+Log in to your own server and add the agent. The options set its limits: the deposit that it may ask for, and the refund that it may give alone.
 
 ```sh
 geometer agent add my-agent \
@@ -35,30 +38,30 @@ geometer agent add my-agent \
   --whatsapp-number-id 123456789012345 --calendar-id shop@group.calendar.google.com
 ```
 
-(Leave out `--upstreams` and pass `--upi-id <upi-id> --payee "<name>"` instead if the place takes UPI without a payment gateway.)
+If the business takes UPI without a payment gateway, leave out `--upstreams` and write `--upi-id <upi-id> --payee "<name>"` instead.
 
-Note the Guard endpoints printed for your agent (such as `https://<your-domain>/g/my-agent/razorpay`, `https://<your-domain>/g/my-agent/whatsapp` and `https://<your-domain>/g/my-agent/calendar`), and read its per-Guard bearer credentials (`GEOMETER_RAZORPAY_CREDENTIAL`, `GEOMETER_WHATSAPP_CREDENTIAL`, `GEOMETER_CALENDAR_CREDENTIAL`) from `secrets/agents/my-agent/credentials.env` on the server.
+The command prints one Guard address for each service, for example `https://<your-domain>/g/my-agent/razorpay`. Your agent also needs one pass for each address. The passes are in the file `secrets/agents/my-agent/credentials.env` on your server.
 
-## 2. Set Guard URLs and credentials in Render {#secrets}
+## 2. Give Render the addresses and the passes {#secrets}
 
-In the Render Dashboard, create a **Web Service** from your repository (or Docker image), open its **Environment** tab and add:
+In the Render Dashboard, make a **Web Service** from your repository or image. Open its **Environment** tab and add:
 
-- The Guard base URLs your agent calls (`https://<your-domain>/g/my-agent/razorpay`, `https://<your-domain>/g/my-agent/whatsapp`, `https://<your-domain>/g/my-agent/calendar`).
-- The per-Guard bearer credentials from `secrets/agents/my-agent/credentials.env`, either as environment variables or as a mounted **Secret File**.
-- Your AI model API key if your Render service calls a model provider directly.
+- The Guard addresses from step 1.
+- The passes from `credentials.env`, as variables or as a **Secret File**.
+- The key of your AI provider, if your agent calls one directly.
 
-Do not place the client's real Razorpay, WhatsApp or Google Calendar keys in Render. Those stay inside Guard on your paired Ubuntu server.
+Do not put the real Razorpay, WhatsApp or Google Calendar keys in Render. They stay in Guard, on your own server.
 
-## 3. Deploy the Render Web Service {#deploy}
+## 3. Start the agent on Render {#deploy}
 
-1. Configure your build and start commands so the app listens on `PORT` (Render sets `PORT` for web services).
-2. Choose a region close to your paired Ubuntu server and customers (for example Singapore on Render, near Bangalore or Mumbai).
-3. Deploy the service and copy its HTTPS URL (for example `https://my-agent.onrender.com`, or a custom domain configured on Render).
-4. Check that customer pages work as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and that owner pages sit under `/owner` or `/o/*`.
+1. Let your agent listen on the port in the variable `PORT`. Render sets this variable.
+2. Choose a region near your server and your customers, for example Singapore.
+3. Start the service and copy its address, for example `https://my-agent.onrender.com`.
+4. Look at your page. It must work without scripts, and the pages for the owner must be under `/owner` or `/o/`. See [What your page must do](/agents/deploy/connect-to-streetlist/#page-requirements).
 
-## 4. Connect the place to Streetlist {#streetlist}
+## 4. Give it an address on Streetlist {#streetlist}
 
-On your paired Ubuntu server, connect your agent to a Streetlist slug and its Render URL:
+Run this on your own server:
 
 ```sh
 geometer agent streetlist my-agent \
@@ -66,30 +69,27 @@ geometer agent streetlist my-agent \
   --page-url https://my-agent.onrender.com
 ```
 
-Or open `https://<your-domain>/agents/my-agent` in the builder panel, enter the Streetlist name and your Render URL, and choose **Connect to Streetlist**.
-
-Check the public link (`https://streetlist.in/glow-salon`) and stable QR address (`https://streetlist.in/p/<id>`):
+Your customers then open `https://streetlist.in/glow-salon`. To see this address and the one for the QR code, run:
 
 ```sh
 geometer agent streetlist my-agent
-geometer agent show my-agent
 ```
 
-When a visitor opens `https://streetlist.in/glow-salon/`, Streetlist proxies customer traffic to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, and Caddy on your server forwards it to your Render service with cookies stripped and redirects rewritten cleanly. Owner pages (`/owner`, `/o/*`) redirect straight to `https://my-agent.onrender.com/owner` (isolated on your Render origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/) for how to inspect or disconnect it.
+Customers stay on Streetlist. The owner signs in at your agent's own address on Render. [Put your own agent on Streetlist](/agents/deploy/connect-to-streetlist/) says how this works, how to do it from your panel, and how to take the page off again.
 
-## 5. Run the crash test before launch {#check}
+## 5. Test it before you share it {#check}
 
-Before giving the link to a client, run the crash test against your agent on your Guard server or on a laptop with `geo-guard` installed:
+The crash test starts your agent and plays things that can go wrong, such as a lost answer or the same message twice. Run it on your own server, or on a laptop that has `geo-guard`.
 
 ```sh
 geometer agent set my-agent --run "node /srv/my-agent/server.js" --version <git-sha>
 geometer agent crash-test my-agent
 ```
 
-See [Check it before it goes live](/agents/check-before-live/#crash-test) for what the crash test checks and what it leaves out.
+[Check it before it goes live](/agents/check-before-live/#crash-test) says what the test checks, and what it leaves out.
 
-## The provider's own pages {#provider}
+## The pages of Render {#provider}
 
 - [Web Services](https://render.com/docs/web-services)
 - [Environment variables and secret files](https://render.com/docs/environment-variables)
-- [Render pricing](https://render.com/pricing)
+- [Prices](https://render.com/pricing)

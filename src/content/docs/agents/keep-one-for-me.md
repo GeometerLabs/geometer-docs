@@ -1,27 +1,27 @@
 ---
 title: "Keep one for me"
-description: "A customer sends a photo, the owner picks the exact item, and the shop holds it until pickup. No money moves."
+description: "A customer sends a photo, the owner says which item it is, and the shop keeps it until the pickup."
 ---
 
-A regular sends a photo of the part they need. The owner says which item it is, and the shop holds it.
+A customer needs a spare part and sends a photo of the old one. The owner says which item it is, and the shop keeps one until the customer comes. The customer pays at the counter.
 
 ## Set it up {#setup}
 
-In the panel, on the Orders rules step, choose the third advance choice (no advance), or the preset **Hardware and electricals, keep one for me**. It is off by default, and delivery and monthly plans are not available with it.
+In the panel, press **Add a helper** and choose **Keep one for me**. [Set up a helper](/agents/set-up-a-shop/) shows the three screens. A shop with this helper has no delivery and no monthly plans.
 
 ## How it goes {#flow}
 
-1. The customer sends a photo or a model number.
-2. The owner gets a card and answers `pick o-3 <the item as listed>`, or `deny o-3`. The listed price is the price.
-3. The item is held until the end of the pickup time the customer chose. "Held for you" is said only after the owner approves.
-4. Staff mark it collected (`collected o-3` on WhatsApp, or the button on the owner page). Collected stock goes down once.
+1. The customer sends a photo or a model number, and chooses a pickup time.
+2. The owner gets a card with the photo. They answer with `pick o-3` and the name of the item, or with `deny o-3`.
+3. When the owner says yes, the customer reads that the item is kept for them, and the price from the list.
+4. At the pickup, the owner writes `collected o-3` or presses the button on their page.
 
-No payment link is sent and no money moves: the customer pays at the counter. Two people asking for the last unit get at most one hold. If the time passes or the customer cancels, the hold is released and the owner is told.
+If nobody comes by the end of the pickup time, the item is free again, and the owner gets a message. When two customers ask for the last one, only one of them gets it.
 
-## The monthly page {#report}
+## The monthly report {#report}
 
-It counts holds collected, holds that ended uncollected, enquiries, and collections per ten enquiries.
+The report shows how many items were collected, how many were not, and how many people asked.
 
-## What Geometer holds {#holds}
+## Who decides {#holds}
 
-The photo goes to the owner, not to the AI's choice: the owner, not the model, decides the item.
+The owner decides which item the photo shows. The AI does not guess it.

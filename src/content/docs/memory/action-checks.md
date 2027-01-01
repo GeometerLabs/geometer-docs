@@ -13,7 +13,7 @@ Memory checks the rule, the limit and the approval once more at the last moment.
 **Pre-Action Checks** and **Proposed Changes** work on top of the [Who may read and write](/memory/write-guard/) and [GeometerDB](/memory/geometerdb/).
 
 - **Before acting**, `prepare_action` persists a durable `prepared_action_id` binding principal, delegation, target entities, canonical `args_digest`, ACL revision, full canonical preparation intent (`PrepareIntentFingerprint`), dual-scope required evidence preconditions (`ValidityScope`), and a signed `ContextReceipt`. Idempotent prepare retries return the exact original bundle even after a policy update, changed intent on the same key returns `409 Conflict`, and missing or unauthorized required evidence fails closed.
-- **At commit and reconciliation time**, `commit_action_atomic` runs inside a single database transaction for idempotent retries and concurrent double-commit safety, separates server `received_at_ms` from trusted connector `executed_at_ms` (`ClockSource`), distinguishes historical `CaseTime` facts from `ExecutionTime` approvals, and records `awaiting_reconciliation` whenever an external system timed out or committed after a local check expired or went stale — instead of falsely claiming the action was blocked. Later, `reconcile_action` (`POST /v1/actions/reconcile` / `geometerdb reconcile-action`) settles an `awaiting_reconciliation` action atomically with a signed resolution receipt (`supersedes_receipt_id`) while preserving both events in `explain_action`.
+- **At commit and reconciliation time**, `commit_action_atomic` runs inside a single database transaction so that a retry, or two commits at the same moment, count once, separates server `received_at_ms` from trusted connector `executed_at_ms` (`ClockSource`), distinguishes historical `CaseTime` facts from `ExecutionTime` approvals, and records `awaiting_reconciliation` whenever an external system timed out or committed after a local check expired or went stale — instead of falsely claiming the action was blocked. Later, `reconcile_action` (`POST /v1/actions/reconcile` / `geometerdb reconcile-action`) settles an `awaiting_reconciliation` action atomically with a signed resolution receipt (`supersedes_receipt_id`) while preserving both events in `explain_action`.
 - **When writing back**, the agent does not overwrite official `world` records. It attaches cited proposals to an open task, and `merge_task_atomic` re-validates live permissions and snapshots in a single transaction with deterministic proposal fact IDs — sending any `world` change or conflict to the human review inbox.
 
 </details>
@@ -117,15 +117,20 @@ The persisted prepared bundle binds and returns:
 
 Some billing systems can refuse a write when the data changed in the meantime. If yours can, give it what the check returned. If it cannot, say so.
 
+<details>
+<summary>In technical terms</summary>
+
 When your billing service, ERP or ledger supports conditional writes (`enforced_cas`, such as SQL `WHERE version = ?`, HTTP `If-Match` ETags or optimistic concurrency tokens), pass the returned preconditions into that write transaction.
 
-If the downstream system does not support conditional writes, declare `source_enforcement_mode` honestly as `advisory_only` or `unknown` (see [Legacy tools without conditional writes](#legacy-tools-without-conditional-writes)).
+If the other system does not support conditional writes, set `source_enforcement_mode` to `advisory_only` or `unknown` (see [Older tools](#legacy-tools-without-conditional-writes)).
+
+</details>
 
 ### 3. Write down what happened (`commit_action` / `POST /v1/actions/commit`) {#3-record-the-commit-atomically-by-prepared_action_id-commit_action--post-v1actionscommit}
 
 Right after the tool ran or stopped, report the result honestly. Memory checks the rule, the limit and the approval again and signs a record. Sending the same report twice gives the same record, not a second one.
 
-Commit by `prepared_action_id`, along with the honest `external_outcome` (`confirmed_committed`, `confirmed_aborted`, or `awaiting_reconciliation`) and optional `args_digest`:
+Send the id from step 1 and the result: `confirmed_committed`, `confirmed_aborted`, or `awaiting_reconciliation` when nobody knows yet.
 
 ```http
 POST /v1/actions/commit HTTP/1.1
@@ -143,7 +148,7 @@ Content-Type: application/json
 }
 ```
 
-Or from the GeometerDB CLI without managing intermediate JSON files (see [GeometerDB quickstart](/memory/geometerdb/#install-locally)):
+Or on the command line, after you [installed GeometerDB](/memory/geometerdb/#install-locally):
 
 ```bash
 geometerdb commit-action \
@@ -178,8 +183,6 @@ Evaluation proceeds deterministically:
 
 Sometimes nobody knows yet whether the payment went through. When a webhook, your ledger or a person confirms it, record the answer. The first record stays as it was.
 
-When an action that timed out or happened outside this flow is later confirmed, settle it with `reconcile_action` (`POST /v1/actions/reconcile` or `geometerdb reconcile-action`):
-
 ```http
 POST /v1/actions/reconcile HTTP/1.1
 Authorization: Bearer gm_mem_curator_demo_key
@@ -197,7 +200,7 @@ Content-Type: application/json
 }
 ```
 
-Or from the GeometerDB CLI:
+Or on the command line:
 
 ```bash
 geometerdb reconcile-action \
@@ -210,7 +213,12 @@ geometerdb reconcile-action \
   --out ./reconciled_receipt.json
 ```
 
-`reconcile_action` issues a new signed resolution `ActionReceipt` carrying `supersedes_receipt_id` pointing to the original `awaiting_reconciliation` receipt. Neither receipt is overwritten. Both events stay in the audit chain and appear together in `explain_action`.
+<details>
+<summary>In technical terms</summary>
+
+`reconcile_action` makes a new signed `ActionReceipt`. Its `supersedes_receipt_id` names the first record, which had the result `awaiting_reconciliation`. Both records stay in the chain, and `explain_action` shows them together.
+
+</details>
 
 ### 4. Look back at a disputed action (`GET /v1/actions/{receipt_id}/explain`) {#4-reconstruct-any-disputed-action-get-v1actionsreceipt_idexplain}
 
@@ -223,7 +231,12 @@ GET /v1/actions/act_0194.../explain HTTP/1.1
 Authorization: Bearer gm_mem_curator_demo_key
 ```
 
-The response returns the signed `ActionReceipt`, the linked `ContextReceipt`, the exact policy and balance preconditions active at prepare time, `acl_revision_prepared` vs. `acl_revision_committed`, server `received_at_ms` vs. connector `executed_at_ms` (`clock_source`), the commit outcome, any `abort_reason` or `external_commit_ref`, and, when reconciled, both the initial `awaiting_reconciliation` receipt and the superseding resolution receipt (`supersedes_receipt_id`).
+<details>
+<summary>What the answer holds</summary>
+
+The signed `ActionReceipt`, the `ContextReceipt` that belongs to it, and the rule and the balance that were valid at step 1. The rights at both moments (`acl_revision_prepared` and `acl_revision_committed`). The time on the server (`received_at_ms`) and the time in the other system (`executed_at_ms`, with its `clock_source`). The result, with any `abort_reason` or `external_commit_ref`. When an open case was closed later, both records.
+
+</details>
 
 ## The same two steps for an AI assistant (`geometer_prepare_action` and `geometer_commit_action`) {#mcp-tools-geometer_prepare_action-and-geometer_commit_action}
 
@@ -280,7 +293,10 @@ geometerdb verify ./action_receipt.json
 geometerdb verify ./action_receipt.json --context ./context_receipt.json --pubkey "$GEOMETER_MEMORY_PUBKEY"
 ```
 
-The verifier checks:
+The checker looks at the signature, at the order of the times and the rights, and at whether the result fits the kind of system that was called.
+
+<details>
+<summary>Each check</summary>
 
 - Valid `Ed25519` signature over the canonical JCS payload matching the pinned `--pubkey`.
 - Presence and SHA-256 format of `context_receipt_hash`, `taxonomy_snapshot_id`, `memory_snapshot_id`, and `prev_receipt_hash` when chained.
@@ -288,14 +304,16 @@ The verifier checks:
 - Consistency between `outcome` and `source_enforcement_mode` (`committed` requires `enforced_cas`).
 - When paired with the `ContextReceipt`, exact digest match against `context_receipt_hash` and `context_receipt_id`.
 
+</details>
+
 ### What a signed record does not show {#receipt-honesty-boundaries}
 
-A signed `ContextReceipt` or `ActionReceipt` shows what Geometer Memory or GeometerDB signed as returned or recorded. It does **not** show:
+A signed record shows what Memory gave out or wrote down. It does **not** show:
 
-- What else entered the language model's system prompt or conversation outside Geometer Memory.
-- Online ledger completeness or whether the signing key was later revoked.
-- Downstream database atomicity when `source_enforcement_mode` is `advisory_only` or `unknown`.
-- Physical erasure of cold offline backups that predate a deletion event.
+- what else the AI read, outside Memory
+- that no record is missing, or that the signing key was not withdrawn later
+- that the other system refused a late change, when that system cannot do so (`advisory_only` or `unknown`)
+- that old backups, made before a deletion, were erased too
 
 ## How an agent suggests a change (`POST /v1/tasks` and `merge`) {#task-scoped-proposed-agent-writes-post-v1tasks-and-merge}
 

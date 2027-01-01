@@ -1,32 +1,35 @@
 ---
 title: "Discounts the agent may give"
-description: "The agent gives a small discount on its own and asks the owner for a bigger one. This is off until you switch it on."
+description: "The agent gives a small discount by itself and asks the owner about a larger one. It is off until you switch it on."
 ---
 
-A customer asks "any discount?". With this on, the agent answers at a price the owner already allowed, and asks the owner about anything lower.
+A customer asks "any discount?". You can let the agent give a small discount by itself. It asks the owner about a larger one, and it never goes below your lowest price.
 
 ## What you set {#set}
 
-In the panel, on the deposit step of Bookings or the rules step of Orders, switch on **Discounts** (it is off for every shop until then). Then fill in:
+Open **All settings** in the panel. For bookings you find **Discounts** in the step about the deposit, and for orders in the step about the rules. Switch it on and fill in two things:
 
-| Box | What it does |
+| Setting | What it means |
 | --- | --- |
-| Floor, for each service or item | The lowest price the agent may ever agree. An item with no floor keeps its list price: no discount |
-| Cap in percent and cap in rupees | The most the agent may take off alone. The smaller of the two wins |
+| The lowest price of each service or item | The agent never agrees to less. Without a lowest price, the item has no discount |
+| The largest discount that the agent may give alone | You write it in percent and in rupees. The smaller amount counts |
 
 ## What happens {#flow}
 
-- **Within the cap:** the agent agrees the price and says it.
-- **"Any discount?" with no number:** the agent answers at the cap price.
-- **Above the cap, at or above the floor:** the owner gets a card for the exact total, on WhatsApp or on the owner page, and the customer is told the owner will answer. The owner replies `approve b-3 K7M2QX` or `deny b-3 K7M2QX`.
-- **Below the floor:** the agent says the list price. Nothing goes to the owner.
+- **Goes ahead** when the discount is small enough. The agent says the new price.
+- **Needs approval** when the discount is larger, but not below your lowest price. The owner gets a card with the exact total and answers `approve b-3 K7M2QX` or `deny b-3 K7M2QX`. The customer reads that the owner will answer.
+- **Blocked** when the price would be below your lowest price. The agent says the normal price, and the owner gets no message.
 
-The code on the card is tied to the exact item, quantity and price. If any of them changes, the old approval no longer applies and a new card is sent.
+A customer who names no number hears the largest discount that the agent may give alone.
+
+The owner's answer counts for one item, one number and one price. If one of them changes, the owner gets a new card.
 
 ## What the owner sees {#owner}
 
-The card, in their language. The monthly report adds a line for discounts given, asked and refused. A shop with discounts off has no such line.
+The owner sees each card in their own language. The monthly report has a line with the discounts that the agent gave, asked about and refused.
 
-## What Geometer holds {#holds}
+## What stays fixed {#holds}
 
-The payment link carries only the agreed total. In Bookings the link stays the deposit, so a floor can never be below the deposit. Every discount is a line in the shop's record, and the owner can tighten the caps from the assistant's limit card; loosening them needs the passkey page.
+The payment link shows only the price that was agreed. For a booking, the link is for the deposit, so the lowest price can never be below the deposit.
+
+The owner can lower the allowed discount from their phone at any time. To raise it, the owner must confirm on their own page with their fingerprint or phone lock.

@@ -20,7 +20,7 @@ ending:
   kind: next
   title: "Verify the evidence"
   text: "Open the local verifier and inspect an evidence pack."
-  href: "https://geometer.dev/verify"
+  href: "https://agents.geometer.dev/verify/"
   linkText: "Open the local verifier"
 formerPath: "/research/reading-a-geometer-certificate"
 ---

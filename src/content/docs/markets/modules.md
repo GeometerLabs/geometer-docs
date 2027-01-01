@@ -187,10 +187,10 @@ It sends nothing to the internet. If your guard runs on a Mumbai server, open th
 
 On it you can:
 
-- **Change limits and watch how much is used** (Live Risk Budget Editor). Daily loss, order limits and price ranges, inside hard upper bounds. Every save writes `limits.json` and adds a signed `limits_change` entry.
-- **Go through the first live checklist** (Calm First-Live Safety Checklist) before you switch from `paper` to `run`: simulated trading checked, fixed address checked (`address check`), starting limits confirmed and stop switch tested.
-- **Get help when a broker stops answering** (Guided Timeout Recovery, `OUTCOME_UNKNOWN`). New positions stay locked while you check the order's `G...` tag in your broker's order book.
-- **Build a strategy with parts** (the Blank-Canvas Multi-Leg Rule & Exit-Target Builder): your own legs, loss limits and exits that only close positions (`geometer-markets builder --demo`). Percentage exits are blocked where the loss has no upper end.
+- **Change limits and watch how much is used.** Daily loss, order limits and price ranges, inside hard upper bounds. Every save writes `limits.json` and adds a signed `limits_change` entry.
+- **Go through the first live checklist** before you switch from `paper` to `run`: simulated trading checked, fixed address checked (`address check`), starting limits confirmed and stop switch tested.
+- **Get help when a broker stops answering** (`OUTCOME_UNKNOWN`). New positions stay locked while you check the order's `G...` tag in your broker's order book.
+- **Build a strategy with parts**: your own legs, loss limits and exits that only close positions (`geometer-markets builder --demo`). Percentage exits are blocked where the loss has no upper end.
 - **Download the daily report** as a PDF, with HTML and JSON: itemised charges, fee differences and your full 64-hex Ed25519 check status.
 - **Use the stop switches** for `global`, `account`, `strategy` and `symbol`.
 - **See the Portfolio Shock Lab** as an interactive coloured grid of price and volatility shocks, with past periods, the biggest loss causes and marks for legs not priced.

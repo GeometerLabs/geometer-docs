@@ -1,34 +1,37 @@
 ---
-title: "Set up with RunPod"
-description: "Keep Geometer Guard on a small paired Ubuntu server, run your custom AI agent or open-weight vLLM model on RunPod, and connect your place to Streetlist."
+title: "Run your agent or a model on RunPod"
+description: "Your agent or your own AI model runs on RunPod. Guard and the real keys stay on a small server of your own."
 ---
 
-:::caution[Not yet tried end to end]
-Written from the provider's documentation; not yet tried end to end. If a step differs on your screen, the provider's own page (linked below) is right, and the Geometer steps after it stay the same.
+You can use RunPod in two ways: to run an agent that you built, or to run an AI model that you host yourself. Two machines do the work:
+
+- **Your own small server** runs Guard. It holds the real keys for payments, messages and the calendar, and it checks each action.
+- **RunPod** runs your agent or your model, and holds no real keys of the business.
+
+You pay RunPod and the server yourself. Geometer has one flat price for each business that you serve ([Plans and what Geometer charges](/agents/plans-and-prices/#builders)).
+
+If you only want to host a model, go to [Host your own AI model](#own-model).
+
+:::caution[Not yet tried from start to finish]
+We wrote these steps from the documentation of RunPod. We have not tried them from start to finish yet. If a step looks different on your screen, the page of RunPod is right (the links are at the end). The Geometer steps stay the same.
 :::
 
-This guide shows two ways to use RunPod with Geometer: running a custom AI agent on a RunPod endpoint behind Guard (and connecting its place to Streetlist), and hosting an open-weight GPU model with vLLM on RunPod Serverless behind Geometer's model Guard. Geometer charges for assurance (one flat builder licence per live client business; see [Plans and what Geometer charges](/agents/plans-and-prices/#builders)), not hosting: your Ubuntu server and your RunPod bill are yours.
+<details>
+<summary>Why you need two machines</summary>
 
-## How the two pieces fit {#architecture}
+RunPod runs containers. It gives you no full Linux server, and no Docker inside a container. Guard and its tools need both, so they run on a small Ubuntu server of your own: [DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/). Your server also tells Geometer that it is alive, so that we can warn you when it stops.
 
-RunPod runs container-based Pods and Serverless GPU workers, not root Ubuntu servers with `cloud-init.yaml` or Docker-in-Docker. Keep Geometer Guard and the deploy bundle on a small paired Ubuntu server ([DigitalOcean](/agents/deploy/digitalocean/), [AWS Lightsail](/agents/deploy/aws-lightsail/), [Google Cloud](/agents/deploy/google-cloud/), [Hetzner](/agents/deploy/hetzner/) or [any Ubuntu server](/agents/deploy/ubuntu-server/)), paired at [agents.geometer.dev/account](https://agents.geometer.dev/account/) so heartbeats run for the builder licence.
-
-Then use RunPod for either or both workloads:
-
-- **Your custom AI agent:** a container on a RunPod Load Balancing Serverless HTTP endpoint (`https://<endpoint-id>.api.runpod.ai`) or an always-on Pod, calling your Guard endpoints (`https://<your-domain>/g/<agent>/<service>`) over HTTPS and serving its customer page for Streetlist.
-- **Your own open-weight GPU model:** a RunPod Serverless vLLM OpenAI-compatible endpoint, wired straight into Geometer's model Guard through `model.selfHosted` in `geometer.json`.
-
-Custom agents do not run on Streetlist's shared Operator server.
+</details>
 
 ## What you need {#need}
 
-- A paired Ubuntu server running Geometer Guard with HTTPS working on your domain ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
-- A RunPod account with a container image for your custom agent, or a RunPod Serverless vLLM worker for an open-weight model. See [RunPod's pricing](https://www.runpod.io/pricing).
-- Your custom agent wired to call Guard base URLs with `Authorization: Bearer` headers ([Bring your own agent](/agents/agent-templates/#own-agent)).
+- Your own Ubuntu server with Geometer on it, and a domain that works with HTTPS ([Put Geometer on your own server](/agents/deploy-on-your-server/)).
+- A RunPod account, and a container image of your agent or a model that you want to host. See [the prices of RunPod](https://www.runpod.io/pricing).
+- An agent that sends its payments, messages and calendar entries to Guard ([Bring your own agent](/agents/agent-templates/#own-agent)).
 
-## 1. Add the agent on your Guard server {#add-agent}
+## 1. Add the agent on your server {#add-agent}
 
-Log in to your paired Ubuntu server and register your custom agent:
+Log in to your own server and add the agent. The options set its limits: the deposit that it may ask for, and the refund that it may give alone.
 
 ```sh
 geometer agent add my-agent \
@@ -37,14 +40,14 @@ geometer agent add my-agent \
   --whatsapp-number-id 123456789012345 --calendar-id shop@group.calendar.google.com
 ```
 
-(Leave out `--upstreams` and pass `--upi-id <upi-id> --payee "<name>"` instead if the place takes UPI without a payment gateway.)
+If the business takes UPI without a payment gateway, leave out `--upstreams` and write `--upi-id <upi-id> --payee "<name>"` instead.
 
-Note the Guard endpoints (`https://<your-domain>/g/my-agent/razorpay`, `https://<your-domain>/g/my-agent/whatsapp`, `https://<your-domain>/g/my-agent/calendar`) and read the per-Guard bearer credentials from `secrets/agents/my-agent/credentials.env` on the server.
+The command prints one Guard address for each service, for example `https://<your-domain>/g/my-agent/razorpay`. Your agent also needs one pass for each address. The passes are in the file `secrets/agents/my-agent/credentials.env` on your server.
 
-## 2. Add Guard credentials as RunPod Secrets {#secrets}
+## 2. Give RunPod the addresses and the passes {#secrets}
 
-1. In the RunPod console, open **Secrets** and save each per-Guard bearer credential from `secrets/agents/my-agent/credentials.env` (`GEOMETER_RAZORPAY_CREDENTIAL`, `GEOMETER_WHATSAPP_CREDENTIAL`, `GEOMETER_CALENDAR_CREDENTIAL`).
-2. In your Serverless endpoint or Pod template's **Environment Variables**, set your Guard base URLs and reference each secret using RunPod's template syntax:
+1. In the RunPod console, open **Secrets**. Save each pass from `credentials.env` there: `GEOMETER_RAZORPAY_CREDENTIAL`, `GEOMETER_WHATSAPP_CREDENTIAL` and `GEOMETER_CALENDAR_CREDENTIAL`.
+2. In the **Environment Variables** of your endpoint or Pod, write the Guard addresses and the names of the secrets:
 
 ```text
 GEOMETER_RAZORPAY_URL=https://<your-domain>/g/my-agent/razorpay
@@ -55,17 +58,17 @@ GEOMETER_CALENDAR_URL=https://<your-domain>/g/my-agent/calendar
 GEOMETER_CALENDAR_CREDENTIAL={{ RUNPOD_SECRET_GEOMETER_CALENDAR_CREDENTIAL }}
 ```
 
-Do not put the client's real Razorpay, WhatsApp or Google Calendar keys in RunPod. Those stay inside Guard on your paired Ubuntu server.
+Do not put the real Razorpay, WhatsApp or Google Calendar keys in RunPod. They stay in Guard, on your own server.
 
-## 3. Deploy your custom agent on RunPod {#deploy}
+## 3. Start the agent on RunPod {#deploy}
 
-1. Deploy your custom agent container as a **Load Balancing** Serverless HTTP endpoint so it serves direct HTTPS traffic at `https://<endpoint-id>.api.runpod.ai` (with a `/ping` health route as RunPod requires), or run it on an always-on Pod exposing an HTTPS address.
-2. Keep at least one active worker if you want customer visits and webhooks to answer without cold-start delay.
-3. Serve customer pages as plain server-rendered HTML with inline CSS and relative links/forms (see [What your custom page must handle](/agents/deploy/connect-to-streetlist/#page-requirements)), and keep owner pages under `/owner` or `/o/*`.
+1. Start your container as a **Load Balancing** endpoint. Its address is `https://<endpoint-id>.api.runpod.ai`. RunPod asks for a page `/ping` that says if the agent works. A Pod that is always on works too.
+2. Keep one worker active. Without it, the next visitor waits while the agent starts.
+3. Look at your page. It must work without scripts, and the pages for the owner must be under `/owner` or `/o/`. See [What your page must do](/agents/deploy/connect-to-streetlist/#page-requirements).
 
-## 4. Connect the place to Streetlist {#streetlist}
+## 4. Give it an address on Streetlist {#streetlist}
 
-On your paired Ubuntu server, connect the RunPod endpoint URL to a Streetlist slug:
+Run this on your own server:
 
 ```sh
 geometer agent streetlist my-agent \
@@ -73,31 +76,28 @@ geometer agent streetlist my-agent \
   --page-url https://<endpoint-id>.api.runpod.ai
 ```
 
-Or open `https://<your-domain>/agents/my-agent` in the builder panel, enter the Streetlist name and your RunPod URL, and choose **Connect to Streetlist**.
-
-Check the live address and stable QR link (`https://streetlist.in/p/<id>`):
+Your customers then open `https://streetlist.in/glow-salon`. To see this address and the one for the QR code, run:
 
 ```sh
 geometer agent streetlist my-agent
-geometer agent show my-agent
 ```
 
-Streetlist proxies customer visits to `https://<your-domain>/s/my-agent/` under a strict no-script CSP and per-visitor rate limits, Caddy forwards to your RunPod URL with cookies stripped and redirects rewritten cleanly, and `/owner` or `/o/*` redirects to `https://<endpoint-id>.api.runpod.ai/owner` (isolated on your RunPod origin, separate from your builder panel). See [Connect your custom place to Streetlist](/agents/deploy/connect-to-streetlist/).
+Customers stay on Streetlist. The owner signs in at your agent's own address on RunPod. [Put your own agent on Streetlist](/agents/deploy/connect-to-streetlist/) says how this works, how to do it from your panel, and how to take the page off again.
 
-## 5. Run the crash test before launch {#check}
+## 5. Test it before you share it {#check}
 
-Before sharing the link with a client, run the crash test against your agent on your Guard server or on a laptop with `geo-guard` installed:
+The crash test starts your agent and plays things that can go wrong, such as a lost answer or the same message twice. Run it on your own server, or on a laptop that has `geo-guard`.
 
 ```sh
 geometer agent set my-agent --run "node /srv/my-agent/server.js" --version <git-sha>
 geometer agent crash-test my-agent
 ```
 
-See [Check it before it goes live](/agents/check-before-live/#crash-test) for what the crash test checks and what it leaves out.
+[Check it before it goes live](/agents/check-before-live/#crash-test) says what the test checks, and what it leaves out.
 
-## Host an open-weight model for the model Guard {#own-model}
+## Host your own AI model {#own-model}
 
-You can also use RunPod strictly to host an open-weight GPU model with vLLM behind Geometer's model Guard. Deploy a RunPod Serverless vLLM worker (standard OpenAI-compatible URL `https://api.runpod.ai/v2/<endpoint-id>/openai/v1`, or a Load Balancing vLLM endpoint `https://<endpoint-id>.api.runpod.ai/v1`) and point `model.selfHosted` in `geometer.json` on your paired Ubuntu server at it:
+You can also run an open model on RunPod with vLLM, a program that serves AI models. Start a Serverless vLLM worker. On your own server, write its address into `geometer.json`:
 
 ```json
 "model": {
@@ -110,16 +110,18 @@ You can also use RunPod strictly to host an open-weight GPU model with vLLM behi
 }
 ```
 
-1. Hand your RunPod API key (or the API key configured on your Load Balancing vLLM worker) to Geometer with `geometer model-key`. It goes to the model Guard only.
-2. Set `model` to the exact model name your vLLM worker serves, and optionally set `rate` to your estimated cost per million tokens in US dollars.
-3. Run `geometer check` and `geometer deploy` so the model Guard reloads with the new setting.
+With a Load Balancing endpoint, the address is `https://<endpoint-id>.api.runpod.ai/v1`.
 
-Every model call still goes through the model Guard with the same model pin, daily cap and kill switch. You can use this pattern for Geometer's own templates, or combine it with a custom agent hosted on RunPod and connected to Streetlist. Full details are in [A model you host](/agents/deploy-on-your-server/#own-model).
+1. Give your RunPod key to Geometer with `geometer model-key`.
+2. In `model`, write the exact name that vLLM answers to. In `rate`, you can write your own cost for a million tokens, in US dollars.
+3. Run `geometer check` and then `geometer deploy`.
 
-## The provider's own pages {#provider}
+The daily limit and the stop switch work as for any other model. [A model you host](/agents/deploy-on-your-server/#own-model) says more.
 
-- [Deploy vLLM on RunPod Serverless](https://docs.runpod.io/serverless/vllm/get-started)
-- [Load balancing endpoints](https://docs.runpod.io/serverless/load-balancing/overview)
-- [Build a load balancing worker](https://docs.runpod.io/serverless/load-balancing/build-a-worker)
-- [Manage Secrets](https://docs.runpod.io/pods/templates/secrets)
-- [RunPod pricing](https://www.runpod.io/pricing)
+## The pages of RunPod {#provider}
+
+- [Run a model with vLLM](https://docs.runpod.io/serverless/vllm/get-started)
+- [Load Balancing endpoints](https://docs.runpod.io/serverless/load-balancing/overview)
+- [Build a worker for a Load Balancing endpoint](https://docs.runpod.io/serverless/load-balancing/build-a-worker)
+- [Secrets](https://docs.runpod.io/pods/templates/secrets)
+- [Prices](https://www.runpod.io/pricing)

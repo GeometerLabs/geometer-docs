@@ -10,7 +10,7 @@ One docs site, one path per product. `src/products.json` lists the products: nam
 | --- | --- | --- |
 | Geometer Agents | `/agents/...` | this repo and the public templates repo (below) |
 | Geometer Memory, Commerce, Markets, Quantum | `/memory/...`, `/commerce/...`, `/markets/...`, `/quantum/...` | this repo |
-| Geometer Trust | `/trust/...` | the private Trust repo, synced by hand, committed |
+| Geometer Trust | `/trust/...` | the guides in `GeometerLabs/geometer-privacy`, pulled by hand, committed |
 | Open Standard | `/standard/...` | this repo |
 | Notes | `/notes/...` | this repo, editable in Pages CMS |
 
@@ -28,21 +28,27 @@ The parts are Starlight overrides in `src/components/`, and the styles are `src/
 
 ## Trust pages
 
-`npm run pull:trust` runs `scripts/pull-trust.mjs`: it reads the Trust guides (`TRUST_DIR`, default `../trust`) and the public "what Trust does not protect" page, rewrites links, strips private references and writes `src/content/docs/trust/`, which is committed (CI cannot read the private repo). Each page's header names the Trust commit. The script fails if a private marker remains (`scripts/trust-leaks.mjs`; the same check runs in `tests/trust.test.mjs`). Never edit those pages by hand. Trust is English only; other languages show Starlight's English fallback.
+The Trust guides live beside the code, in the public repo `GeometerLabs/geometer-privacy` (`docs/guides/` and `docs/security/limits.md`). `npm run pull:trust` runs `scripts/pull-trust.mjs`: it reads them from a local copy (`TRUST_DIR`, default `../geometer-privacy`), rewrites the links, leaves out the working notes of the maintainers and writes `src/content/docs/trust/`. Read the result, then commit it. Each page names the commit that it came from. The script writes nothing when a working note remains (`scripts/trust-leaks.mjs`; the same check runs in `tests/trust.test.mjs`).
+
+Never edit those pages here: change the guide and pull again. Only `trust/install.md` is written by hand in this repo. Trust is English only; other languages show Starlight's English fallback.
 
 ## What is here
 
 | Content | Where it lives | Source of truth |
 | --- | --- | --- |
-| Agents user docs (34 pages, same slugs as the old geometer.dev/docs/<slug>, now under `/agents/`) | `src/content/docs/agents/<slug>.md` | this repo |
+| Agents user docs (same slugs as the old geometer.dev/docs/<slug>, now under `/agents/`) | `src/content/docs/agents/<slug>.md` | this repo |
 | Notes (nine technical and assurance pieces, `/notes/<slug>/`) | `src/content/docs/notes/*.md`, images in `public/notes/` | this repo, editable in Pages CMS |
 | Selling guides, `/agents/guides/<template>/` (English; `/hi`, `/ml`, `/kn` copies) | generated, git-ignored | the public agents repo |
-| Template pages, `/agents/templates/<name>/` | generated, git-ignored | the public agents repo (each template's README.md) |
+| Pages of the ready-made helpers, `/agents/templates/<name>/` | generated, git-ignored | `src/data/templates/<name>.md` in this repo when it exists, else the template's README.md in the public agents repo |
 | Prices inside docs | `{{plan.basic.fee}}` placeholders, filled at build | agents repo `prices/*.json` |
 
 ## How the guides are pulled
 
 `scripts/pull-agents.mjs` runs before every build (`npm run dev`, `npm run build`). It reads `templates/*/*/sell/guide.<lang>.md` (en, hi, ml, kn), the `sell/variants/`, the `sell/ask-card.<lang>.md` pages and the templates' `README.md`, rewrites their relative links, and writes them into `src/content/docs/agents/` and `<lang>/agents/` (git-ignored). One-pager sheets (`one-pager.<lang>.html`) are copied to `public/agents/guides/<name>/` for printing. Locally it reads `AGENTS_DIR` (default `../geometer-packs/templates`); in CI the workflow checks out `GeometerLabs/geometer-packs` into `packs-src/` and sets `AGENTS_DIR` to `packs-src/templates`. Nothing generated is committed. To pick up a change in `geometer-packs`, re-run the workflow (Actions tab, "Run workflow").
+
+A helper that Operators set up in the panel has a short page of its own in `src/data/templates/<name>.md`, for the person who sets it up. The script puts it in the place of the README, and adds a link to the code for engineers. A template folder that holds only a plan gets no page; the list names it with a link to GitHub.
+
+`src/data/retired-pages.json` lists the pages that are gone and where their readers go now. `scripts/make-stubs.mjs` writes a redirect for each of them, in every language.
 
 The language switch in the header moves between `/agents/guides/x/`, `/hi/agents/guides/x/`, `/ml/agents/guides/x/` and `/kn/agents/guides/x/`. Pages that exist only in English (the user docs) show in the other languages as Starlight's English fallback with a notice.
 
@@ -52,8 +58,11 @@ The language switch in the header moves between `/agents/guides/x/`, `/hi/agents
 npm ci            # install the pinned versions
 npm run dev       # pull guides, then serve at localhost:4321
 npm run build     # pull guides, build into dist/, then write the redirect pages
-npm run check     # link check + old-path check + tests, including the /agents/ redirect proof (needs a build)
+npm run check     # link check + old-path check + tests, including the /agents/ redirects (needs a build)
+node scripts/check-release.mjs   # does a page name a geo command that is newer than the release on the install page?
 ```
+
+The last check runs only in the deploy workflow. So the pages for the next release can be ready on your computer, and they go out when the install page names that release.
 
 Astro keeps finished pages in a cache. After a change in `src/plugins/`, build once with `npx astro build --force`.
 
@@ -76,7 +85,7 @@ Plain Markdown (`.md`, not `.mdx`: MDX cannot read a `{#anchor-id}`) with these 
 
 - A heading may end with `{#anchor-id}`: the id is stable even if the words change. Keep it when you reword a heading, because other sites link to it. Links to it: `[text](/page/#anchor-id)`.
 - Prices are written as placeholders, `{{plan.basic.fee}}` or `{{date}}`, never typed; the build fills them from the newest agents-repo price list and fails on an unknown id.
-- A list of the three answers of a rule is written `- **Goes ahead** ...`, `- **Waits for a person** ...`, `- **Stopped** ...`; each gets its mark.
+- A list of the three answers of a rule is written `- **Goes ahead** ...`, `- **Needs approval** ...`, `- **Blocked** ...`; each gets its mark. Use these three words everywhere.
 - Callouts use Starlight's `:::note[Title]` / `:::caution[Title]` ... `:::`.
 - A code block with the language `message` holds the words of a chat. It is set in the text font, wraps, and keeps the copy button.
 - Links to other pages of this site start with `/`; pages of geometer.dev are written as full `https://geometer.dev/...` addresses.
@@ -105,7 +114,7 @@ Sign in at app.pagescms.org with a GitHub account that can write to this repo an
 
 `redirects.json` lists every old geometer.dev path and its new address: `/docs` and `/docs/<slug>` (34) now aim at `/agents/...`, and the nine `/journal/<slug>` pieces at `/notes/<slug>/`.
 
-Agents moved from the site root to `/agents/`. GitHub Pages cannot send HTTP redirects, so `scripts/make-stubs.mjs` (run by `npm run build`) writes a static redirect page (meta refresh, canonical link, keeps the `#anchor`) at every old address, in all four languages. `tests/old-urls.txt` freezes every address served before the move and `tests/redirects.test.mjs` proves each still works. `npm run check:redirects` confirms each target exists in the built site. Regenerate with `node scripts/make-redirects.mjs`.
+Agents moved from the site root to `/agents/`. GitHub Pages cannot send HTTP redirects, so `scripts/make-stubs.mjs` (run by `npm run build`) writes a static redirect page (meta refresh, canonical link, keeps the `#anchor`) at every old address, in all four languages. `tests/old-urls.txt` freezes every address served before the move and `tests/redirects.test.mjs` checks that each one still works. `npm run check:redirects` confirms each target exists in the built site. Regenerate with `node scripts/make-redirects.mjs`.
 
 ## Deploy
 

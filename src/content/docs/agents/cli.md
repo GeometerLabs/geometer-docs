@@ -40,9 +40,7 @@ Prints a short status and the next step when the current folder is a project Geo
 
 ## Rules file, comparisons, review and improvement {#charter-bench}
 
-These commands work with your rules file, called a Charter (`geometer.charter/1`). They check it, compare AI models against it, package it for review and turn real mistakes into tests. They came in `v0.2.0`.
-
-All commands in this group accept both YAML (`.geometer.yaml`, `.yaml`, `.yml`) and JSON (`.json`) `geometer.charter/1` files and run completely offline without Docker or `$GEO_HOME`.
+These commands work with your rules file, called a Charter (`geometer.charter/1`, in YAML or JSON). They check it, compare AI models against it, package it for review and turn real mistakes into tests. None of them needs Docker. Only `geo bench` can call an AI model, and it calls a hosted one only after you allow it.
 
 ### geo charter validate {#geo-charter}
 
@@ -66,14 +64,9 @@ Says how far the rules are checked, from level `G1` (written down) to `G4` (comp
 geo map [PATH] [--packs [KEYWORD]] [--plugins [KEYWORD]] [--json]
 ```
 
-Reads a project folder offline and changes nothing. It gives a short summary of any Charter it finds, the agents, MCP servers and external actions it spots, and the required faults that have not been tried yet. Pass `--packs [KEYWORD]` to search Geometer's domain packs or `--plugins [KEYWORD]` to search plugins and combo modules without using the network.
+Reads a project folder and sums up what it finds: the agents, the MCP servers, the actions that reach other systems, the Charter, and the failures that nobody has tested yet. It works offline and changes nothing.
 
-<details>
-<summary>In technical terms</summary>
-
-Runs a read-only static scan of `[PATH]` (manifests, `geometer.charter/1` digest and bounds, discovered external actions, MCP servers, framework tools, and unexercised required faults) formatted compactly for developers and coding assistants, or queries the embedded catalog of 6 domain packs, 10 Legible Agency plugins, and 4 `combo.*` modules with `--packs` / `--plugins` (optional keyword filter) and `--json`.
-
-</details>
+With `--packs` or `--plugins` it searches Geometer's ready-made examples and [plugins](/agents/plugins/) instead. Add a word to narrow the search, for example `geo map --plugins alert`.
 
 ### geo effects {#geo-effects}
 
@@ -81,12 +74,16 @@ Runs a read-only static scan of `[PATH]` (manifests, `geometer.charter/1` digest
 geo effects [PATH] [--charter FILE] [--json] [--html OUT]
 ```
 
-Shows which real-world actions your agents can take (such as refunds, messages, deletes or writes) and separates three things that must not be mixed up: what your Charter declares, what Geometer discovered in the project, and what Guard actually enforces or simulates today. Pass `--charter FILE` to inspect a specific Charter, `--json` for structured output, or `--html OUT` to save a self-contained HTML matrix page you can open or print.
+Lists the actions of your agents that change something, such as refunds, messages and deletes. It keeps three things apart: what your rules say, what Geometer found in the project, and what Guard enforces today. So you see an action that no rule covers, or a rule that nothing enforces. It only reads.
+
+`--html OUT` writes the same list as one page that you can open or print.
 
 <details>
 <summary>In technical terms</summary>
 
-Builds the Agent Effects & Authority Matrix across three separate layers: **Declared** (`geometer.charter/1` rules, bounds, `system_of_record`, and `.geometer/{tools,rules}.toml`), **Discovered / Observed** (read-only static discovery of MCP configs, framework tools, and idempotency or reconciliation markers), and **Enforced / Simulated** (`geo-guard` enforcement vs watching/shadow vs none, learned twin availability, and exercised vs unexercised required faults). `--html OUT` writes a zero-JavaScript HTML report.
+- **Declared** comes from the Charter and from `.geometer/tools.toml` and `.geometer/rules.toml`.
+- **Discovered** comes from a read of the source: MCP settings, the tools of your framework, and signs that a call has an idempotency key or checks the result afterwards.
+- **Enforced** says for each Guard if it enforces or only watches, which simulated systems exist, and which required faults were tried.
 
 </details>
 
@@ -98,13 +95,21 @@ geo report <FILE> [--proof <PROOF.json>] --out <PAGE.html>
 
 Puts the rules on one page, for the person who approves them. It is one HTML file that you can open in a browser or print, without scripts and without anything from outside. It shows what goes ahead, what needs approval, what is blocked, what was tested and what the rules do not cover. See [Read a report](/agents/read-a-report/).
 
+### geo explain {#geo-explain}
+
+```text
+geo explain <FILE or FOLDER> [--out <PAGE.html>] [--json]
+```
+
+Explains a saved comparison, a Charter or a project folder in plain sentences, and names the next steps. With `--out` it also writes a comparison as a page.
+
 ### geo demo {#geo-demo}
 
 ```text
 geo demo [--pack devfactory|secops|payments|commerce|markets] [--out DIR] [--json]
 ```
 
-Runs a guided illustration of five situations on a simulated system, with no keys and no AI model. For each one it shows whether the action goes ahead, needs approval or is blocked, and writes the rules (`geometer.charter.yaml`) and a report that you can print (`geometer-demo-report.html`). Because it is a walkthrough rather than a live check, it reports verified level `G1 — Declared`, leaves `stale_state` visibly unexercised until actually tested, and never writes to `model-benchmarks.jsonl`. See [Run the demo](/agents/quickstart/#zero-key-demo).
+Tries five situations on a simulated system, with no keys and no AI model. For each one it shows if the action goes ahead, needs approval or is blocked. It writes the rules (`geometer.charter.yaml`) and a report that you can print (`geometer-demo-report.html`). The demo is a walkthrough and not a check of your agent, so it reports the level `G1 — Declared`. See [Run the demo](/agents/quickstart/#zero-key-demo).
 
 ### geo challenge {#geo-challenge}
 
@@ -113,14 +118,19 @@ geo challenge list [--json]
 geo challenge double-refund [--dir DIR] [--step all|break|replay|verify|keep] [--apply-fix] [--reset] [--non-interactive] [--builtin] [--json]
 ```
 
-Runs a hands-on fault challenge on your computer with zero Docker, zero API keys and zero Go toolchain. `geo challenge list` prints the available challenges. `geo challenge double-refund` triggers a double refund after a lost reply, shrinks it to the shortest failing sequence, replays it from a clean start, independently verifies the simulated payment ledger and execution traces for your fix (preserving existing edits to `agent.mjs` unless you pass `--reset`), and runs the CI check against both the broken baseline and your implementation. Its report marks every result as simulated challenge evidence, clearly distinct from production checks, and never writes to `model-benchmarks.jsonl`. See [Try the two-minute double-refund challenge](/agents/quickstart/#double-refund-challenge).
+Shows a real kind of mistake on a simulated system, and lets you correct it. In `double-refund` an agent pays a customer twice because a reply got lost. It needs no Docker and no keys. `geo challenge list` shows the challenges. See [Fix a double refund in two minutes](/agents/quickstart/#double-refund-challenge).
 
-<details>
-<summary>In technical terms</summary>
+**Options of geo challenge double-refund**
 
-`geo challenge double-refund` drives the real `geo-search` DPOR explorer, schedule minimizer (producing a 1-step shrunk trigger), `geo-replay` deterministic replay engine, ledger-reconciled fix verification, and CI regression gate over a local `geo/2` framed-stdio adapter (Node.js when present on `PATH`, or the built-in pure-Rust adapter with `--builtin`). Use `--dir DIR` to choose the output folder (default `.geometer/challenge/double-refund`), `--step` to run a single stage (`all`, `break`, `replay`, `verify`, or `keep`), `--apply-fix` to apply the reference reconciled fix before verification, `--non-interactive` to advance without terminal prompts, and `--json` for structured output.
-
-</details>
+| Option | What it does |
+| --- | --- |
+| `--dir DIR` | The folder for the files. The default is `.geometer/challenge/double-refund`. |
+| `--step` | Runs one step: `break`, `replay`, `verify` or `keep`. The default is `all`. |
+| `--apply-fix` | Puts Geometer's correction into `agent.mjs` before it checks. |
+| `--reset` | Brings back the first version of the files. Without it, your changes stay. |
+| `--non-interactive` | Goes through the steps without waiting for a key. |
+| `--builtin` | Uses an agent that is built into `geo`, so you do not need Node.js. |
+| `--json` | Prints the result as data. |
 
 ### geo studio {#geo-studio}
 
@@ -130,6 +140,14 @@ geo studio [PATH] [--charter FILE] [--port 8090] [--no-open]
 
 Opens **Geometer Studio**, an open-source (Apache-2.0) page on your own computer (`127.0.0.1`, strict CSP, no cloud sign-in). There you draw a system that uses AI, see its rules and limits, test the design and compare models. It writes `geometer.project.json` and `geometer.charter.yaml` to your project folder. See [Design a system in Studio](/agents/studio/).
 
+### geo init {#geo-init}
+
+```text
+geo init --goal "<what your agent does, and its limits>" [--out DIR] [--force] [--json]
+```
+
+Turns a description in plain words into starter files: a Charter, a plan for `geo bench`, a board for Studio, and settings for Guard that only watch. Read the files and correct them before you use them. Nothing is enforced until you switch it on.
+
 ### geo bench {#geo-bench}
 
 ```text
@@ -137,14 +155,23 @@ geo bench <CHARTER> --candidates <SPEC.yaml|json> [--cases <FILE>] [--baseline <
 geo bench <CHARTER> --model <MODEL_SPEC> [--model <MODEL_SPEC> ...] [--cases <FILE>] [--baseline-cmd <COMMAND>] [--baseline <REPORT_JSON>] [--allow-hosted-model] [--dry-run] [--max-cost-usd-micros N] [--out <PAGE.html>] [--json]
 ```
 
-Compares AI models, whole agents or an ordinary program you supply against your Charter. Use `--candidates` for recorded results or declarative specs, or `--model` for live models (`--model openrouter:...`, `deepinfra:...`, `anthropic:...`, `gemini:...`, `gpt:...`, `openai:...`, `bedrock:...`, `vertex:...`, `ollama:...`, `vllm:...`, `lmstudio:...`). To compare models against your own non-AI code on live runs, pass `--baseline-cmd <COMMAND>` (distinct from `--baseline <REPORT_JSON>`, which compares against a saved benchmark report). When you omit `--baseline-cmd`, Geometer omits any baseline row instead of inventing baseline numbers, and prints `"No executable baseline supplied. Use --baseline-cmd to compare against your existing implementation."` along with `"Savings against current workflow: unavailable."`. It gives counts and the full cost of each confirmed task, with no scores, and records each model run in `model-benchmarks.jsonl`. It never recommends an option that broke a rule, has an unknown result or was not tested in each situation that the rules name. See [Compare AI models on your own work](/agents/bench-and-improve/#bench).
+Compares AI models or whole agents on the rules in your Charter. Use `--model` for models that Geometer should ask now, or `--candidates` for a plan in a file, which can also hold results that you already have. It gives counts and the full cost of each confirmed task, and no scores. It never recommends an option that broke a rule, has an unknown result or was not tested in each situation that the rules name. See [Compare AI models on your own work](/agents/bench-and-improve/#bench).
 
-<details>
-<summary>In technical terms</summary>
+**Options of geo bench**
 
-`geo bench` enforces strict predictor/evaluator separation: models and `--baseline-cmd` commands receive only Charter rules, action descriptions, and label-stripped case inputs (`action` and `tool_context`), while expected outcomes are read exclusively by the post-response evaluator. Command baselines receive the label-stripped cases path via `GEOMETER_CASES_FILE`. When `--baseline-cmd` is omitted on `--model` runs, `includes_deterministic_baseline` is `false` and no baseline row is added.
+| Option | What it does |
+| --- | --- |
+| `--model` | A model to ask, as `<provider>:<model>`. Repeat it for each model. [Connect an AI model](/agents/choose-a-model/#providers) lists the providers. |
+| `--candidates` | A file that describes the options (`geometer.bench-spec/1`). |
+| `--cases` | Your own cases. Without it, Geometer makes cases from your rules. |
+| `--baseline-cmd` | An ordinary program without AI that answers the same cases. Without it, the report has no row for such a program and says that it cannot tell what you save. |
+| `--baseline` | An earlier report to compare with. It is not the same as `--baseline-cmd`. |
+| `--dry-run` | Counts the questions and estimates the cost, and asks no model. |
+| `--allow-hosted-model`, `--allow-live-providers` | Your consent for this run, for models from `--model` and from a plan file. |
+| `--max-cost-usd-micros` | The most that one call may cost, in millionths of a US dollar. The default is `500000` ($0.50). |
+| `--out`, `--json` | Writes the comparison as a page, or prints it as data. |
 
-</details>
+Each run adds its counts to `model-benchmarks.jsonl` on your computer.
 
 ### geo review export {#geo-review}
 
@@ -152,7 +179,7 @@ Compares AI models, whole agents or an ordinary program you supply against your 
 geo review export <CHARTER> [--proof <PROOF.json>] [--bench <SPEC>] --out <DIR>
 ```
 
-Puts the agreed Charter into one folder for your engineers: the JSON, its digest, the required failures, what is left out, a review page, optionally a comparison page, and a list of SHA-256 digests. `guard init --from` and `npx @geometer/init --from` read it. See [Export a portable review bundle](/agents/bench-and-improve/#review-export).
+Puts the agreed Charter into one folder for your engineers: the JSON, its digest, the required failures, what is left out, a review page, optionally a comparison page, and a list of SHA-256 digests. `guard init --from` and `npx @geometer/init --from` read it. See [Package the agreed rules for your engineers](/agents/bench-and-improve/#review-export).
 
 ### geo improve {#geo-improve}
 
@@ -161,7 +188,20 @@ geo improve import --charter <CHARTER> --permission <PERM> --incident <INCIDENT>
 geo improve withdraw --permission <PERM> --regressions <DIR> --reason <TEXT> --out <RECEIPT.json> [--now <ISO>] [--json]
 ```
 
-Turns a real mistake into a test, only with written permission that allows replay. Each customer account is kept apart, and a log that only grows records each step (SHA-256). `withdraw` deletes what was made and writes a receipt you can check. Nothing is kept or shared by default. See [Permissioned incident-to-regression loop](/agents/bench-and-improve/#improve).
+Turns a real mistake into a test, only with written permission that allows replay. Each customer account is kept apart, and a log that only grows records each step (SHA-256). `withdraw` deletes what was made and writes a receipt you can check. Nothing is kept or shared by default. See [Turn a real mistake into a test](/agents/bench-and-improve/#improve).
+
+### geo assurance {#geo-assurance}
+
+Helps you to keep an agent checked after launch. The commands read files on your computer and call nobody. See [Keep your agent checked after launch](/agents/continuous-assurance/).
+
+**Subcommands of geo assurance**
+
+| Subcommand | What it does |
+| --- | --- |
+| `drift --charter FILE --baseline FILE --current FILE [--shadow FILE]` | Compares what the agent decided earlier with what it decides now. |
+| `incident-loop --charter FILE --permission FILE --incidents FILE --out-regressions DIR` | Makes tests from real events, only with permission. |
+| `report --charter FILE --bench FILE [--monthly-volume N] [--reviewer-capacity N]` | Writes one page for the week, and says if your team can keep up with the reviews. |
+| `schedule --charter FILE --candidates FILE --cadence daily\|weekly\|monthly [--format github-actions\|cron]` | Writes a job that repeats the comparison and the weekly page. |
 
 ## Explore {#explore}
 
@@ -171,14 +211,9 @@ Turns a real mistake into a test, only with written permission that allows repla
 geo check [PATH] [--json] [--budget SECONDS] [--declarations DIR] [--require-exercised] [--affected] [--affected-preview]
 ```
 
-Checks a folder and answers in plain words: a one-line verdict, the problems it found, and the next command to run. It does the same work as `geo ci` and exits with the same codes (0 nothing found, 1 a confirmed problem, 2 evidence is missing, 3 something could not run). `--json` prints the same report as `geo ci --json`. Add `--affected` to put scenarios affected by your recent changes first without silently skipping checks, or `--affected-preview` to print that priority list and exit without starting containers (it never fabricates a cached pass). For scripts and CI, use `geo ci`, whose output never changes. See [Run your checks on every change](/agents/run-in-ci/).
+Checks a folder and answers in plain words: a one-line verdict, the problems it found, and the next command to run. It does the same work as `geo ci` and exits with the same codes (0 nothing found, 1 a confirmed problem, 2 evidence is missing, 3 something could not run). `--json` prints the same report as `geo ci --json`. For scripts and CI, use `geo ci`, whose output never changes. See [Run your checks on every change](/agents/run-in-ci/).
 
-<details>
-<summary>In technical terms</summary>
-
-`--affected` and `--affected-preview` provide Stage-1 incremental assurance preview: Geometer hashes your Charter, tool contracts, and project manifest against a local cache in `$GEO_HOME` to prioritize impacted fault scenarios first. Unknown dependencies always trigger full checks, verification is never silently skipped, and `--affected-preview` exits before starting containers without writing cached pass verdicts.
-
-</details>
+After a change, add `--affected`. Geometer first lists the situations that your change can touch, and then runs all checks as usual. `--affected-preview` shows only the list and starts nothing.
 
 ### geo ci {#geo-ci}
 
@@ -335,6 +370,20 @@ Guard: propose and configure a separate Guard program from the project's reviewe
 | `backup --to FOLDER` | Backs up each Guard's store and evidence into a folder, checked with `geo-verify`. |
 | `promote --confirm-production` | Reviews the rules to production and switches the Guard to blocking calls. An explicit decision, which needs `--confirm-production`. Read what Guard would have blocked first. |
 
+### geo byoc {#geo-byoc}
+
+Runs Guard and the workspace on one machine of your own. The folder holds `docker-compose.yml`, `.env` and `config/guard/`, as in [Run it in your company’s own network](/agents/enterprise-vpc/). With `--host user@machine` it works on a Linux machine over SSH. `geo deploy`, `geo logs` and `geo upgrade` are short forms of the same commands.
+
+**Subcommands of geo byoc**
+
+| Subcommand | What it does |
+| --- | --- |
+| `deploy [--dir DIR] [--dry-run]` | Checks the settings, saves a copy of the version that runs now, and starts the new one. |
+| `status [--dir DIR] [--json]` | Shows which version runs, and the state of Guard and the workspace. |
+| `logs [SERVICE] [--tail N]` | Shows the last lines of the logs. |
+| `upgrade --version TAG [--dry-run]` | Changes the version of Guard. If Guard does not come up, it goes back to the earlier version. |
+| `rollback [--to REV] [--dry-run]` | Goes back to a saved version. |
+
 ## Prove {#prove}
 
 ### geo assessment {#geo-assessment}
@@ -356,6 +405,18 @@ Assessment reports, which Geometer also calls certificates: create a signed repo
 | `renew ID` | Keeps today's check of the report, a fresh signed status and an anchor of the record with it. |
 | `forget ID EVIDENCE --reason TEXT` | Removes one evidence file of a report. The report keeps listing it, as deleted. |
 | `key [--out PATH]` | Saves this computer's public key and key log, for the people who will check your reports. |
+
+### geo certificate {#geo-certificate}
+
+Puts the public part of a certificate on a web address, and takes it down again. Geometer does not run such an address at the moment, so name your own with `--to`. See [Share a link](/agents/issue-a-certificate/#link).
+
+**Subcommands of geo certificate**
+
+| Subcommand | What it does |
+| --- | --- |
+| `publish ID --to ADDRESS [--preview] [--yes]` | Shows each file that it will send, and asks before it sends them. `--preview` only shows the list. |
+| `published [--json]` | Lists what you published from this computer. |
+| `unpublish ID` | Removes a published certificate. The request is signed with the certificate’s own key. |
 
 ### geo prove {#geo-prove}
 
@@ -433,7 +494,9 @@ Writes the practice project (a small refund agent with a known mistake; `--world
 geo skill [--ref NAME] [--list-refs] [--json]
 ```
 
-Prints Geometer's version-matched coding-assistant playbook offline, so assistants such as Claude Code or Cursor can read exact commands, workflows and guardrails without fetching from the web. Use `--list-refs` to list the available reference topics, `--ref NAME` (`exit-codes`, `charter-authoring`, `fault-catalog`, `sdk-wrapping`, or `double-refund`) to print one specific reference, and `--json` for structured output.
+Prints Geometer's guide for coding assistants such as Claude Code or Cursor. It fits the version of `geo` that you have, and it works offline. The guide names the commands, explains the answers and lists the steps that need your yes.
+
+`--list-refs` lists longer texts on single topics, and `--ref NAME` prints one of them: `exit-codes`, `charter-authoring`, `fault-catalog`, `sdk-wrapping` or `double-refund`. See [Use Geometer from your coding assistant](/agents/use-with-your-coding-assistant/#challenge-and-skill).
 
 ### geo model {#geo-model}
 
@@ -554,6 +617,23 @@ geo shell [PATH] [--image IMAGE] [--detach]
 ```
 
 Sandboxed terminal sessions: a command line inside a container with a copy of your project. Subcommands: `attach ID` re-attaches a terminal, `stop ID` stops a session and keeps its transcript, `list` lists sessions, `revision` reports whether the workspace changed since the session started, `exec` runs a command without attaching, and `promote` promotes a running session to a workload (its recorded commands on its frozen workspace; secrets are not stored). `promote` exits 2 when the recipe has gaps that block replay.
+
+### geo lease {#geo-lease}
+
+```text
+geo lease validate <FILE> [--json]
+geo lease attenuate <PARENT> <CHILD> [--json]
+```
+
+Checks the permission file of an agent that gives work to another agent. `validate` checks one file. `attenuate` checks that the second agent gets no more than the first: no other tools, no longer time and no larger budget.
+
+### geo kernel {#geo-kernel}
+
+```text
+geo kernel eval <FILE> [--json]
+```
+
+Runs Guard's own decision logic on a file, without Guard and without a network. Engineers use it to test rules for [agents that give work to others](/agents/guard/#primitives).
 
 ### geo bundle {#geo-bundle}
 

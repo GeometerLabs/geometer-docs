@@ -4,11 +4,14 @@
 // /hi/agents/guides/x/, /guides/x/one-pager.en.html -> /agents/guides/x/one-pager.en.html). Derived from the built dist/, so a page
 // added later is covered automatically; tests/redirects.test.mjs checks the result against tests/old-urls.txt, the frozen list of
 // every address the site served before the move. Run after `astro build` (npm run build does).
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+// A page that this site no longer has (src/data/retired-pages.json) gets the same kind of redirect page, to the page that answers instead.
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), "../dist");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = join(ROOT, "dist");
+const RETIRED = JSON.parse(readFileSync(join(ROOT, "src/data/retired-pages.json"), "utf8")).pages;
 const LANGS = ["", "hi", "ml", "kn"];
 const stub = (to) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Moved</title>
@@ -22,6 +25,14 @@ const stub = (to) => `<!doctype html>
 const walk = (dir, base = "") => readdirSync(join(dir, base), { withFileTypes: true })
   .flatMap((e) => e.isDirectory() ? walk(dir, join(base, e.name)) : [join(base, e.name)]);
 
+/** Writes the redirect page for the address `from`, and refuses to cover a real page. */
+const redirect = (from, to) => {
+  const file = join(DIST, from, from.endsWith("/") ? "index.html" : "");
+  if (existsSync(file)) throw new Error(`Cannot redirect ${from}: a real page is already there`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, stub(to));
+};
+
 let n = 0;
 for (const lang of LANGS) {
   const root = join(DIST, lang, "agents");
@@ -30,11 +41,18 @@ for (const lang of LANGS) {
     if (!f.endsWith(".html") || f === "index.html") continue; // /agents/ itself is the new product home, never a redirect
    
     const to = "/" + [lang, "agents", f.replace(/index\.html$/, "")].filter(Boolean).join("/");
-    const old = join(DIST, lang, f);
-    if (existsSync(old)) throw new Error(`Cannot redirect ${old}: a real page is already there`);
-    mkdirSync(dirname(old), { recursive: true });
-    writeFileSync(old, stub(to));
+    redirect("/" + [lang, f.replace(/index\.html$/, "")].filter(Boolean).join("/"), to);
     n++;
   }
 }
-console.log(`${n} redirect pages written for the move to /agents/`);
+// After the loop above, so that an address from before the move goes straight to the page that answers, not to another redirect.
+let retired = 0;
+for (const lang of LANGS) {
+  const l = lang ? `/${lang}` : "";
+  for (const [from, to] of Object.entries(RETIRED)) {
+    redirect(l + from, l + to);
+    redirect(l + from.replace("/agents/", "/"), l + to);
+    retired += 2;
+  }
+}
+console.log(`${n} redirect pages written for the move to /agents/, ${retired} for pages that are gone`);

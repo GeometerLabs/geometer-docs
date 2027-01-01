@@ -3,73 +3,101 @@ title: "Fix a problem and keep the check"
 description: "Replay a problem, change your code, check the fix, and keep the check so that you see it if the problem comes back."
 ---
 
-A problem you can repeat exactly is a problem you can fix and check again. This guide follows one problem from replay to a kept check that your CI runs.
+This guide follows one problem. You repeat it, change your code, check the fix, and keep the check. After that, your CI tries the same situation on every version of your code.
 
-## Replay the problem {#replay}
+## Repeat the problem {#replay}
 
-1. Read the problem in the output of `geo check`: the consequence first, the rule with what was expected and what was observed, and the numbered steps. It also says what the broken runs had in common.
-2. Replay it with the finding's identifier. Geometer repeats the run from a clean start, with the model's recorded answers. If you have already changed your code, the run can no longer be repeated on it: the replay says it cannot replay on this version, and `geo verify` is how you compare your change with the original run.
+Read the problem in the output of `geo check`. It says what happened to the customer, which rule broke, and each step that led there. Then repeat it with its id:
 
-```text
+```bash
 geo replay <finding>
-geo replay <finding> --clean-worker
 ```
 
-`--clean-worker` replays the portable recipe on a second clean worker, with a fresh records folder and fresh containers from a copy of the project at the pinned revision.
+Geometer starts from a clean state and gives the same answers as the first time. Do this before you change your code. After a change, use `geo verify` to compare your new code with the first run.
 
-Some problems cannot be repeated live, for example when the task they came from is no longer in the project; the command says why in words. A smaller run can sometimes be found with `geo shrink <finding>`, which tries to minimize the finding and replays the result before accepting it. A flaky result is reported, not accepted.
+<details>
+<summary>In technical terms</summary>
+
+- `geo replay <finding> --clean-worker` repeats the run on a second clean worker, with a new records folder, new containers and a copy of the project at the recorded version.
+- Some problems cannot be repeated, for example when their task is no longer in the project. The command then says why.
+- `geo shrink <finding>` looks for a smaller run with the same problem. It repeats the smaller run before it accepts it.
+
+</details>
 
 ## Change your code {#fix}
 
-Change your agent in your own editor. The order is: read what happened, change your code, check your fix, keep the check. A typical fix for a lost reply is to look up the first attempt before trying again, or to send an idempotency key so a repeat is ignored.
+Change your agent in your own editor. You do not have to keep the old version. When a check finds a problem, Geometer saves a recording of that run.
 
-Edit the code where it is. You do not need to keep a copy of the old version or run anything first: when a check finds a problem, Geometer saves a recording of the run that broke the rule, while your code is still unchanged. `geo verify` compares your edited code with that recording.
+A usual fix for a lost answer is to look for the first attempt before the agent tries again. Another one is to send an idempotency key, which is a label that lets the service ignore a repeat.
 
 ## Check your fix {#verify}
 
-Run `geo verify`. Geometer replays the recorded run on your code as it is now, confirms the run reached the same point, and tries a bounded set of nearby cases. The verdict is one of `reproduced` (still happens), `no_longer_reproduced` (fixed within what was checked), `inconclusive` (could not tell) or `incompatible` (cannot check on this version), followed by the number of runs, how many exercised the risky path and how many broke the rule. See [Checking a fix](/agents/concepts/#verify).
-
-```text
+```bash
 geo verify <finding>
-geo verify <finding> --path /path/to/changed/checkout
 ```
 
-If your code changed before Geometer saved a recording of the problem (for example, a problem found by an older version), there is nothing to compare with. `geo verify` then says so in a sentence, and does not say anything about your fix either way. Run the check again to see whether the problem still happens.
+Geometer runs the same problem on your changed code, and some cases that are close to it. It answers with one of these words:
 
-It exits with 0 when the problem no longer reproduces, 1 when it still does, and 2 when the result is inconclusive or the version is incompatible.
+| Answer | Meaning |
+| --- | --- |
+| `reproduced` | The problem still happens |
+| `no_longer_reproduced` | The problem did not happen in the cases that were tried |
+| `inconclusive` | Geometer could not tell |
+| `incompatible` | The recording does not fit this version of your code |
+
+The output also says how many cases ran, and how many of them reached the risky place. See [Checking a fix](/agents/concepts/#verify).
+
+<details>
+<summary>In technical terms</summary>
+
+- To check another copy of your code, add `--path <folder>`.
+- The exit code is 0 when the problem did not come back, 1 when it did, and 2 when Geometer could not tell or the version does not fit.
+- If there is no recording of the problem, for example because an older version of Geometer found it, `geo verify` says so. Then run `geo check` again.
+
+</details>
 
 ## Keep the check {#keep}
 
-Run `geo regression keep` once the fix has passed `geo verify`, because what you keep is the fix. Geometer stores the check in its records and writes a reviewable file under `.geometer/regressions/` in your project. Keeping the same problem twice does no harm.
+When the fix has passed `geo verify`, keep the check:
 
-```text
+```bash
 geo regression keep <finding>
-geo regression list
 ```
 
-The command shows what it will keep (the problem, the rule it broke, the folder the check is written to) and asks yes or no. You answer in a terminal window. It refuses to run when it is not attached to one, and there is no option that skips the question: keeping a check is your decision, so a program or an assistant cannot make it for you.
+The command shows what it will keep and asks you to confirm. It needs a person at a terminal, so an assistant cannot do this step for you. It writes a file into `.geometer/regressions/` in your project. Commit that file together with your fix.
 
-Commit the new file together with your fix. It is a plain file you can read in review. It is the only change to your project that Geometer makes for you.
+`geo regression list` shows the checks that you kept.
 
-If your fix refuses a duplicate request with an error instead of ignoring it, a kept check can explicitly allow that outcome:
+<details>
+<summary>When your fix gives another result than before</summary>
 
-```text
+Some fixes refuse a repeated request with an error, where the old code gave no error. Allow that result when you keep the check:
+
+```bash
 geo regression keep <finding> --allow retry=rejection
 ```
 
-The example allows the node `retry` an outcome of `rejection` that it did not show when the problem was recorded. Allowing an outcome is your explicit decision, and the question names the outcome you are allowing before you answer.
+Here `retry` is the step, and `rejection` is the new result that you allow. The question before you confirm names it.
+
+</details>
 
 ## Run the kept checks {#run}
 
-```text
+```bash
 geo regression run
 ```
 
-This re-executes your kept checks on the current checkout. It exits with 1 when any is reproduced, and 2 when any is inconclusive or incompatible. `geo ci` runs the same kept checks after its automatic plan. See [Run your checks on every change](/agents/run-in-ci/).
+`geo ci` runs the same checks, after its own. See [Run your checks on every change](/agents/run-in-ci/).
 
-## After a kept check {#after}
+<details>
+<summary>In technical terms</summary>
 
-Keeping a check changes your project's files, so the project's version changes. Geometer treats the version without kept checks as the same version for a certificate, so keeping a check does not flip an issued certificate to "changed".
+- The exit code is 1 when a problem came back, and 2 when a check could not tell or does not fit this version.
+- A kept check adds a file to your project. For a certificate, Geometer does not count that file as a change. So a certificate that you issued before still applies.
 
-- [Run your checks on every change](/agents/run-in-ci/) (Make the kept check run on every change.)
-- [Issue a certificate](/agents/issue-a-certificate/) (Report what you checked.)
+</details>
+
+## Next {#next}
+
+- [Run your checks on every change](/agents/run-in-ci/)
+- [Issue a certificate](/agents/issue-a-certificate/)
