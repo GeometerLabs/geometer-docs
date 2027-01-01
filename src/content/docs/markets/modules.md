@@ -103,7 +103,7 @@ What it checks:
 <details>
 <summary>In technical terms: your own results as input</summary>
 
-`geometer-markets gauntlet --input ./strategy_runs.json` reads the returns of a strategy from a JSON file, for example one number for each trading day:
+`geometer-markets gauntlet --input ./strategy_runs.json` reads the daily results of a strategy from a JSON file, for example one number for each trading day:
 
 ```json
 {
@@ -112,7 +112,7 @@ What it checks:
 }
 ```
 
-Use at least a few months of returns. With `trades` or `trade_pnls` in place of `returns`, it works from single trades. The optional field `perturbed_returns` holds the returns of other versions of the strategy.
+Use at least a few months of results. With `trades` or `trade_pnls` in place of `returns`, it works from single trades. The optional field `perturbed_returns` holds the results of other versions of the strategy.
 
 The checks are walk-forward validation with purging and embargo gaps, combinatorially purged cross-validation (CPCV) with the probability of backtest overfitting, the deflated Sharpe ratio, cost stress, and splits by market regime. The exact fields are in the open source package [`packs/markets/core/gauntlet`](https://github.com/GeometerLabs/geometer-packs/tree/main/packs/markets/core/gauntlet).
 
@@ -132,7 +132,7 @@ geometer-markets monitor --input ./parity_snapshot.json
 
 - **Results:** it compares the daily results, the largest loss and the up-and-down movement with the values in your tests.
 - **Costs:** it compares the prices and fees of your fills with the ones that you expected.
-- **The advice:** when a limit is crossed, the answer says `no_new_risk_advised: YES`. You then turn on the stop switch yourself:
+- **The answer:** when a limit is crossed, it says `no_new_risk_advised: YES`. You then turn on the stop switch yourself:
 
 ```bash
 geometer-markets kill --scope strategy --account default --target crossover \
@@ -144,7 +144,7 @@ Cancelling and making positions smaller still work after that.
 <details>
 <summary>In technical terms: the input file</summary>
 
-The file holds daily returns. `oos` and `baseline` are returns from your tests, with at least 120 days each. `live` holds the returns since you went live.
+The file holds daily results. `oos` and `baseline` are results from your tests, with at least 120 days each. `live` holds the results since you went live.
 
 ```json
 {
@@ -172,7 +172,7 @@ geometer-markets scenarios --demo
 geometer-markets scenarios --portfolio ./portfolio.json --episodes
 ```
 
-This `portfolio.json` has one future that you bought and one call option that you sold:
+This `portfolio.json` has one future that you bought and one option that you sold:
 
 ```json
 [

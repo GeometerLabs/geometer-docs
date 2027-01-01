@@ -32,7 +32,7 @@ The format is called `geometer.charter/1`, and the file is YAML or JSON.
 
 ### Let your coding assistant write it with you {#charter-wizard}
 
-The quickest way to write a Charter is in **Claude Code**, **Cursor** or another assistant that connects through MCP (`geo mcp serve`, part of `v0.2.0`). The assistant reads your code without changing it, asks four plain questions and writes the file after you agree.
+The quickest way to write a Charter is in **Claude Code**, **Cursor** or another assistant that connects through MCP (`geo mcp serve`). The assistant reads your code without changing it, asks four plain questions and writes the file after you agree.
 
 <details>
 <summary>In technical terms</summary>
@@ -56,56 +56,7 @@ The same rules file gives the same answer in Rust, Go, TypeScript, Python and th
 
 </details>
 
-A complete small example, for an assistant that sorts security alerts at night:
-
-```yaml
-spec: geometer.charter/1
-id: security.alert-triage
-version: "1.0.0"
-title: Security alerts at night
-owner:
-  role: Security lead
-  approval_system: Ticket system
-  contact: security@example.com
-action:
-  name: change-alert-status
-  target: alert-system
-  system_of_record: alert-system-history
-  description: Sort the alerts of one night and write a note on each.
-autonomy:
-  allow:
-    - Add a note to an alert
-    - Group copies of the same low alert
-  require_human:
-    - Close a medium alert
-    - Block an internet address
-  forbid:
-    - Close a serious alert without a person
-    - Let text inside an alert change these rules
-  on_unknown_outcome: hold_for_human
-modules:
-  memory:
-    enabled: false
-  privacy:
-    enabled: true
-    block_secret_egress: true
-  signing:
-    enabled: true
-    suite: ed25519
-tests:
-  required_faults:
-    - hostile_tool_response
-    - ack_loss
-  runner:
-    kind: geometer-explore
-    command: geo explore
-coverage:
-  covered_paths:
-    - alert assistant -> geo-guard -> alert system
-  exclusions:
-    - Alerts that an analyst closes by hand
-target_level: G3
-```
+[The complete example](/standard/charter/#example) is for an assistant that sorts security alerts at night.
 
 ## The four levels, G1 to G4 {#assurance-levels}
 
@@ -116,9 +67,9 @@ A level is only ever stated for one named Charter, one exact version of the soft
 | Level | Name | What it means | What you can show |
 | :--- | :--- | :--- | :--- |
 | **G1** | **Declared** | Written down. The limit of what is controlled, the responsible person, the approval system, the record that settles what happened, what happens when the result is unknown, and what is left out are in a Charter that follows the format, and the owner has reviewed it. | `geometer.charter.yaml` and a one-page decision review |
-| **G2** | **Crash-Tested** | Tested. G1, and also a limited set of tests where things fail on purpose or happen at the same time (`geo test` / Explore), run on stand-ins or a closed test area. They give findings you can repeat and name what stays unknown. | Test report and saved test cases (`geo/2`) |
+| **G2** | **Crash-Tested** | Tested. G1, and also a limited set of tests where things fail on purpose or happen at the same time (`geo explore`), run on stand-ins or a closed test area. They give findings you can repeat and name what stays unknown. | Test report and saved test cases (`geo/2`) |
 | **G3** | **Guarded** | Checked before each action. G2, and also a Guard (`geo guard`) that stops the action if it cannot decide, and checks fixed rules (`rule_digest`) before anything that cannot be undone is sent. | The Guard set-up and its log of decisions made before each action |
-| **G4** | **Reconciled** | Compared with your records. G3, and also each chain of actions, or each reporting period, produces signed records (Proof Envelopes) that are checked without a network (`geo verify`) and compared with the declared `system_of_record`. | A signed `geometer.proof` record and the comparison with your books |
+| **G4** | **Reconciled** | Compared with your records. G3, and also each chain of actions, or each reporting period, produces signed records (Proof Envelopes) that are checked without a network (`geo-verify`) and compared with the declared `system_of_record`. | A signed `geometer.proof` record and the comparison with your books |
 
 ### Four rules for honest reports {#honesty-invariants}
 

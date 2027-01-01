@@ -115,7 +115,15 @@ This sets up a workspace and opens the Setup Wizard in your browser. Carry on wi
 
 ## Free trial and licence {#licence}
 
-Geometer Commerce runs as a free local trial without a licence, on one machine with one store. Server mode, many tenants, live checkout with live payment keys, cloud connectors, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Without a licence you can try everything with one store in test mode. That includes the page in your browser, AI assistants, the 15 tests, and the signed records and their check. Test mode means the sample products, or test keys of Stripe or Razorpay.
+
+Real sales need a licence file from Geometer. That means live payment keys, a live store, more than one store, or a server that answers on a public address. Write to hello@geometer.dev and say what you want to run. We send you the file, and this command installs it:
+
+```bash
+geometer-commerce licence install ./commerce-licence.gl1
+```
+
+`geometer-commerce licence status` shows what you have. You keep the same program, and your workspace stays as it is.
 
 ## Update {#update}
 

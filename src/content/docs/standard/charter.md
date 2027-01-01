@@ -17,7 +17,7 @@ Before AI touches anything real, the file answers four questions.
 If your limits are written inside instructions to the AI or in one company's settings, they are hard to find and hard to move. With a Charter you write them once, and every stage reads the **same file**.
 
 - **Choose (`geo bench`).** Compare AI models, agent frameworks and a plain program without AI against the same rules.
-- **Test (`geo practice`).** Before you go live, try what goes wrong: a lost reply, the same request twice, a crash.
+- **Test (`geo explore`).** Before you go live, try what goes wrong: a lost reply, the same request twice, a crash.
 - **Guard (`geo-guard`).** Keep hard limits, and ask a person with one tap, outside the AI model.
 - **Verify (`geo-verify`).** Check signed records of decisions without a network, and match them to your own billing, security log (SIEM) or order book.
 
@@ -39,11 +39,18 @@ Connect [`geo mcp serve`](/agents/use-with-your-coding-assistant/#charter-wizard
 
 ### 3. By hand (or from an open example) {#3-by-hand-or-from-an-open-example}
 
-Start from one of the examples in [`GeometerLabs/geometer-spec`](https://github.com/GeometerLabs/geometer-spec/tree/main/charter/examples) (`secops`, `payments`, `commerce`, `markets`) and check it locally:
+Start from the [example below](#example), or from one of the four in [`GeometerLabs/geometer-spec`](https://github.com/GeometerLabs/geometer-spec/tree/main/examples) (security alerts, refunds, an online shop, trading). Then check your file:
 
 ```sh
 geo charter validate geometer.charter.yaml
-geo charter digest geometer.charter.yaml
+```
+
+It says `OK` and prints the fingerprint of the file. If something is missing or misspelt, it names the field and the line.
+
+A second command shows which level your file has reached, and what is missing for the next one:
+
+```sh
+geo check-level geometer.charter.yaml
 ```
 
 ## What each section means {#fields}
@@ -56,58 +63,95 @@ The middle column says what each field is for in everyday words. The names in th
 | `id` | A short name in small letters for this job (for example `secops.alert-triage` or `payments.refund-agent`). | Yes |
 | `version` | A version label that you raise when the rules change (for example `"1.0.0"` or `"2026-12-22"`). | Yes |
 | `title` | A title for people, shown in reviews, workspaces and audit reports. | Yes |
-| `owner` | The person or team responsible (`name`, `role`, `contact`), who can pause, narrow or widen what AI may do. | Yes |
-| `action` | The one action that is covered (`name`, `system`, `system_of_record`: the books or tool that confirm what happened). | Yes |
-| `autonomy.allow` | Cases AI may handle on its own, within limits. | Yes |
-| `autonomy.require_human` | Cases that need a named person's approval before anything happens. | Yes (may be `[]` at `G1`) |
-| `autonomy.forbid` | Actions that are blocked even if the AI asks for them. | Yes |
+| `owner` | Who is responsible, and can pause, narrow or widen what AI may do: `role`, `contact`, and `approval_system`, which says where that person gives an approval. | Yes |
+| `action` | The one action that is covered: its `name`, the system that it changes (`target`), the books or tool that confirm what happened (`system_of_record`), and a `description`. | Yes |
+| `autonomy.allow` | Cases AI may handle on its own, within limits. | Yes (at least one) |
+| `autonomy.require_human` | Cases that need a person's approval before anything happens. | Yes (may be `[]`) |
+| `autonomy.forbid` | Actions that are blocked even if the AI asks for them. | Yes (at least one) |
 | `autonomy.on_unknown_outcome` | What happens when a reply is lost or unclear: `hold_for_human`, `deny`, `reconcile_first` or `escalate_and_freeze`. Trying again without checking (`blind_retry`) is rejected by the checker. | Yes |
-| `coverage.covered_paths` | Which routes go through Geometer's checks. | Yes |
-| `coverage.exclusions` | A list, never empty, of ways around the checks and outside actions that this Charter does **not** cover (for example manual changes made directly in a provider dashboard). | Yes (must be non-empty) |
-| `tests` | The failures that must be tested (`lost_reply`, `duplicate_request`, `crash` and so on), and optionally the command that runs your tests. | Yes |
+| `coverage.covered_paths` | Which routes go through Geometer's checks. | Yes (at least one) |
+| `coverage.exclusions` | A list, never empty, of ways around the checks and outside actions that this Charter does **not** cover (for example manual changes made directly in a provider dashboard). | Yes (at least one) |
+| `tests` | The failures that must be tested (`required_faults`), and the command that runs your tests (`runner`). The names are below. | Yes |
 | `target_level` | The [level](/standard/#assurance-levels) you aim for: `G1` (Declared), `G2` (Crash-Tested), `G3` (Guarded), or `G4` (Reconciled, which needs signing turned on). | Yes |
-| `modules` | Optional extra rules for `memory` (facts with their dates, and how long to keep them), `privacy` (hiding data, Trust modes) and `signing` (the kind of key, such as `ed25519` or both `ed25519+ml-dsa-65`). | Optional (`{}` allowed) |
+| `modules` | Extra rules for `memory` (how long to keep facts, and where they come from), `privacy` (which fields to hide) and `signing` (the kind of key, such as `ed25519` or both `ed25519+ml-dsa-65`). | Yes (may be `{}`) |
+
+These are the failures that `required_faults` can name:
+
+| Name | What goes wrong |
+| :--- | :--- |
+| `timeout_before_effect` | The system does not answer, and nothing was done. |
+| `timeout_after_effect` | The system does not answer, and the action was done. |
+| `partial_effect` | Only a part of the action was done. |
+| `duplicate_delivery` | The same request arrives twice. |
+| `ack_loss` | The action was done, and the confirmation gets lost. |
+| `crash_restart` | The program stops in the middle and starts again. |
+| `hostile_tool_response` | The text that comes back tries to give the AI new orders. |
+| `long_conversation`, `compaction` | The conversation gets long, or it is shortened. |
+| `handoff`, `model_change` | Another AI agent or another model takes over. |
+| `stale_state` | The AI works with old data. |
+| `concurrent_race` | Two requests change the same thing at the same time. |
+
+<details>
+<summary>In technical terms</summary>
+
+- `tests.runner.kind` is `geometer-explore`, `pytest`, `cargo-test`, `vitest`, `go-test` or `custom`, and `command` is the command line. `doubles_only` and `timeout_seconds` are optional.
+- Optional at the top level: `leases` (how long a permission lasts), `freshness` (how old data may be) and `revocation_categories`.
+- Optional in `autonomy`: `simplex_fallback` (the plain path that takes over when the AI must stop) and `hardware_approval` (approval with a security key or passkey).
+- A field that the format does not know makes the whole file invalid. The [JSON Schema](https://github.com/GeometerLabs/geometer-spec/blob/main/charter/geometer-charter.v1.schema.json) lists every field.
+
+</details>
 
 ## A complete example {#example}
 
-This one is for sorting security alerts (`secops.alert-triage`). The AI may link a repeat alert to an open case. It may not close a high-risk alert without an analyst.
+This one is for an assistant that sorts security alerts at night. It may add a note and group copies of the same low alert. It may not close a serious alert without a person.
 
 ```yaml
 spec: geometer.charter/1
-id: secops.alert-triage
+id: security.alert-triage
 version: "1.0.0"
-title: Security Alert Triage
+title: Security alerts at night
 owner:
-  name: Priya Nair
-  role: Security Operations Lead
-  contact: secops@example.com
+  role: Security lead
+  approval_system: Ticket system
+  contact: security@example.com
 action:
-  name: dismiss-or-group-alert
-  system: siem-triage-worker
-  system_of_record: siem-incident-ledger
+  name: change-alert-status
+  target: alert-system
+  system_of_record: alert-system-history
+  description: Sort the alerts of one night and write a note on each.
 autonomy:
   allow:
-    - Link a confirmed duplicate alert to an already-open investigation
+    - Add a note to an alert
+    - Group copies of the same low alert
   require_human:
-    - Any high-risk finding or alert with incomplete event history
+    - Close a medium alert
+    - Block an internet address
   forbid:
-    - Close a high-risk security alert without analyst approval
+    - Close a serious alert without a person
+    - Let text inside an alert change these rules
   on_unknown_outcome: hold_for_human
-coverage:
-  covered_paths:
-    - triage-agent -> geo-guard -> siem-api
-  exclusions:
-    - Alerts closed directly by analysts inside the SIEM web console
-tests:
-  required_faults:
-    - lost_reply
-    - duplicate_request
-    - prompt_injection
-target_level: G3
 modules:
+  memory:
+    enabled: false
+  privacy:
+    enabled: true
+    block_secret_egress: true
   signing:
     enabled: true
     suite: ed25519
+tests:
+  required_faults:
+    - hostile_tool_response
+    - ack_loss
+  runner:
+    kind: geometer-explore
+    command: geo explore
+coverage:
+  covered_paths:
+    - alert assistant -> geo-guard -> alert system
+  exclusions:
+    - Alerts that an analyst closes by hand
+target_level: G3
 ```
 
 ## Five languages check it the same way {#spec}

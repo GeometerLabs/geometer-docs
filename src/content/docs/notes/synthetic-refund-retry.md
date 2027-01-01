@@ -15,7 +15,7 @@ related:
   - reading-an-assessment
 sources:
   - title: "Download the standalone synthetic reproduction"
-    url: "https://geometer.dev/examples/lost-ack.mjs"
+    url: "https://agents.geometer.dev/examples/lost-ack.mjs"
   - title: "Understanding lost acknowledgements"
     url: "/notes/lost-acknowledgements/"
 corrections: []

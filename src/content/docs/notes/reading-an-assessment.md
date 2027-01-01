@@ -16,9 +16,9 @@ related:
   - reading-a-geometer-certificate
 sources:
   - title: "Inspect the illustrative certificate"
-    url: "https://geometer.dev/assessments/illustrative-refund"
+    url: "https://agents.geometer.dev/assessments/illustrative-refund/"
   - title: "Local evidence verification"
-    url: "https://geometer.dev/verify"
+    url: "https://agents.geometer.dev/verify/"
 corrections: []
 ending:
   kind: next

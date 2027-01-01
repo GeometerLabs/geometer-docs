@@ -115,7 +115,23 @@ This sets up a workspace and opens the local Console in your browser. Carry on w
 
 ## Free trial and licence {#licence}
 
-Geometer Quantum runs as a free local trial without a licence, on one machine with one scope. Server mode, many tenants, cloud connectors, the CI gate, signed proof and MCP need a licence file from Geometer. To ask for one, write to hello@geometer.dev. We send your licence file with the install command for it. Nothing else changes: you keep the same program, and the steps on this page stay the same.
+Without a licence you can scan files, folders and servers from one computer, see the map, and get the upgrade plan and the report. `quantum-scan` and `quantum-verify` are always free.
+
+A licence file from Geometer adds the rest:
+
+- cloud accounts, GitHub and GitLab, and container images
+- the check for new code in your CI
+- signed reports
+- AI assistants
+- a server for several people, with your company’s sign-in
+
+Write to hello@geometer.dev and say what you want to run. Save the file that we send you as `licence.json` in the folder `.quantum` of your project, or set `QUANTUM_LICENCE_FILE` to its path. This command shows what you have:
+
+```bash
+geometer-quantum licence status
+```
+
+You keep the same program, and your results stay as they are.
 
 ## Update {#update}
 

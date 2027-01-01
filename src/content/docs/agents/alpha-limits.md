@@ -77,5 +77,5 @@ Geometer has so far been used mostly by its own team. Your reports decide what i
 Earlier releases stay on the releases page.
 
 - [Release notes on GitHub](https://github.com/GeometerLabs/geometer/releases) (Every release, with its files and checksums.)
-- [The download page](https://geometer.dev/downloads) (Files, digests and install steps for the latest release.)
+- [The download page](https://agents.geometer.dev/downloads/) (Files, digests and install steps for the latest release.)
 - [Report a problem](https://github.com/GeometerLabs/geometer/issues/new/choose) (Tell us what goes wrong.)

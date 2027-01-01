@@ -5,12 +5,12 @@ description: "Two ways to install the geo command, what your computer needs, and
 
 Geometer is a download, not a service. Install the `geo` command, make sure Docker is running, and you are ready to check your first project.
 
-There are two ways to install it. Both give version 0.2.5, with the same `geo` and `geo-verify` programs.
+There are two ways to install it. Both give version 0.2.5.
 
 | Way | What you get | Choose it when |
 | --- | --- | --- |
-| [npm](#npm) | `geo` and `geo-verify`. | You have Node.js, or your Mac has an Intel processor. |
-| [The installer](#terminal) | `geo` and `geo-verify`, with `geo-guard` beside them. It keeps the version before, so you can go back. | You do not have Node.js, or you want to run Guard on your computer without a container. |
+| [npm](#npm) | `geo`. | You have Node.js, or your Mac has an Intel processor. |
+| [The installer](#terminal) | `geo`, with `geo-verify` and `geo-guard` beside it. It keeps the version before, so you can go back. | You do not have Node.js, or you want to run Guard on your computer without a container. |
 
 ## Install with npm {#npm}
 
@@ -22,6 +22,12 @@ geo --version
 ```
 
 To update, run the first command again. To remove it, run `npm uninstall -g @geometer/cli`. You can also run one command without an installation, for example `npx -y @geometer/cli studio`.
+
+`geo-verify`, which [checks signed records](/agents/verify-records/), is inside the npm package too. Run it like this:
+
+```sh
+node "$(npm root -g)/@geometer/cli/bin/geo-verify.js" pack.json --anchor anchor.json
+```
 
 The demo and Studio need no Docker. A check of your own project does. If you installed Geometer both ways, `which geo` shows the one that your terminal uses.
 
@@ -44,7 +50,7 @@ There is no Windows build. On Windows, use Linux in WSL2.
 
 ## What you can download {#files}
 
-Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://geometer.dev/downloads). This release has these files:
+Every release is published on the [GitHub releases page](https://github.com/GeometerLabs/geometer/releases) and listed with its digests on the [download page](https://agents.geometer.dev/downloads/). This release has these files:
 
 **Files in release 0.2.5**
 

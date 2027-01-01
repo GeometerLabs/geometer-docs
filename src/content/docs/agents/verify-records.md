@@ -12,7 +12,7 @@ Geometer's verifier and record formats are open source under Apache-2.0, so anyo
 - **`geo-verify`**, a command-line program and Rust library that checks an exported **evidence pack** and an **assessment certificate** using only files you give it. It uses no network, no database and no Geometer installation.
 - **The contract schemas** that the records follow, with generated Rust, TypeScript and Python code and shared test vectors.
 
-The `geo` command and Guard are in the same repository, also under Apache-2.0. The formats may still change. A copy of `geo-verify` comes with Geometer, next to `geo`. A reviewer does not need that copy. They can read the code that decides what "verified" means, build it from source, and run it without Geometer.
+The `geo` command and Guard are in the same repository, also under Apache-2.0. The formats may still change. A copy of `geo-verify` comes with Geometer. The installer puts it next to `geo`, and [Install](/agents/install/#npm) shows how to run it from the npm package. A reviewer does not need that copy. They can read the code that decides what "verified" means, build it from source, and run it without Geometer.
 
 ## What a result means {#answers}
 

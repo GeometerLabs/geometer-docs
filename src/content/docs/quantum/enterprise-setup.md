@@ -5,6 +5,8 @@ description: "Run Quantum for several teams, with your company’s sign-in and y
 
 One person can use Quantum on a laptop. When several teams use it, you run it on a server, with your own PostgreSQL 16 database and your company’s sign-in. Each person sees only what they may see. The program for this is `geometer-quantum serve`.
 
+This needs a [licence](/quantum/install/#licence). Write to hello@geometer.dev. With the licence you get the files that this page names, for Docker Compose, Helm and your CI.
+
 ## 1. Write the settings file {#1-unified-compose--helm-yaml-configuration}
 
 You use one settings file for Docker Compose and for Helm. Start from `deploy/compose/quantum-server.example.yaml`, or from `configmap.yaml` in the Helm chart. The file can read values from environment variables. For your company’s sign-in you give the address of your OIDC provider, and Quantum finds the rest. Your own certificate files (CA bundles) work too.

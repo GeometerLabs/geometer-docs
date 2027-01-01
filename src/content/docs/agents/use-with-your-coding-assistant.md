@@ -56,7 +56,7 @@ For **Cursor** or **VS Code**, add this under `mcpServers` in `~/.cursor/mcp.jso
 Restart the assistant.
 
 :::tip[Global install or standalone binary]
-Do you prefer one fixed version without `npx`? Run `npm install -g @geometer/cli`. That puts `geo` on your `PATH`, with `geo demo`, `geo studio`, `geo mcp serve` and `geo verify-pack` (which checks a record without a network). Or install the program itself via `curl -fsSL https://geometer.dev/install.sh | sh` and run `geo mcp install --client claude-code` or `geo mcp install --client cursor --write`. On Windows, run inside **WSL2** or use the [online address](#streamable-http) above.
+Do you prefer one fixed version without `npx`? Run `npm install -g @geometer/cli`. That puts `geo` on your `PATH`. Or install the program itself via `curl -fsSL https://geometer.dev/install.sh | sh` and run `geo mcp install --client claude-code` or `geo mcp install --client cursor --write`. On Windows, run inside **WSL2** or use the [online address](#streamable-http) above.
 :::
 
 :::note[Which folder]

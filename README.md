@@ -60,6 +60,7 @@ npm run dev       # pull guides, then serve at localhost:4321
 npm run build     # pull guides, build into dist/, then write the redirect pages
 npm run check     # link check + old-path check + tests, including the /agents/ redirects (needs a build)
 node scripts/check-release.mjs   # does a page name a geo command that is newer than the release on the install page?
+node scripts/pull-commands.mjs geometer-markets=/path/to/it   # after a release: ask our programs again which commands they know
 ```
 
 The last check runs only in the deploy workflow. So the pages for the next release can be ready on your computer, and they go out when the install page names that release.

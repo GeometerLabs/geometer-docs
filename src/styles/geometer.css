@@ -280,12 +280,15 @@ mobile-starlight-toc .isMobile a[aria-current="true"] { font-weight: 600; backgr
 .table { max-width: 100%; overflow-x: auto; }
 .sl-markdown-content .table > table { display: table; width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.5; }
 .sl-markdown-content .table :is(th, td) { padding: 0.8rem 1.35rem 0.85rem 0; border-bottom: 2px solid var(--line); vertical-align: top; }
-.sl-markdown-content .table :is(th, td):last-child { padding-right: 0; }
+/* A little room at the edge: the field behind a name in code is wider than its letters, and the table would scroll for three pixels. */
+.sl-markdown-content .table :is(th, td):last-child { padding-right: 0.35rem; }
 .sl-markdown-content .table th { border-bottom-color: var(--ink); font-weight: 600; line-height: 1.35; vertical-align: bottom; }
 .sl-markdown-content .table tbody tr:last-child > * { border-bottom-color: var(--ink); }
 .sl-markdown-content .table td:first-child { font-weight: 500; }
 /* Two columns, a name and what it means: the same split in every table of a page, so the second column stays in one line. */
 .sl-markdown-content .table table:not(:has(th:nth-child(3))) th:first-child { width: 36%; }
+/* Three columns: the first is as wide as its longest name, so a name such as autonomy.require_human stays in one piece. */
+@media (min-width: 72rem) { .sl-markdown-content .table table:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:first-child code:not(:where(.not-content *)) { overflow-wrap: break-word; } }
 @media (max-width: 43rem) {
   .sl-markdown-content .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sl-markdown-content .table > table, .table :is(tbody, tr) { display: block; }
