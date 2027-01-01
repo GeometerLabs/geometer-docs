@@ -79,7 +79,7 @@ The image is `ghcr.io/geometerlabs/geo-guard`, for **`linux/amd64`** and **`linu
 You need the [GitHub command line](https://cli.github.com) for the check:
 
 ```sh
-gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.2.5 --repo GeometerLabs/geometer-core
+gh attestation verify oci://ghcr.io/geometerlabs/geo-guard:0.3.0 --repo GeometerLabs/geometer-core
 ```
 
 ## Kubernetes, with Helm {#helm}

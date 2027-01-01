@@ -22,10 +22,10 @@ test("a command that is newer than the release is found, and it passes when the 
     writeFileSync(join(docs, "agents/quickstart.md"), "npx -y @geometer/cli challenge double-refund\n");
     writeFileSync(join(docs, "agents/cli.md"), "geo ci --affected\n");
     assert.deepEqual(newerThanRelease(docs), [
-      'agents/cli.md names "--affected", which comes with geo 0.2.6',
-      'agents/quickstart.md names "@geometer/cli challenge", which comes with geo 0.2.6',
+      'agents/cli.md names "--affected", which comes with geo 0.3.0',
+      'agents/quickstart.md names "@geometer/cli challenge", which comes with geo 0.3.0',
     ]);
-    for (const version of ["0.2.6", "0.2.10", "1.0.0"]) assert.deepEqual(newerThanRelease(docs, version), [], version);
+    for (const version of ["0.3.0", "0.3.10", "1.0.0"]) assert.deepEqual(newerThanRelease(docs, version), [], version);
   } finally {
     rmSync(docs, { recursive: true, force: true });
   }

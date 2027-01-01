@@ -37,7 +37,7 @@ You need no account. [Privacy and security](/agents/privacy/) says what stays on
 
 ## The current release {#alpha}
 
-The current release is `0.2.5`. [Install Geometer](/agents/install/) shows how to get it, with npm or with the installer.
+The current release is `0.3.0`. [Install Geometer](/agents/install/) shows how to get it, with npm or with the installer.
 
 So far, mostly our own team has used Geometer. We ran it on sample projects, on our open example agents, and on a small agent for each framework on [What Geometer works with](/agents/works-with/). Please [tell us what goes wrong](https://github.com/GeometerLabs/geometer/issues/new/choose).
 

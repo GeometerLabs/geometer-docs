@@ -12,8 +12,8 @@ const DOCS = fileURLToPath(new URL("../src/content/docs", import.meta.url));
 
 /** Commands and options of geo, with the first version that has them. Remove a row when the install page names that version or a newer one. */
 const SINCE = [
-  [/(?:@geometer\/cli|\bgeo) (?:challenge|skill|map|effects)\b/, "0.2.6"],
-  [/--(?:baseline-cmd|affected)\b/, "0.2.6"],
+  [/(?:@geometer\/cli|\bgeo) (?:challenge|skill|map|effects)\b/, "0.3.0"],
+  [/--(?:baseline-cmd|affected)\b/, "0.3.0"],
 ];
 
 const older = (a, b) => a.localeCompare(b, "en", { numeric: true }) < 0;

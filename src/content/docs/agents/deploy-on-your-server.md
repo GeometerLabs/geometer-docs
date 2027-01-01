@@ -104,7 +104,7 @@ This part is for engineers who want to do each step themselves. On this path you
 
 ```sh
 git clone https://github.com/GeometerLabs/geometer-packs.git && cd geometer-packs/templates
-docker pull ghcr.io/geometerlabs/geo-guard:0.2.5 && docker tag ghcr.io/geometerlabs/geo-guard:0.2.5 geo-guard:0.2.5
+docker pull ghcr.io/geometerlabs/geo-guard:0.3.0 && docker tag ghcr.io/geometerlabs/geo-guard:0.3.0 geo-guard:0.3.0
 
 geometer init ~/geometer-server \
   --domain shops.example.com --reviewed-by your-name \
