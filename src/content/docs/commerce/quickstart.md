@@ -3,10 +3,6 @@ title: "Quickstart"
 description: "Start Commerce on your own computer, connect an AI assistant, and run the 15 built-in tests."
 ---
 
-:::caution[You cannot download Commerce now]
-This page is for version 0.1.0, which we withdrew on 2 January 2027. [The install page](/commerce/install/) says more.
-:::
-
 In a few minutes you have Commerce running on your own computer. You set your first rules in the browser, make a test sale and open its record. The test sale does not touch your real store or your stock. All of this is free and needs no licence.
 
 ## 1. Install and start
@@ -84,7 +80,7 @@ Then open `http://127.0.0.1:8081/console` in your browser, and sign in with the 
 <details>
 <summary>In technical terms</summary>
 
-- Port 8080 answers `/.well-known/ucp`, `/ucp/v1/*`, `/acp/v1/*`, `/mcp`, `/feeds/*`, `/webhooks/*` and `/healthz`. Every other address gives a 404, also `/admin/*` and `/console`.
+- Port 8080 answers `/.well-known/ucp`, `/.well-known/skills/*`, `/.well-known/oauth-protected-resource`, `/ucp/v1/*`, `/acp/v1/*`, `/mcp`, `/webmcp.js`, `/webmcp/v1/*`, `/oauth/*`, `/llms.txt`, `/skills.md`, `/returns/*`, `/feeds/*`, `/webhooks/*` and `/healthz`. Every other address gives a 404, including `/admin/*` and `/console`.
 - The admin address refuses to start on anything but the server itself. `--admin-addr` changes its port.
 - With Caddy as the web server, the whole setting is `commerce.yourstore.example { reverse_proxy 127.0.0.1:8080 }`.
 - `geometer-commerce kill` stops every AI checkout from the command line, and `geometer-commerce kill --mode disarmed` allows them again.

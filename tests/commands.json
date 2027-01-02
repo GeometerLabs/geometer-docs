@@ -1,12 +1,12 @@
 {
   "commerce-lint": {
-    "version": "0.1.0",
+    "version": "0.3.0",
     "paths": {
       "": {"options":["kind="]}
     }
   },
   "commerce-verify": {
-    "version": "0.1.0",
+    "version": "0.3.0",
     "paths": {
       "": {"options":["kind=","pubkey="]}
     }
@@ -214,16 +214,16 @@
     }
   },
   "geometer-commerce": {
-    "version": "0.1.0",
+    "version": "0.3.0",
     "paths": {
-      "": {"group":true,"options":[]},
-      "check": {"options":["dir=","engine=","max-qty="]},
+      "": {"group":true,"options":["bundle","minutes-per-ticket","mode","orders","out-dir","razorpay-refunds","sample","sample-90d","sequences","shopify-orders","skill","stripe-refunds","tickets","window-days"]},
+      "check": {"options":["adapter-bin=","dir=","engine=","geo-bin=","max-qty=","sequences"]},
       "connect": {"options":["config=","dir=","dry-run","name=","transport=","url="]},
       "dispute": {"options":["dir=","out="]},
       "feed": {"options":["dir=","format=","out="]},
       "kill": {"options":["dir=","mode=","reason=","scope=","target="]},
       "licence": {"options":["help"]},
-      "report": {"options":["dir=","out="]},
+      "report": {"options":["dir=","out=","text"]},
       "serve": {"options":["admin-addr=","dir=","public-addr="]},
       "simulate": {"options":["json"]},
       "start": {"options":["admin-addr=","demo","dir=","merchant=","no-open","public-addr=","store-id="]}

@@ -3,13 +3,9 @@ title: "Install Geometer Commerce"
 description: "One command on macOS or Linux, or a download. Check it, update it or remove it."
 ---
 
-:::caution[You cannot download Commerce now]
-We withdrew version 0.1.0 on 2 January 2027. If you have it, do not use it with a real store. The commands on this page download version 0.1.0, so they do not work now. To hear about the next version, write to hello@geometer.dev.
-:::
-
 Geometer Commerce is a download that runs on your own machine. There is no account to make and nothing to build. This page takes you from nothing to a running `geometer-commerce` command. It works on macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows (x86_64).
 
-Release 0.1.0 is the first production release. The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
+Release 0.3.0 replaces the withdrawn 0.1.0 release. The macOS programs are not signed yet, so macOS may ask you to allow one once. See [The first run](#first-run).
 
 ## Install in one command {#one-line}
 
@@ -17,11 +13,11 @@ Release 0.1.0 is the first production release. The macOS programs are not signed
 curl -fsSL https://commerce.geometer.dev/install.sh | sh
 ```
 
-The installer picks the right file for your computer, downloads it and `SHA256SUMS` from the [release page](https://github.com/GeometerLabs/geometer/releases/tag/commerce-v0.1.0), and checks the file before it installs anything. If the check fails it stops and installs nothing. It puts the programs in `$HOME/.local/bin` (set `GEOMETER_BIN_DIR` to use another folder) and tells you how to add that folder to your `PATH` if it is not there yet.
+The installer picks the right file for your computer, downloads it and `SHA256SUMS` from the [release page](https://github.com/GeometerLabs/geometer/releases/tag/commerce-v0.3.0), and checks the file before it installs anything. If the check fails it stops and installs nothing. It puts the programs in `$HOME/.local/bin` (set `GEOMETER_BIN_DIR` to use another folder) and tells you how to add that folder to your `PATH` if it is not there yet.
 
 What it installs in that folder is `geometer-commerce`, the main program, `commerce-verify`, which checks signed dispute packs without the network, and `commerce-lint`, which checks a policy file before you use it.
 
-Check that it worked. It prints `0.1.0`:
+Check that it worked. It prints `geometer-commerce 0.3.0`:
 
 ```bash
 geometer-commerce --version
@@ -29,19 +25,19 @@ geometer-commerce --version
 
 ## Download by hand {#manual}
 
-Use this when you want to see each step. Open the [release page](https://github.com/GeometerLabs/geometer/releases/tag/commerce-v0.1.0) and download the archive for your computer, and `SHA256SUMS` from the same page.
+Use this when you want to see each step. Open the [release page](https://github.com/GeometerLabs/geometer/releases/tag/commerce-v0.3.0) and download the archive for your computer, and `SHA256SUMS` from the same page.
 
-**Files in release 0.1.0**
+**Files in release 0.3.0**
 
 | Your computer | File |
 | --- | --- |
-| Mac with Apple silicon | `geometer-commerce-0.1.0-macos-arm64.tar.gz` |
-| Mac with an Intel chip | `geometer-commerce-0.1.0-macos-x86_64.tar.gz` |
-| Linux, x86_64 | `geometer-commerce-0.1.0-linux-x86_64.tar.gz` |
-| Linux, arm64 | `geometer-commerce-0.1.0-linux-aarch64.tar.gz` |
-| Windows, x86_64 | `geometer-commerce-0.1.0-windows-x86_64.zip` (see [Install on Windows](#windows)) |
+| Mac with Apple silicon | `geometer-commerce-0.3.0-macos-arm64.tar.gz` |
+| Mac with an Intel chip | `geometer-commerce-0.3.0-macos-x86_64.tar.gz` |
+| Linux, x86_64 | `geometer-commerce-0.3.0-linux-x86_64.tar.gz` |
+| Linux, arm64 | `geometer-commerce-0.3.0-linux-aarch64.tar.gz` |
+| Windows, x86_64 | `geometer-commerce-0.3.0-windows-x86_64.zip` (see [Install on Windows](#windows)) |
 
-Each archive holds one folder with the programs, the terms text and a short `README.txt`. The release page also lists `commerce-verify-0.1.0.wasm`, the same checker as a file you can run in a browser or another host. It is optional.
+Each archive holds one folder with the programs, the terms text and a short `README.txt`. The release page also lists `commerce-verify-0.3.0.wasm`, the same checker as a file you can run in a browser or another host. It is optional.
 
 ### Check the download {#check}
 
@@ -64,9 +60,9 @@ sha256sum -c SHA256SUMS --ignore-missing
 For example the Apple silicon file:
 
 ```bash
-tar -xzf geometer-commerce-0.1.0-macos-arm64.tar.gz
+tar -xzf geometer-commerce-0.3.0-macos-arm64.tar.gz
 mkdir -p ~/.local/bin
-cp geometer-commerce-0.1.0-macos-arm64/{geometer-commerce,commerce-verify,commerce-lint} ~/.local/bin/
+cp geometer-commerce-0.3.0-macos-arm64/{geometer-commerce,commerce-verify,commerce-lint} ~/.local/bin/
 ```
 
 Use the folder name that matches the file you downloaded. Make sure `~/.local/bin` is on your `PATH`.
@@ -77,21 +73,21 @@ There is no installer program on Windows. You download a `.zip`, check it, unpac
 
 ```powershell
 cd $HOME\Downloads
-Invoke-WebRequest https://github.com/GeometerLabs/geometer/releases/download/commerce-v0.1.0/geometer-commerce-0.1.0-windows-x86_64.zip -OutFile geometer-commerce-0.1.0-windows-x86_64.zip
-Invoke-WebRequest https://github.com/GeometerLabs/geometer/releases/download/commerce-v0.1.0/SHA256SUMS -OutFile SHA256SUMS
-Get-FileHash .\geometer-commerce-0.1.0-windows-x86_64.zip -Algorithm SHA256
-Select-String geometer-commerce-0.1.0-windows-x86_64.zip SHA256SUMS
+Invoke-WebRequest https://github.com/GeometerLabs/geometer/releases/download/commerce-v0.3.0/geometer-commerce-0.3.0-windows-x86_64.zip -OutFile geometer-commerce-0.3.0-windows-x86_64.zip
+Invoke-WebRequest https://github.com/GeometerLabs/geometer/releases/download/commerce-v0.3.0/SHA256SUMS -OutFile SHA256SUMS
+Get-FileHash .\geometer-commerce-0.3.0-windows-x86_64.zip -Algorithm SHA256
+Select-String geometer-commerce-0.3.0-windows-x86_64.zip SHA256SUMS
 ```
 
 The long number from `Get-FileHash` must be the same as the number on the line `Select-String` prints (letter case does not matter). If it differs, delete the file and download it again. Then unpack it and put the folder on your user `PATH`:
 
 ```powershell
-Expand-Archive .\geometer-commerce-0.1.0-windows-x86_64.zip -DestinationPath $HOME\geometer
-$dir = "$HOME\geometer\geometer-commerce-0.1.0-windows-x86_64"
+Expand-Archive .\geometer-commerce-0.3.0-windows-x86_64.zip -DestinationPath $HOME\geometer
+$dir = "$HOME\geometer\geometer-commerce-0.3.0-windows-x86_64"
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$dir", "User")
 ```
 
-Open a new PowerShell window and check it. It prints `0.1.0`:
+Open a new PowerShell window and check it. It prints `geometer-commerce 0.3.0`:
 
 ```powershell
 geometer-commerce.exe --version
